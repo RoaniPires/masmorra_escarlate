@@ -35,3 +35,13 @@ test("cada inimigo morto conta um ponto", () => {
   sistemaAcertarInimigos(mundo);
   expect(placar.mortos).toBe(4);
 });
+
+test("o inimigo morto deixa uma gema onde estava", () => {
+  const mundo = criarMundo();
+  mundo.add({ tiro: true, posicao: { x: 3, z: 2 } });
+  mundo.add({ persegue: 2, posicao: { x: 3, z: 2 } });
+  sistemaAcertarInimigos(mundo);
+  const gemas = mundo.with("gema", "posicao");
+  expect(gemas.size).toBe(1);
+  expect(gemas.first?.posicao).toEqual({ x: 3, z: 2 });
+});

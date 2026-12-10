@@ -29,6 +29,8 @@ export interface Arma {
   falta: number;
   /** Espera entre um tiro e outro. */
   intervalo: number;
+  /** Quantos tiros saem de uma vez, em leque. */
+  tiros: number;
 }
 
 export interface Vida {
@@ -43,6 +45,27 @@ export interface Placar {
   mortos: number;
 }
 
+/** Quem coleta puxa as gemas que estão por perto. */
+export interface Coleta {
+  /** Distância, em casas, em que a gema começa a vir. */
+  alcance: number;
+}
+
+export interface Experiencia {
+  nivel: number;
+  /** Gemas juntadas desde o último nível. */
+  pontos: number;
+  /** Quantas gemas faltam juntar, no total, para o próximo nível. */
+  meta: number;
+}
+
+export type Melhoria = "cadencia" | "rapidez" | "vida" | "tiros" | "ima";
+
+/** Quem tem isto subiu de nível e ainda não escolheu. Enquanto existir, o jogo fica parado. */
+export interface Escolha {
+  opcoes: Melhoria[];
+}
+
 /** Catálogo de tudo o que uma entidade pode ter. Componente novo entra aqui. */
 export interface Componentes {
   posicao: Posicao;
@@ -55,8 +78,13 @@ export interface Componentes {
   arma: Arma;
   vida: Vida;
   placar: Placar;
+  /** Marca a experiência que o inimigo deixa no chão. */
+  gema: true;
+  coleta: Coleta;
+  experiencia: Experiencia;
+  escolha: Escolha;
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "inimigo" | "tiro";
+  aparencia: "heroi" | "inimigo" | "tiro" | "gema";
 }

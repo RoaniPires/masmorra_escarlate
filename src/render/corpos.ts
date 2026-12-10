@@ -6,6 +6,7 @@ const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: string; b
   heroi: { tamanho: 1, cor: "#d81e3a" },
   inimigo: { tamanho: 0.8, cor: "#a9c27a" },
   tiro: { tamanho: 0.3, cor: "#ffcf6b", brilha: true },
+  gema: { tamanho: 0.25, cor: "#5ad1e6", brilha: true },
 };
 
 /** Devolve a função que mantém um cubo na cena para cada entidade que tem aparência. */
@@ -14,6 +15,7 @@ export function criarCorpos(cena: Scene): (mundo: MundoLeitura) => void {
     heroi: criarModelo("heroi"),
     inimigo: criarModelo("inimigo"),
     tiro: criarModelo("tiro"),
+    gema: criarModelo("gema"),
   };
   const cubos = new Map<object, Mesh>();
 

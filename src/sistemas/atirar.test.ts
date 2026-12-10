@@ -4,7 +4,7 @@ import { sistemaAtirar } from "./atirar";
 
 function preparar(...inimigos: { x: number; z: number }[]) {
   const mundo = criarMundo();
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1 } });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1 } });
   for (const posicao of inimigos) mundo.add({ persegue: 2, posicao });
   const passar = (dt: number) =>
     sistemaAtirar(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
