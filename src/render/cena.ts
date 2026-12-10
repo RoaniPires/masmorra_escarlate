@@ -31,9 +31,9 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   cena.add(new HemisphereLight("#c9b0c9", "#3a2026", 1.5), sol, montarArena());
 
   const desenharCorpos = criarCorpos(cena);
-  const desenharEstilhacos = criarEstilhacos(cena);
-  const desenharGuardiao = criarGuardiao(cena, tela);
-  const tremer = criarTremor(camera);
+  const estilhacos = criarEstilhacos(cena);
+  const tremor = criarTremor(camera);
+  const desenharGuardiao = criarGuardiao(cena, tela, { soltar: estilhacos.soltar, sacudir: tremor.sacudir });
   /** Onde o jogador foi visto por último. */
   const foco = { x: 0, z: 0 };
 
@@ -52,7 +52,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
 
   return (mundo, dt) => {
     desenharCorpos(mundo, dt);
-    desenharEstilhacos(mundo, dt);
+    estilhacos.desenhar(mundo, dt);
     desenharGuardiao(mundo, dt);
     for (const { posicao } of mundo.with("jogador", "posicao")) {
       foco.x = posicao.x;
@@ -60,7 +60,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     }
     camera.position.set(foco.x, CAMERA.y, foco.z + CAMERA.z);
     camera.lookAt(foco.x, 0.5, foco.z);
-    tremer(mundo, dt);
+    tremor.aplicar(mundo, dt);
     tela.render(cena, camera);
   };
 }

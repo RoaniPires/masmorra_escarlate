@@ -1,10 +1,27 @@
-import { BoxGeometry, Color, InstancedMesh, Matrix4, MeshStandardMaterial, type Scene } from "three";
+import { Color, Euler, InstancedMesh, Matrix4, MeshStandardMaterial, TetrahedronGeometry, type Scene, Vector3 } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { VISUAL } from "./corpos";
 
 const MAXIMO = 300;
 const GRAVIDADE = 14;
 const DURACAO = 0.75;
+
+/** Um punhado de pedaços para espalhar a partir de um ponto. */
+export interface Estouro {
+  x: number;
+  y: number;
+  z: number;
+  cor: string;
+  quantos: number;
+  /** Rapidez dos pedaços. */
+  forca: number;
+  tamanho: number;
+}
+
+export interface Estilhacos {
+  desenhar: (mundo: MundoLeitura, dt: number) => void;
+  soltar: (estouro: Estouro) => void;
+}
 
 interface Pedaco {
   x: number;
@@ -14,23 +31,32 @@ interface Pedaco {
   vy: number;
   vz: number;
   resta: number;
+  tamanho: number;
   cor: Color;
 }
 
-/** Devolve a função que faz os inimigos estourarem em pedaços ao morrer. */
-export function criarEstilhacos(cena: Scene): (mundo: MundoLeitura, dt: number) => void {
-  const malha = new InstancedMesh(new BoxGeometry(0.3, 0.3, 0.3), new MeshStandardMaterial(), MAXIMO);
+/** Pedaços que voam quando alguém morre. O chefe cuida dos próprios. */
+export function criarEstilhacos(cena: Scene): Estilhacos {
+  const malha = new InstancedMesh(new TetrahedronGeometry(0.26), new MeshStandardMaterial({ flatShading: true }), MAXIMO);
   malha.frustumCulled = false;
   malha.count = 0;
   cena.add(malha);
 
   let pedacos: Pedaco[] = [];
   const matriz = new Matrix4();
+  const giro = new Euler();
+  const escala = new Vector3();
 
-  return (mundo, dt) => {
+  const soltar = (estouro: Estouro) => {
+    pedacos.push(...espalhar(estouro));
+  };
+
+  const desenhar: Estilhacos["desenhar"] = (mundo, dt) => {
     for (const { evento, posicao } of mundo.with("evento", "posicao")) {
       const quem = evento.tipo === "morte" ? evento.quem : evento.tipo === "fim" ? "heroi" : undefined;
-      if (quem) pedacos.push(...estourar(posicao.x, posicao.z, quem));
+      if (!quem || quem === "chefe") continue;
+      const { tamanho, cor } = VISUAL[quem];
+      soltar({ ...posicao, y: tamanho / 2, cor, quantos: Math.round(6 + tamanho * 8), forca: 4, tamanho: 1 });
     }
 
     for (const p of pedacos) {
@@ -43,8 +69,8 @@ export function criarEstilhacos(cena: Scene): (mundo: MundoLeitura, dt: number) 
     pedacos = pedacos.filter((p) => p.resta > 0).slice(-MAXIMO);
 
     for (const [i, p] of pedacos.entries()) {
-      const tamanho = p.resta / DURACAO;
-      matriz.makeScale(tamanho, tamanho, tamanho).setPosition(p.x, p.y, p.z);
+      const tamanho = Math.min(1, p.resta / DURACAO) * p.tamanho;
+      matriz.makeRotationFromEuler(giro.set(p.resta * 9 + i, p.resta * 7 + i, 0)).scale(escala.setScalar(tamanho)).setPosition(p.x, p.y, p.z);
       malha.setMatrixAt(i, matriz);
       malha.setColorAt(i, p.cor);
     }
@@ -52,21 +78,23 @@ export function criarEstilhacos(cena: Scene): (mundo: MundoLeitura, dt: number) 
     malha.instanceMatrix.needsUpdate = true;
     if (malha.instanceColor) malha.instanceColor.needsUpdate = true;
   };
+
+  return { desenhar, soltar };
 }
 
-function estourar(x: number, z: number, quem: keyof typeof VISUAL): Pedaco[] {
-  const { tamanho, cor } = VISUAL[quem];
-  return Array.from({ length: Math.round(6 + tamanho * 8) }, () => {
+function espalhar({ x, y, z, cor, quantos, forca, tamanho }: Estouro): Pedaco[] {
+  return Array.from({ length: quantos }, () => {
     const angulo = Math.random() * Math.PI * 2;
-    const forca = 2 + Math.random() * 4;
+    const impulso = forca * (0.5 + Math.random());
     return {
       x,
-      y: tamanho / 2,
+      y,
       z,
-      vx: Math.cos(angulo) * forca,
-      vy: 2 + Math.random() * 4,
-      vz: Math.sin(angulo) * forca,
-      resta: DURACAO * (0.6 + Math.random() * 0.4),
+      vx: Math.cos(angulo) * impulso,
+      vy: forca * (0.5 + Math.random()),
+      vz: Math.sin(angulo) * impulso,
+      resta: DURACAO * (0.6 + Math.random() * 0.4) * (tamanho > 1 ? 1.5 : 1),
+      tamanho: tamanho * (0.6 + Math.random() * 0.6),
       cor: new Color(cor),
     };
   });
