@@ -1,0 +1,144 @@
+import { InstancedBufferAttribute, InstancedMesh, MathUtils, Matrix4, Quaternion, type Scene, type Texture, Vector3 } from "three";
+import type { MundoLeitura } from "../../mundo/mundo";
+import { esculpirPenitente } from "./escultura";
+import { criarMateriais } from "./movimento";
+
+const { smoothstep } = MathUtils;
+
+/** Vivos e morrendo, ao mesmo tempo na tela. */
+const MAXIMO = 180;
+const TAMANHO = 0.85;
+const CLARAO = 0.09;
+/** Segundos que o manto leva para cair e se desfazer. */
+const MORTE = 1.1;
+/** A esta distância do jogador, em casas, ele dá o bote. */
+const PERTO = 1.7;
+const BOTE = 0.62;
+const DESCANSO = 0.45;
+
+interface Penitente {
+  x: number;
+  z: number;
+  /** Para onde está virado, em radianos. */
+  giro: number;
+  /** Sorteio de 0 a 1, para cada um se mexer no seu tempo. */
+  sorte: number;
+  vida: number;
+  clarao: number;
+  /** Segundos desde que começou o bote. */
+  bote: number;
+  /** De 0 (vivo) a 1 (desfeito). */
+  morte: number;
+}
+
+/** Desenha todos os inimigos comuns. Devolve a função que os atualiza a cada quadro. */
+export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLeitura, dt: number) => void {
+  const relogio = { value: 0 };
+  const { corpo, sombra } = criarMateriais(relogio, ambiente);
+  const forma = esculpirPenitente();
+  const estado = new InstancedBufferAttribute(new Float32Array(MAXIMO * 4), 4);
+  const clarao = new InstancedBufferAttribute(new Float32Array(MAXIMO), 1);
+  forma.setAttribute("aEstado", estado);
+  forma.setAttribute("aClarao", clarao);
+
+  const malha = new InstancedMesh(forma, corpo, MAXIMO);
+  malha.customDepthMaterial = sombra;
+  malha.castShadow = true;
+  malha.receiveShadow = true;
+  malha.frustumCulled = false;
+  malha.count = 0;
+  cena.add(malha);
+
+  const vivos = new Map<object, Penitente>();
+  let morrendo: Penitente[] = [];
+
+  const matriz = new Matrix4();
+  const lugar = new Vector3();
+  const rotacao = new Quaternion();
+  const eixo = new Vector3(0, 1, 0);
+  const tamanho = new Vector3().setScalar(TAMANHO);
+
+  function pintar(i: number, p: Penitente, aberta: number): void {
+    matriz.compose(lugar.set(p.x, 0, p.z), rotacao.setFromAxisAngle(eixo, p.giro), tamanho);
+    malha.setMatrixAt(i, matriz);
+    estado.setXYZW(i, p.sorte, aberta, Math.min(1, p.bote / BOTE), p.morte);
+    clarao.setX(i, p.clarao > 0 ? 1 : 0);
+  }
+
+  return (mundo, dt) => {
+    relogio.value += dt;
+    const [jogador] = mundo.with("jogador", "posicao");
+    const sumidos = new Set(vivos.keys());
+    let i = 0;
+
+    for (const entidade of mundo.with("posicao", "velocidade", "vida", "aparencia")) {
+      if (entidade.aparencia !== "comum" || i >= MAXIMO) continue;
+      sumidos.delete(entidade);
+      const { posicao, velocidade, vida } = entidade;
+      let p = vivos.get(entidade);
+      if (!p) {
+        p = { x: 0, z: 0, giro: 0, sorte: Math.random(), vida: vida.resta, clarao: 0, bote: 0, morte: 0 };
+        vivos.set(entidade, p);
+      }
+      const longe = virar(p, posicao, jogador?.posicao);
+      tropecar(p, posicao, velocidade, relogio.value);
+      darBote(p, longe < PERTO, dt);
+      p.clarao = vida.resta < p.vida ? CLARAO : Math.max(0, p.clarao - dt);
+      p.vida = vida.resta;
+      pintar(i, p, 1 - smoothstep(longe, 2, 4));
+      i += 1;
+    }
+
+    // Só cai quem morreu de fato: ao reiniciar a partida, todos somem de uma vez.
+    const houveMorte = [...mundo.with("evento")].some(({ evento }) => evento.tipo === "morte" && evento.quem === "comum");
+    for (const entidade of sumidos) {
+      const p = vivos.get(entidade);
+      vivos.delete(entidade);
+      if (p && houveMorte) morrendo.push({ ...p, bote: 0, clarao: 0 });
+      else morrendo = [];
+    }
+
+    for (const p of morrendo) p.morte += dt / MORTE;
+    morrendo = morrendo.filter((p) => p.morte < 1);
+    for (const p of morrendo) {
+      if (i >= MAXIMO) break;
+      pintar(i, p, p.morte < 0.3 ? 1 : 0);
+      i += 1;
+    }
+
+    malha.count = i;
+    malha.instanceMatrix.needsUpdate = true;
+    estado.needsUpdate = true;
+    clarao.needsUpdate = true;
+  };
+}
+
+interface Ponto {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** Vira o Penitente para o jogador e devolve a distância entre os dois. */
+function virar(p: Penitente, daqui: Ponto, jogador: Ponto | undefined): number {
+  if (!jogador) return Infinity;
+  const x = jogador.x - daqui.x;
+  const z = jogador.z - daqui.z;
+  p.giro = Math.atan2(x, z);
+  return Math.hypot(x, z);
+}
+
+/** O andar de inseto: fica um pouco para trás e dispara, sem sair do lugar em que o jogo o pôs. */
+function tropecar(p: Penitente, posicao: Ponto, velocidade: Ponto, agora: number): void {
+  const rapidez = Math.hypot(velocidade.x, velocidade.z);
+  const parte = (agora * 1.4 + p.sorte * 7) % 1;
+  const salto = rapidez > 0.1 ? ((smoothstep(parte, 0.1, 0.45) - parte) * 0.5) / rapidez : 0;
+  p.x = posicao.x + velocidade.x * salto;
+  p.z = posicao.z + velocidade.z * salto;
+}
+
+/** Começa o bote quando o jogador está perto; um bote começado sempre termina. */
+function darBote(p: Penitente, perto: boolean, dt: number): void {
+  if (p.bote === 0 && !perto) return;
+  p.bote += dt;
+  if (p.bote > BOTE + DESCANSO) p.bote = 0;
+}

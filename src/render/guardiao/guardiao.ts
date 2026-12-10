@@ -1,8 +1,7 @@
 import {
   AdditiveBlending, type BufferGeometry, Color, DoubleSide, Group, type Material, MathUtils, Mesh, MeshBasicMaterial,
-  MeshPhysicalMaterial, PMREMGenerator, RingGeometry, type Scene, type WebGLRenderer,
+  MeshPhysicalMaterial, RingGeometry, type Scene, type Texture,
 } from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { CHEGADA } from "../../calculo/chefe";
 import type { Componentes } from "../../componentes/componentes";
 import type { MundoLeitura } from "../../mundo/mundo";
@@ -51,8 +50,8 @@ const BRASA = new Color("#ff2410");
 const passo = (t: number, inicio: number, fim: number) => smoothstep(t, inicio, fim);
 
 /** Monta o Guardião e devolve a função que o desenha e anima, da chegada à morte. */
-export function criarGuardiao(cena: Scene, tela: WebGLRenderer, efeitos: Efeitos): (mundo: MundoLeitura, dt: number) => void {
-  const { corpo, cabeca, globo, cima, baixo, materiais, ondas } = montar(tela);
+export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos): (mundo: MundoLeitura, dt: number) => void {
+  const { corpo, cabeca, globo, cima, baixo, materiais, ondas } = montar(ambiente);
   const onda = criarOndaDeChoque();
   const cratera = criarCratera();
   const poeira = criarPoeira(cena);
@@ -317,8 +316,7 @@ function criarOndaDeChoque() {
   };
 }
 
-function montar(tela: WebGLRenderer) {
-  const ambiente = new PMREMGenerator(tela).fromScene(new RoomEnvironment(), 0.04).texture;
+function montar(ambiente: Texture) {
   const pintura = pintarOlho();
   const ondas = criarOndas();
 

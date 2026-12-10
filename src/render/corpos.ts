@@ -4,7 +4,7 @@ import type { MundoLeitura } from "../mundo/mundo";
 
 export const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: string; brilha?: true }> = {
   heroi: { tamanho: 1, cor: "#d81e3a" },
-  comum: { tamanho: 0.8, cor: "#a9c27a" },
+  comum: { tamanho: 0.8, cor: "#8f1424" },
   corredor: { tamanho: 0.55, cor: "#ff8a2b" },
   bruto: { tamanho: 1.5, cor: "#7d4fc4" },
   tiro: { tamanho: 0.3, cor: "#ffcf6b", brilha: true },
@@ -24,11 +24,10 @@ interface Corpo {
   clarao: number;
 }
 
-/** Devolve a função que mantém um cubo na cena para cada entidade que tem aparência, menos o chefe. */
+/** Devolve a função que mantém um cubo na cena para cada entidade que tem aparência, menos as que têm modelo próprio. */
 export function criarCorpos(cena: Scene): (mundo: MundoLeitura, dt: number) => void {
   const modelos = {
     heroi: criarModelo("heroi"),
-    comum: criarModelo("comum"),
     corredor: criarModelo("corredor"),
     bruto: criarModelo("bruto"),
     tiro: criarModelo("tiro"),
@@ -42,7 +41,8 @@ export function criarCorpos(cena: Scene): (mundo: MundoLeitura, dt: number) => v
     const sumidos = new Set(corpos.keys());
     for (const entidade of mundo.with("posicao", "aparencia")) {
       const { aparencia } = entidade;
-      if (aparencia === "chefe") continue; // quem desenha o chefe é o guardiao.ts
+      // O chefe e o comum têm modelo próprio, em guardiao/ e penitente/.
+      if (aparencia === "chefe" || aparencia === "comum") continue;
       sumidos.delete(entidade);
       const vida = entidade.vida?.resta ?? 0;
       let corpo = corpos.get(entidade);

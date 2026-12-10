@@ -1,9 +1,11 @@
 import { DirectionalLight, HemisphereLight, MathUtils, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
+import { criarAmbiente } from "./ambiente";
 import { montarArena } from "./arena";
 import { criarCorpos } from "./corpos";
 import { criarEstilhacos } from "./estilhacos";
 import { criarGuardiao } from "./guardiao/guardiao";
+import { criarPenitentes } from "./penitente/penitentes";
 import { criarTremor } from "./tremor";
 
 /** Onde a câmera fica em relação ao jogador: acima e um pouco para trás. */
@@ -34,7 +36,9 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharCorpos = criarCorpos(cena);
   const estilhacos = criarEstilhacos(cena);
   const tremor = criarTremor(camera);
-  const desenharGuardiao = criarGuardiao(cena, tela, {
+  const ambiente = criarAmbiente(tela);
+  const desenharPenitentes = criarPenitentes(cena, ambiente);
+  const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
     escurecer: (quanto) => {
@@ -66,6 +70,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   return (mundo, dt) => {
     desenharCorpos(mundo, dt);
     estilhacos.desenhar(mundo, dt);
+    desenharPenitentes(mundo, dt);
     desenharGuardiao(mundo, dt);
     for (const { posicao } of mundo.with("jogador", "posicao")) {
       heroi.x = posicao.x;
