@@ -7,6 +7,7 @@ import { sistemaNascerInimigos } from "./sistemas/nascer-inimigos";
 import { sistemaPerseguirJogador } from "./sistemas/perseguir-jogador";
 import { sistemaSegurarNasParedes } from "./sistemas/segurar-nas-paredes";
 import { sistemaSepararInimigos } from "./sistemas/separar-inimigos";
+import { sistemaSumirTiros } from "./sistemas/sumir-tiros";
 
 /** Os sistemas, na ordem em que rodam a cada quadro. */
 export const agenda: readonly Sistema[] = [
@@ -16,6 +17,7 @@ export const agenda: readonly Sistema[] = [
   sistemaAtirar,
   sistemaMover,
   sistemaAcertarInimigos,
+  sistemaSumirTiros,
   sistemaSepararInimigos,
   sistemaSegurarNasParedes,
 ];
