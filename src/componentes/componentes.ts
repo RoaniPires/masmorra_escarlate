@@ -26,6 +26,18 @@ export interface Arma {
   intervalo: number;
 }
 
+export interface Vida {
+  /** Quantos golpes ainda aguenta. */
+  resta: number;
+  /** Segundos em que nenhum golpe fere. */
+  protecao: number;
+}
+
+export interface Placar {
+  /** Quantos inimigos já morreram nesta partida. */
+  mortos: number;
+}
+
 /** Catálogo de tudo o que uma entidade pode ter. Componente novo entra aqui. */
 export interface Componentes {
   posicao: Posicao;
@@ -36,6 +48,8 @@ export interface Componentes {
   persegue: number;
   ninho: Ninho;
   arma: Arma;
+  vida: Vida;
+  placar: Placar;
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */

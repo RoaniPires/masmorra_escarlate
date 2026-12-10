@@ -1,0 +1,47 @@
+import { expect, test } from "vitest";
+import { criarMundo } from "../mundo/mundo";
+import { sistemaFerirJogador } from "./ferir-jogador";
+
+function preparar(distancia: number, resta = 5) {
+  const mundo = criarMundo();
+  const vida = { resta, protecao: 0 };
+  mundo.add({ jogador: 6, posicao: { x: 0, z: 0 }, vida });
+  mundo.add({ persegue: 2, posicao: { x: distancia, z: 0 } });
+  const passar = (dt: number) =>
+    sistemaFerirJogador(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  return { mundo, vida, passar };
+}
+
+test("o inimigo que encosta tira um de vida", () => {
+  const { vida, passar } = preparar(0.9);
+  passar(0.1);
+  expect(vida.resta).toBe(4);
+});
+
+test("o inimigo longe não fere", () => {
+  const { vida, passar } = preparar(1.5);
+  passar(0.1);
+  expect(vida.resta).toBe(5);
+});
+
+test("depois de um golpe, fica um segundo sem levar outro", () => {
+  const { vida, passar } = preparar(0.9);
+  passar(0.1);
+  passar(0.5);
+  expect(vida.resta).toBe(4);
+  passar(0.5);
+  expect(vida.resta).toBe(3);
+});
+
+test("cercado por vários, leva um golpe por vez", () => {
+  const { mundo, vida, passar } = preparar(0.9);
+  mundo.add({ persegue: 2, posicao: { x: -0.9, z: 0 } });
+  passar(0.1);
+  expect(vida.resta).toBe(4);
+});
+
+test("sem vida, o jogador sai do jogo", () => {
+  const { mundo, passar } = preparar(0.9, 1);
+  passar(0.1);
+  expect(mundo.with("jogador").size).toBe(0);
+});
