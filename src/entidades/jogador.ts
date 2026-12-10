@@ -7,6 +7,7 @@ export function criarJogador(mundo: Mundo): void {
     posicao: { x: 0, z: 0 },
     velocidade: { x: 0, z: 0 },
     jogador: RAPIDEZ,
+    arma: { falta: 0, intervalo: 0.4 },
     aparencia: "heroi",
   });
 }

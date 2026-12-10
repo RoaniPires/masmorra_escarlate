@@ -1,0 +1,47 @@
+import { expect, test } from "vitest";
+import { criarMundo } from "../mundo/mundo";
+import { sistemaAtirar } from "./atirar";
+
+function preparar(...inimigos: { x: number; z: number }[]) {
+  const mundo = criarMundo();
+  mundo.add({ jogador: 6, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1 } });
+  for (const posicao of inimigos) mundo.add({ persegue: 2, posicao });
+  const passar = (dt: number) =>
+    sistemaAtirar(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  return { passar, tiros: mundo.with("tiro", "posicao", "velocidade") };
+}
+
+test("atira no inimigo mais próximo", () => {
+  const { passar, tiros } = preparar({ x: 6, z: 0 }, { x: 0, z: -3 });
+  passar(0.1);
+  expect(tiros.size).toBe(1);
+  expect(tiros.first?.velocidade.x).toBeCloseTo(0);
+  expect(tiros.first?.velocidade.z).toBeLessThan(0);
+});
+
+test("o tiro sai de onde o atirador está", () => {
+  const { passar, tiros } = preparar({ x: 3, z: 0 });
+  passar(0.1);
+  expect(tiros.first?.posicao).toEqual({ x: 0, z: 0 });
+});
+
+test("espera entre um tiro e outro", () => {
+  const { passar, tiros } = preparar({ x: 3, z: 0 });
+  passar(0.1);
+  passar(0.5);
+  expect(tiros.size).toBe(1);
+  passar(0.5);
+  expect(tiros.size).toBe(2);
+});
+
+test("não atira em quem está longe", () => {
+  const { passar, tiros } = preparar({ x: 11, z: 0 });
+  passar(0.1);
+  expect(tiros.size).toBe(0);
+});
+
+test("sem inimigo, guarda o tiro para quando aparecer um", () => {
+  const { passar, tiros } = preparar();
+  passar(5);
+  expect(tiros.size).toBe(0);
+});

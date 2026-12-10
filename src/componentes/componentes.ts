@@ -18,6 +18,14 @@ export interface Ninho {
   intervalo: number;
 }
 
+/** Quem tem arma atira sozinho. Os dois tempos são em segundos. */
+export interface Arma {
+  /** Quanto falta para poder atirar de novo. */
+  falta: number;
+  /** Espera entre um tiro e outro. */
+  intervalo: number;
+}
+
 /** Catálogo de tudo o que uma entidade pode ter. Componente novo entra aqui. */
 export interface Componentes {
   posicao: Posicao;
@@ -27,6 +35,9 @@ export interface Componentes {
   /** Marca quem corre atrás do jogador. O número é a rapidez, em casas por segundo. */
   persegue: number;
   ninho: Ninho;
+  arma: Arma;
+  /** Marca o que fere um inimigo ao encostar. */
+  tiro: true;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "inimigo";
+  aparencia: "heroi" | "inimigo" | "tiro";
 }
