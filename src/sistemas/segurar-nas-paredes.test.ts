@@ -7,7 +7,7 @@ function segurar(x: number, z: number) {
   const mundo = criarMundo();
   const posicao = { x, z };
   mundo.add({ posicao, jogador: 6 });
-  sistemaSegurarNasParedes(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  sistemaSegurarNasParedes(mundo);
   return posicao;
 }
 
