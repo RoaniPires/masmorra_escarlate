@@ -45,3 +45,16 @@ test("sem inimigo, guarda o tiro para quando aparecer um", () => {
   passar(5);
   expect(tiros.size).toBe(0);
 });
+
+test("com três tiros, sai um leque simétrico com o do meio no alvo", () => {
+  const mundo = criarMundo();
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
+  mundo.add({ persegue: 2, posicao: { x: 5, z: 0 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+
+  const [a, b, c] = [...mundo.with("tiro", "velocidade")].map((t) => t.velocidade).sort((m, n) => m.z - n.z);
+  expect(b?.z).toBeCloseTo(0);
+  expect(b?.x).toBeGreaterThan(0);
+  expect(a?.z).toBeLessThan(0);
+  expect(a?.z).toBeCloseTo(-(c?.z ?? 0));
+});
