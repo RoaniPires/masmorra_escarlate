@@ -1,0 +1,27 @@
+import { expect, test } from "vitest";
+import { criarMundo } from "../mundo/mundo";
+import { sistemaAcertarInimigos } from "./acertar-inimigos";
+
+function disparar(tiros: number, inimigos: { x: number; z: number }[]) {
+  const mundo = criarMundo();
+  for (let i = 0; i < tiros; i++) mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
+  for (const posicao of inimigos) mundo.add({ persegue: 2, posicao });
+  sistemaAcertarInimigos(mundo);
+  return { tiros: mundo.with("tiro").size, inimigos: mundo.with("persegue").size };
+}
+
+test("o tiro que encosta mata o inimigo e some", () => {
+  expect(disparar(1, [{ x: 0.4, z: 0 }])).toEqual({ tiros: 0, inimigos: 0 });
+});
+
+test("o tiro que passa longe não faz nada", () => {
+  expect(disparar(1, [{ x: 2, z: 0 }])).toEqual({ tiros: 1, inimigos: 1 });
+});
+
+test("um tiro mata um inimigo só", () => {
+  expect(disparar(1, [{ x: 0.4, z: 0 }, { x: -0.4, z: 0 }])).toEqual({ tiros: 0, inimigos: 1 });
+});
+
+test("dois tiros no mesmo inimigo gastam um tiro só", () => {
+  expect(disparar(2, [{ x: 0.4, z: 0 }])).toEqual({ tiros: 1, inimigos: 0 });
+});
