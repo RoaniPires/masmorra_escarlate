@@ -3,6 +3,7 @@ import {
   MeshPhysicalMaterial, PMREMGenerator, RingGeometry, type Scene, type WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { CHEGADA } from "../../calculo/chefe";
 import type { Componentes } from "../../componentes/componentes";
 import type { MundoLeitura } from "../../mundo/mundo";
 import type { Estouro } from "../estilhacos";
@@ -10,7 +11,7 @@ import { criarPoeira } from "../poeira";
 import {
   esculpirChifres, esculpirCilios, esculpirGlobo, esculpirPalpebra, esculpirTentaculos,
 } from "./escultura";
-import { BATIDAS, CHEGADA, PANCADAS, posar, posarTentaculos, PUXOES, ROMPE, URRO } from "./chegada";
+import { BATIDAS, ESTOURO, PANCADAS, posar, posarTentaculos, PUXOES, ROMPE, URRO } from "./chegada";
 import { criarCratera } from "./cratera";
 import { pintarOlho } from "./pintura";
 import { criarOndas, criarSombra, ondular } from "./tentaculos";
@@ -38,8 +39,7 @@ type Chefe = Readonly<Pick<Componentes, "posicao" | "vida" | "cuspe" | "chefe">>
 
 type Fase = "ausente" | "chegando" | "vivo" | "morrendo";
 
-/** Instantes da morte, em segundos: quando estoura e quando acaba. */
-const ESTOURO = 2.1;
+/** Duração da morte, em segundos. */
 const MORTE = 3.4;
 /** Com menos que esta fração da vida, o Guardião entra em fúria. */
 const LIMITE_DA_FURIA = 1 / 3;

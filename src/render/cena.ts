@@ -1,4 +1,4 @@
-import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { DirectionalLight, HemisphereLight, MathUtils, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { montarArena } from "./arena";
 import { criarCorpos } from "./corpos";
@@ -42,8 +42,13 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
       ceu.intensity = 1.5 - quanto;
     },
   });
-  /** Onde o jogador foi visto por último. */
+  /** Para onde a câmera olha. */
   const foco = { x: 0, z: 0 };
+  /** Onde o jogador foi visto por último, e onde o chefe chegou. */
+  const heroi = { x: 0, z: 0 };
+  const palco = { x: 0, z: 0 };
+  /** De 0 (câmera no jogador) a 1 (câmera no chefe). */
+  let desvio = 0;
 
   function ajustarTamanho(): void {
     tela.setPixelRatio(Math.min(devicePixelRatio, NITIDEZ));
@@ -63,9 +68,18 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     estilhacos.desenhar(mundo, dt);
     desenharGuardiao(mundo, dt);
     for (const { posicao } of mundo.with("jogador", "posicao")) {
-      foco.x = posicao.x;
-      foco.z = posicao.z;
+      heroi.x = posicao.x;
+      heroi.z = posicao.z;
     }
+    const [chegando] = mundo.with("chegando", "posicao");
+    if (chegando) {
+      palco.x = chegando.posicao.x;
+      palco.z = chegando.posicao.z;
+    }
+    desvio = MathUtils.damp(desvio, chegando ? 1 : 0, chegando ? 4 : 7, dt);
+    if (!chegando && desvio < 0.005) desvio = 0;
+    foco.x = MathUtils.lerp(heroi.x, palco.x, desvio);
+    foco.z = MathUtils.lerp(heroi.z, palco.z, desvio);
     camera.position.set(foco.x, CAMERA.y, foco.z + CAMERA.z);
     camera.lookAt(foco.x, 0.5, foco.z);
     tremor.aplicar(mundo, dt);

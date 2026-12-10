@@ -1,8 +1,9 @@
+import { CHEGADA } from "../../calculo/chefe";
 import { entre, type Marca } from "./tempo";
 import type { Ondas } from "./tentaculos";
 
-/** Duração da chegada, em segundos. */
-export const CHEGADA = 5.6;
+/** Na morte, quando o corpo estoura. */
+export const ESTOURO = 2.1;
 /** Quando o chão arrebenta. */
 export const ROMPE = 1.1;
 

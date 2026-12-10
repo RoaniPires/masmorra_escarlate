@@ -41,9 +41,12 @@ function quadro(agora: number): void {
   // 1. Ler
   const entrada = lerEntrada();
 
-  // 2. Calcular (morto, vitorioso ou escolhendo melhoria, o jogo fica parado)
-  const parado = 
-    mundo.with("jogador").size === 0 || mundo.with("escolha").size > 0 || mundo.with("venceu").size > 0;
+  // 2. Calcular (no fim, na escolha de melhoria e na chegada do chefe, o jogo fica parado)
+  const parado =
+    mundo.with("jogador").size === 0 ||
+    mundo.with("escolha").size > 0 ||
+    mundo.with("chegando").size > 0 ||
+    mundo.with("venceu").size > 0;
   for (const sistema of parado ? agendaDaPausa : agenda) {
     sistema(mundo, { dt, entrada, escolha, sortear: Math.random });
   }

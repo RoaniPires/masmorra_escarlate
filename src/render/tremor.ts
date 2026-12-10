@@ -13,7 +13,7 @@ export interface Tremor {
   sacudir: (segundos: number) => void;
 }
 
-/** Sacode a câmera quando o jogador é ferido, o chefe chega ou alguém pede. */
+/** Sacode a câmera quando o jogador é ferido ou quando alguém pede. */
 export function criarTremor(camera: Camera): Tremor {
   let resta = 0;
   const sacudir = (segundos: number) => {
@@ -24,7 +24,7 @@ export function criarTremor(camera: Camera): Tremor {
     aplicar: (mundo, dt) => {
       resta = Math.max(0, resta - dt);
       for (const { evento } of mundo.with("evento")) {
-        if (evento.tipo === "dor" || evento.tipo === "chefe") sacudir(DURACAO);
+        if (evento.tipo === "dor") sacudir(DURACAO);
       }
       if (CALMO) return;
 

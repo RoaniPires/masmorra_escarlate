@@ -1,3 +1,4 @@
+import { CHEGADA } from "../calculo/chefe";
 import type { Posicao } from "../componentes/componentes";
 import type { Mundo } from "../mundo/mundo";
 
@@ -12,6 +13,7 @@ export function criarChefe(mundo: Mundo, posicao: Posicao): void {
     recompensa: 0,
     vida: { resta: RESISTENCIA, protecao: 0 },
     chefe: { total: RESISTENCIA },
+    chegando: { falta: CHEGADA },
     cuspe: { falta: 2, intervalo: 2.2 },
     aparencia: "chefe",
   });

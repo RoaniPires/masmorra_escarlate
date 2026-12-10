@@ -1,5 +1,6 @@
 import type { Evento } from "../componentes/componentes";
 import type { MundoLeitura } from "../mundo/mundo";
+import { BATIDAS, ESTOURO, PANCADAS, PUXOES, ROMPE, URRO } from "./guardiao/chegada";
 
 interface Nota {
   onda: OscillatorType;
@@ -10,6 +11,11 @@ interface Nota {
   volume: number;
   /** Segundos de espera antes de tocar. */
   atraso?: number;
+}
+
+/** Pancada grave. */
+function baque(atraso: number, volume: number): Nota {
+  return { onda: "sine", de: 95, ate: 32, segundos: 0.28, volume, atraso };
 }
 
 const SONS: Record<Evento["tipo"], Nota[]> = {
@@ -23,13 +29,29 @@ const SONS: Record<Evento["tipo"], Nota[]> = {
     { onda: "triangle", de: 659, ate: 659, segundos: 0.14, volume: 0.13, atraso: 0.1 },
     { onda: "triangle", de: 784, ate: 784, segundos: 0.3, volume: 0.13, atraso: 0.2 },
   ],
+  // Os instantes vêm da animação, para o som cair junto com a imagem.
   chefe: [
-    { onda: "sawtooth", de: 90, ate: 40, segundos: 1.2, volume: 0.2 },
-    { onda: "square", de: 60, ate: 30, segundos: 1, volume: 0.12, atraso: 0.4 },
+    { onda: "sawtooth", de: 38, ate: 52, segundos: 1.1, volume: 0.1 },
+    ...PANCADAS.map((atraso) => baque(atraso, 0.4)),
+    baque(ROMPE, 0.6),
+    { onda: "sawtooth", de: 180, ate: 30, segundos: 0.7, volume: 0.2, atraso: ROMPE },
+    ...BATIDAS.map((atraso) => baque(atraso, 0.22)),
+    ...PUXOES.map((atraso): Nota => ({ onda: "sawtooth", de: 48, ate: 85, segundos: 0.4, volume: 0.13, atraso })),
+    { onda: "sawtooth", de: 150, ate: 48, segundos: 0.9, volume: 0.2, atraso: URRO },
+    { onda: "square", de: 97, ate: 36, segundos: 1, volume: 0.13, atraso: URRO },
   ],
-  vitoria: [523, 659, 784, 1047].map((hertz, i) => ({
-    onda: "triangle", de: hertz, ate: hertz, segundos: i === 3 ? 0.8 : 0.2, volume: 0.15, atraso: i * 0.15,
-  })),
+  cuspe: [
+    { onda: "square", de: 320, ate: 70, segundos: 0.22, volume: 0.1 },
+    { onda: "sine", de: 90, ate: 40, segundos: 0.25, volume: 0.25 },
+  ],
+  vitoria: [
+    { onda: "sawtooth", de: 70, ate: 160, segundos: ESTOURO, volume: 0.12 },
+    { onda: "sawtooth", de: 220, ate: 25, segundos: 0.9, volume: 0.22, atraso: ESTOURO },
+    baque(ESTOURO, 0.6),
+    ...[523, 659, 784, 1047].map((hertz, i): Nota => ({
+      onda: "triangle", de: hertz, ate: hertz, segundos: i === 3 ? 0.8 : 0.2, volume: 0.15, atraso: ESTOURO + 0.9 + i * 0.15,
+    })),
+  ],
   fim: [{ onda: "sawtooth", de: 300, ate: 40, segundos: 0.9, volume: 0.14 }],
 };
 
