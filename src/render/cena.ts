@@ -1,8 +1,7 @@
-import {
-  BoxGeometry, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, WebGLRenderer,
-} from "three";
+import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { montarArena } from "./arena";
+import { criarCorpos } from "./corpos";
 
 /** Onde a câmera fica em relação ao jogador: acima e um pouco para trás. */
 const CAMERA = { y: 13, z: 9 };
@@ -23,10 +22,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura) => void {
   sol.shadow.mapSize.set(2048, 2048);
   cena.add(new HemisphereLight("#c9b0c9", "#3a2026", 1.5), sol, montarArena());
 
-  const heroi = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: "#d81e3a" }));
-  heroi.position.y = 0.5;
-  heroi.castShadow = true;
-  cena.add(heroi);
+  const desenharCorpos = criarCorpos(cena);
 
   function ajustarTamanho(): void {
     tela.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -40,12 +36,11 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura) => void {
   ajustarTamanho();
 
   return (mundo) => {
-    for (const { posicao } of mundo.with("posicao", "aparencia")) {
-      heroi.position.x = posicao.x;
-      heroi.position.z = posicao.z;
+    desenharCorpos(mundo);
+    for (const { posicao } of mundo.with("jogador", "posicao")) {
+      camera.position.set(posicao.x, CAMERA.y, posicao.z + CAMERA.z);
+      camera.lookAt(posicao.x, 0.5, posicao.z);
     }
-    camera.position.set(heroi.position.x, CAMERA.y, heroi.position.z + CAMERA.z);
-    camera.lookAt(heroi.position);
     tela.render(cena, camera);
   };
 }

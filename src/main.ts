@@ -1,5 +1,6 @@
 import { agenda } from "./agenda";
 import { criarJogador } from "./entidades/jogador";
+import { criarNinho } from "./entidades/ninho";
 import { escutarControles } from "./entrada/controles";
 import { criarMundo, soLeitura } from "./mundo/mundo";
 import { criarCena } from "./render/cena";
@@ -9,6 +10,7 @@ if (!alvo) throw new Error("A página não tem o elemento #jogo.");
 
 const mundo = criarMundo();
 criarJogador(mundo);
+criarNinho(mundo);
 
 const lerEntrada = escutarControles(alvo);
 const desenhar = criarCena(alvo);

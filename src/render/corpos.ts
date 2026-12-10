@@ -1,0 +1,47 @@
+import { BoxGeometry, Mesh, MeshStandardMaterial, type Scene } from "three";
+import type { Componentes } from "../componentes/componentes";
+import type { MundoLeitura } from "../mundo/mundo";
+
+const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: string }> = {
+  heroi: { tamanho: 1, cor: "#d81e3a" },
+  inimigo: { tamanho: 0.8, cor: "#a9c27a" },
+};
+
+/** Devolve a função que mantém um cubo na cena para cada entidade que tem aparência. */
+export function criarCorpos(cena: Scene): (mundo: MundoLeitura) => void {
+  const modelos = {
+    heroi: criarModelo("heroi"),
+    inimigo: criarModelo("inimigo"),
+  };
+  const cubos = new Map<object, Mesh>();
+
+  return (mundo) => {
+    const sumidos = new Set(cubos.keys());
+    for (const entidade of mundo.with("posicao", "aparencia")) {
+      sumidos.delete(entidade);
+      let cubo = cubos.get(entidade);
+      if (!cubo) {
+        cubo = modelos[entidade.aparencia].clone();
+        cubos.set(entidade, cubo);
+        cena.add(cubo);
+      }
+      cubo.position.x = entidade.posicao.x;
+      cubo.position.z = entidade.posicao.z;
+    }
+    for (const entidade of sumidos) {
+      cubos.get(entidade)?.removeFromParent();
+      cubos.delete(entidade);
+    }
+  };
+}
+
+function criarModelo(aparencia: Componentes["aparencia"]): Mesh {
+  const { tamanho, cor } = VISUAL[aparencia];
+  const modelo = new Mesh(
+    new BoxGeometry(tamanho, tamanho, tamanho),
+    new MeshStandardMaterial({ color: cor }),
+  );
+  modelo.position.y = tamanho / 2;
+  modelo.castShadow = true;
+  return modelo;
+}
