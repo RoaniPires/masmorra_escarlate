@@ -1,4 +1,11 @@
+/** Lugar no chão da arena. x cresce para a direita; z cresce para baixo na tela. */
 export interface Posicao {
+  x: number;
+  z: number;
+}
+
+/** Quantas casas anda por segundo em cada eixo. */
+export interface Velocidade {
   x: number;
   z: number;
 }
@@ -6,4 +13,9 @@ export interface Posicao {
 /** Catálogo de tudo o que uma entidade pode ter. Componente novo entra aqui. */
 export interface Componentes {
   posicao: Posicao;
+  velocidade: Velocidade;
+  /** Marca quem é controlado pelo teclado. O número é a rapidez, em casas por segundo. */
+  jogador: number;
+  /** Com que cara o render desenha a entidade. */
+  aparencia: "heroi";
 }
