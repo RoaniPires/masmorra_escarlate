@@ -68,9 +68,26 @@ export interface Escolha {
   opcoes: Melhoria[];
 }
 
+export interface Chefe {
+  /** Quantos tiros ele aguentava ao chegar. */
+  total: number;
+}
+
+/** Quem cospe solta uma roda de balas de tempos em tempos. Os dois tempos são em segundos. */
+export interface Cuspe {
+  falta: number;
+  intervalo: number;
+}
+
+export interface Relogio {
+  /** Segundos de partida, sem contar as pausas. */
+  segundos: number;
+  chefeVeio: boolean;
+}
+
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
 export interface Evento {
-  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim";
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "vitoria";
   /** Com que cara era quem morreu. */
   quem?: Componentes["aparencia"] | undefined;
 }
@@ -97,8 +114,15 @@ export interface Componentes {
   experiencia: Experiencia;
   escolha: Escolha;
   evento: Evento;
+  chefe: Chefe;
+  cuspe: Cuspe;
+  /** Marca o que fere o jogador ao encostar e some. */
+  bala: true;
+  relogio: Relogio;
+  /** Existe quando o chefe morreu: a partida acabou bem. */
+  venceu: true;
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema";
+  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala";
 }

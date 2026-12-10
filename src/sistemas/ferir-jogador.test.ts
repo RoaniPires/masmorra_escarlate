@@ -55,3 +55,12 @@ test("avisa a dor e o fim", () => {
   expect(avisos(5)).toEqual(["dor"]);
   expect(avisos(1).sort()).toEqual(["dor", "fim"]);
 });
+
+test("a bala do chefe fere e some", () => {
+  const { mundo, vida, passar } = preparar(5);
+  mundo.add({ bala: true, posicao: { x: 0.4, z: 0 } });
+  mundo.add({ bala: true, posicao: { x: 4, z: 0 } });
+  passar(0.1);
+  expect(vida.resta).toBe(4);
+  expect(mundo.with("bala").size).toBe(1);
+});

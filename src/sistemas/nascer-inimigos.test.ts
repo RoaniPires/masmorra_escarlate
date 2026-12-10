@@ -78,3 +78,11 @@ test("com a partida avançada nasce também o bruto", () => {
   passar(1, 0);
   expect(inimigos.first?.aparencia).toBe("bruto");
 });
+
+test("com o chefe na arena, ninguém mais nasce", () => {
+  const mundo = criarMundo();
+  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 0 } });
+  mundo.add({ chefe: { total: 10 } });
+  sistemaNascerInimigos(mundo, { dt: 1, entrada: { x: 0, z: 0 }, sortear: () => 0.5 });
+  expect(mundo.with("persegue").size).toBe(0);
+});

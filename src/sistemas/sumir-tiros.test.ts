@@ -25,3 +25,10 @@ test("só os tiros somem", () => {
   sistemaSumirTiros(mundo);
   expect(mundo.with("persegue").size).toBe(1);
 });
+
+test("a bala do chefe também some na parede", () => {
+  const mundo = criarMundo();
+  mundo.add({ bala: true, posicao: { x: LIMITE + 0.1, z: 0 } });
+  sistemaSumirTiros(mundo);
+  expect(mundo.with("bala").size).toBe(0);
+});
