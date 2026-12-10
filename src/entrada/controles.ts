@@ -1,4 +1,5 @@
 import type { Entrada } from "../mundo/quadro";
+import { puxar, type Ponto } from "./alavanca";
 
 const TECLAS: Record<string, Entrada> = {
   KeyW: { x: 0, z: -1 },
@@ -11,15 +12,12 @@ const TECLAS: Record<string, Entrada> = {
   ArrowRight: { x: 1, z: 0 },
 };
 
-/** Quantos pixels o dedo arrasta até o jogador andar na rapidez total. */
-const ARRASTO = 60;
-
 const entre = (valor: number) => Math.min(1, Math.max(-1, valor));
 
 /** Escuta teclado e toque. Devolve a função que diz para onde o jogador quer ir agora. */
 export function escutarControles(alvo: HTMLElement): () => Entrada {
   const apertadas = new Set<string>();
-  let dedo: { id: number; x: number; y: number } | null = null;
+  let dedo: { id: number; centro: Ponto } | null = null;
   let arrasto: Entrada = { x: 0, z: 0 };
 
   addEventListener("keydown", (e) => {
@@ -39,12 +37,14 @@ export function escutarControles(alvo: HTMLElement): () => Entrada {
   }
   alvo.addEventListener("pointerdown", (e) => {
     if (dedo) return;
-    dedo = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    dedo = { id: e.pointerId, centro: { x: e.clientX, y: e.clientY } };
     alvo.setPointerCapture(e.pointerId);
   });
   alvo.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== dedo?.id) return;
-    arrasto = { x: entre((e.clientX - dedo.x) / ARRASTO), z: entre((e.clientY - dedo.y) / ARRASTO) };
+    if (!dedo || e.pointerId !== dedo.id) return;
+    const { centro, direcao } = puxar(dedo.centro, { x: e.clientX, y: e.clientY });
+    dedo.centro = centro;
+    arrasto = direcao;
   });
   for (const fim of ["pointerup", "pointercancel"] as const) {
     alvo.addEventListener(fim, (e) => {
