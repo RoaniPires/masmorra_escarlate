@@ -25,3 +25,13 @@ test("um tiro mata um inimigo só", () => {
 test("dois tiros no mesmo inimigo gastam um tiro só", () => {
   expect(disparar(2, [{ x: 0.4, z: 0 }])).toEqual({ tiros: 1, inimigos: 0 });
 });
+
+test("cada inimigo morto conta um ponto", () => {
+  const mundo = criarMundo();
+  const placar = { mortos: 3 };
+  mundo.add({ placar });
+  mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
+  mundo.add({ persegue: 2, posicao: { x: 0, z: 0 } });
+  sistemaAcertarInimigos(mundo);
+  expect(placar.mortos).toBe(4);
+});
