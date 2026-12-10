@@ -10,12 +10,23 @@ export interface Velocidade {
   z: number;
 }
 
+/** Lugar de onde saem inimigos. Os dois tempos são em segundos. */
+export interface Ninho {
+  /** Quanto falta para o próximo inimigo. */
+  falta: number;
+  /** Espera entre um inimigo e outro; diminui a cada um. */
+  intervalo: number;
+}
+
 /** Catálogo de tudo o que uma entidade pode ter. Componente novo entra aqui. */
 export interface Componentes {
   posicao: Posicao;
   velocidade: Velocidade;
   /** Marca quem é controlado pelo teclado. O número é a rapidez, em casas por segundo. */
   jogador: number;
+  /** Marca quem corre atrás do jogador. O número é a rapidez, em casas por segundo. */
+  persegue: number;
+  ninho: Ninho;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi";
+  aparencia: "heroi" | "inimigo";
 }
