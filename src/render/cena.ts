@@ -3,6 +3,7 @@ import type { MundoLeitura } from "../mundo/mundo";
 import { montarArena } from "./arena";
 import { criarCorpos } from "./corpos";
 import { criarEstilhacos } from "./estilhacos";
+import { criarGuardiao } from "./guardiao/guardiao";
 import { criarTremor } from "./tremor";
 
 /** Onde a câmera fica em relação ao jogador: acima e um pouco para trás. */
@@ -31,6 +32,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
 
   const desenharCorpos = criarCorpos(cena);
   const desenharEstilhacos = criarEstilhacos(cena);
+  const desenharGuardiao = criarGuardiao(cena, tela);
   const tremer = criarTremor(camera);
   /** Onde o jogador foi visto por último. */
   const foco = { x: 0, z: 0 };
@@ -45,10 +47,13 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   }
   addEventListener("resize", ajustarTamanho);
   ajustarTamanho();
+  // Prepara tudo agora, para o jogo não engasgar quando o chefe aparecer.
+  tela.compile(cena, camera);
 
   return (mundo, dt) => {
     desenharCorpos(mundo, dt);
     desenharEstilhacos(mundo, dt);
+    desenharGuardiao(mundo, dt);
     for (const { posicao } of mundo.with("jogador", "posicao")) {
       foco.x = posicao.x;
       foco.z = posicao.z;
