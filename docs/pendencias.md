@@ -12,6 +12,5 @@ As regras do jogo estão em `docs/jogo.md`.
 
 ## Depois
 
-- [ ] Input lag no celular, percebido pelo Roani: toque e peso do desenho corrigidos; falta ele confirmar
 
 Modelos 3D, som, níveis, habilidades e chefes.
