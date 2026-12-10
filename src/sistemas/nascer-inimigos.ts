@@ -1,6 +1,6 @@
 import type { Posicao } from "../componentes/componentes";
 import { LIMITE } from "../calculo/arena";
-import { resistencia } from "../calculo/dificuldade";
+import { sortearTipo } from "../calculo/inimigos";
 import { criarInimigo } from "../entidades/inimigo";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
@@ -22,7 +22,7 @@ export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): vo
 
     if (mundo.with("persegue").size < MAXIMO) {
       const lugar = longeDoJogador(mundo, sortearNaParede(sortear));
-      criarInimigo(mundo, lugar, resistencia(ninho.chamados));
+      criarInimigo(mundo, lugar, sortearTipo(ninho.chamados, sortear()), ninho.chamados);
     }
     // Conta mesmo com a arena cheia, senão bastaria fugir para o jogo parar de ficar difícil.
     ninho.chamados += 1;

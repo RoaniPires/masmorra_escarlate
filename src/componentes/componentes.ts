@@ -78,6 +78,8 @@ export interface Componentes {
   persegue: number;
   /** Do centro do inimigo até a borda, em casas. */
   raio: number;
+  /** Quantas gemas o inimigo deixa ao morrer. */
+  recompensa: number;
   ninho: Ninho;
   arma: Arma;
   vida: Vida;
@@ -90,5 +92,5 @@ export interface Componentes {
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "inimigo" | "tiro" | "gema";
+  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema";
 }

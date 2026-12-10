@@ -4,7 +4,7 @@ import type { Mundo } from "../mundo/mundo";
 /** Do centro do tiro até a borda, em casas. */
 const RAIO_DO_TIRO = 0.25;
 
-/** Gasta o tiro que encostou, fere o inimigo e, se ele morrer, conta o ponto e deixa uma gema. */
+/** Gasta o tiro que encostou, fere o inimigo e, se ele morrer, conta o ponto e deixa as gemas. */
 export function sistemaAcertarInimigos(mundo: Mundo): void {
   for (const tiro of mundo.with("tiro", "posicao")) {
     for (const inimigo of mundo.with("persegue", "posicao", "raio")) {
@@ -17,7 +17,8 @@ export function sistemaAcertarInimigos(mundo: Mundo): void {
         inimigo.vida.resta -= 1;
         break;
       }
-      criarGema(mundo, inimigo.posicao);
+      const { x: gemaX, z: gemaZ } = inimigo.posicao;
+      for (let i = 0; i < (inimigo.recompensa ?? 1); i++) criarGema(mundo, { x: gemaX + i * 0.3, z: gemaZ });
       mundo.remove(inimigo);
       for (const { placar } of mundo.with("placar")) placar.mortos += 1;
       break;

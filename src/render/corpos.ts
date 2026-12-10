@@ -4,7 +4,9 @@ import type { MundoLeitura } from "../mundo/mundo";
 
 const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: string; brilha?: true }> = {
   heroi: { tamanho: 1, cor: "#d81e3a" },
-  inimigo: { tamanho: 0.8, cor: "#a9c27a" },
+  comum: { tamanho: 0.8, cor: "#a9c27a" },
+  corredor: { tamanho: 0.55, cor: "#ff8a2b" },
+  bruto: { tamanho: 1.5, cor: "#7d4fc4" },
   tiro: { tamanho: 0.3, cor: "#ffcf6b", brilha: true },
   gema: { tamanho: 0.25, cor: "#5ad1e6", brilha: true },
 };
@@ -13,7 +15,9 @@ const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: string; b
 export function criarCorpos(cena: Scene): (mundo: MundoLeitura) => void {
   const modelos = {
     heroi: criarModelo("heroi"),
-    inimigo: criarModelo("inimigo"),
+    comum: criarModelo("comum"),
+    corredor: criarModelo("corredor"),
+    bruto: criarModelo("bruto"),
     tiro: criarModelo("tiro"),
     gema: criarModelo("gema"),
   };
