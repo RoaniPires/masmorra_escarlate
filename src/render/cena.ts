@@ -15,13 +15,13 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura) => void {
 
   const cena = new Scene();
   const camera = new PerspectiveCamera(50, 1, 0.1, 100);
-  const sol = new DirectionalLight("#ffd9c9", 1.6);
+  const sol = new DirectionalLight("#ffd9c9", 2);
   sol.position.set(6, 14, 4);
   sol.castShadow = true;
   for (const lado of ["left", "bottom"] as const) sol.shadow.camera[lado] = -18;
   for (const lado of ["right", "top"] as const) sol.shadow.camera[lado] = 18;
   sol.shadow.mapSize.set(2048, 2048);
-  cena.add(new HemisphereLight("#c9b0c9", "#2a1418", 1.2), sol, montarArena());
+  cena.add(new HemisphereLight("#c9b0c9", "#3a2026", 1.5), sol, montarArena());
 
   const heroi = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: "#d81e3a" }));
   heroi.position.y = 0.5;
