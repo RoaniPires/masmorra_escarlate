@@ -5,7 +5,7 @@ import type { MundoLeitura } from "../mundo/mundo";
 export const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: string; brilha?: true }> = {
   heroi: { tamanho: 1, cor: "#d81e3a" },
   comum: { tamanho: 0.8, cor: "#8f1424" },
-  corredor: { tamanho: 0.55, cor: "#ff8a2b" },
+  corredor: { tamanho: 0.55, cor: "#b9ae9f" },
   bruto: { tamanho: 1.5, cor: "#7d4fc4" },
   tiro: { tamanho: 0.3, cor: "#ffcf6b", brilha: true },
   chefe: { tamanho: 3, cor: "#7a1a26" },
@@ -28,7 +28,6 @@ interface Corpo {
 export function criarCorpos(cena: Scene): (mundo: MundoLeitura, dt: number) => void {
   const modelos = {
     heroi: criarModelo("heroi"),
-    corredor: criarModelo("corredor"),
     bruto: criarModelo("bruto"),
     tiro: criarModelo("tiro"),
     gema: criarModelo("gema"),
@@ -41,8 +40,8 @@ export function criarCorpos(cena: Scene): (mundo: MundoLeitura, dt: number) => v
     const sumidos = new Set(corpos.keys());
     for (const entidade of mundo.with("posicao", "aparencia")) {
       const { aparencia } = entidade;
-      // O chefe e o comum têm modelo próprio, em guardiao/ e penitente/.
-      if (aparencia === "chefe" || aparencia === "comum") continue;
+      // O chefe e o comum têm modelo próprio, em guardiao/, penitente/ e querubim/.
+      if (aparencia === "chefe" || aparencia === "comum" || aparencia === "corredor") continue;
       sumidos.delete(entidade);
       const vida = entidade.vida?.resta ?? 0;
       let corpo = corpos.get(entidade);
