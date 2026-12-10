@@ -35,12 +35,9 @@ function quadro(agora: number): void {
   const entrada = lerEntrada();
 
   // 2. Calcular (sem jogador, a partida acabou; com escolha pendente, o jogo espera)
-  const jogando = mundo.with("jogador").size > 0;
-  const esperando = mundo.with("escolha").size > 0;
-  if (jogando) {
-    for (const sistema of esperando ? agendaDaPausa : agenda) {
-      sistema(mundo, { dt, entrada, escolha, sortear: Math.random });
-    }
+  const parado = mundo.with("jogador").size === 0 || mundo.with("escolha").size > 0;
+  for (const sistema of parado ? agendaDaPausa : agenda) {
+    sistema(mundo, { dt, entrada, escolha, sortear: Math.random });
   }
   escolha = undefined;
 

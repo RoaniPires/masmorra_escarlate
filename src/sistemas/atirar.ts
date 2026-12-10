@@ -1,5 +1,6 @@
 import type { Posicao } from "../componentes/componentes";
 import { criarTiro } from "../entidades/tiro";
+import { avisar } from "../entidades/evento";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
 
@@ -28,6 +29,7 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
         { x: Math.cos(angulo) * RAPIDEZ_DO_TIRO, z: Math.sin(angulo) * RAPIDEZ_DO_TIRO },
       );
     }
+    avisar(mundo, { tipo: "tiro" }, posicao);
     arma.falta = arma.intervalo;
   }
 }

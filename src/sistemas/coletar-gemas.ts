@@ -1,3 +1,4 @@
+import { avisar } from "../entidades/evento";
 import type { Mundo } from "../mundo/mundo";
 
 /** Distância, em casas, em que a gema é coletada. */
@@ -14,6 +15,7 @@ export function sistemaColetarGemas(mundo: Mundo): void {
       if (distancia <= ENCOSTADO) {
         mundo.remove(gema);
         experiencia.pontos += 1;
+        avisar(mundo, { tipo: "gema" }, posicao);
         continue;
       }
       const vem = distancia <= coleta.alcance;

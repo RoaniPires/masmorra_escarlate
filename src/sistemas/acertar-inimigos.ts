@@ -1,4 +1,5 @@
 import { criarGema } from "../entidades/gema";
+import { avisar } from "../entidades/evento";
 import type { Mundo } from "../mundo/mundo";
 
 /** Do centro do tiro até a borda, em casas. */
@@ -15,10 +16,12 @@ export function sistemaAcertarInimigos(mundo: Mundo): void {
       mundo.remove(tiro);
       if (inimigo.vida && inimigo.vida.resta > 1) {
         inimigo.vida.resta -= 1;
+        avisar(mundo, { tipo: "acerto" }, inimigo.posicao);
         break;
       }
       const { x: gemaX, z: gemaZ } = inimigo.posicao;
       for (let i = 0; i < (inimigo.recompensa ?? 1); i++) criarGema(mundo, { x: gemaX + i * 0.3, z: gemaZ });
+      avisar(mundo, { tipo: "morte", quem: inimigo.aparencia }, inimigo.posicao);
       mundo.remove(inimigo);
       for (const { placar } of mundo.with("placar")) placar.mortos += 1;
       break;

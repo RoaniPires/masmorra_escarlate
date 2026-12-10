@@ -1,4 +1,5 @@
 import type { Posicao } from "../componentes/componentes";
+import { avisar } from "../entidades/evento";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
 
@@ -15,7 +16,11 @@ export function sistemaFerirJogador(mundo: Mundo, { dt }: Quadro): void {
 
     vida.resta -= 1;
     vida.protecao = SEGUNDOS_DE_PROTECAO;
-    if (vida.resta <= 0) mundo.remove(jogador);
+    avisar(mundo, { tipo: "dor" }, posicao);
+    if (vida.resta <= 0) {
+      avisar(mundo, { tipo: "fim" }, posicao);
+      mundo.remove(jogador);
+    }
   }
 }
 

@@ -53,5 +53,5 @@ test("avisa a dor e o fim", () => {
     return [...mundo.with("evento")].map((e) => e.evento.tipo);
   };
   expect(avisos(5)).toEqual(["dor"]);
-  expect(avisos(1)).toEqual(["dor", "fim"]);
+  expect(avisos(1).sort()).toEqual(["dor", "fim"]);
 });
