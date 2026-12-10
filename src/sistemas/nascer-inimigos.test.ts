@@ -71,3 +71,10 @@ test("a dificuldade sobe mesmo com a arena cheia", () => {
   for (let i = 0; i < 200; i++) passar(1);
   expect(ninho.chamados).toBe(200);
 });
+
+test("com a partida avançada nasce também o bruto", () => {
+  const { ninho, passar, inimigos } = preparar(0);
+  ninho.chamados = 60;
+  passar(1, 0);
+  expect(inimigos.first?.aparencia).toBe("bruto");
+});

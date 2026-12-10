@@ -66,3 +66,19 @@ test("inimigo resistente aguenta mais de um tiro", () => {
   expect(mundo.with("persegue").size).toBe(0);
   expect(placar.mortos).toBe(1);
 });
+
+test("inimigo maior é atingido de mais longe", () => {
+  const mundo = criarMundo();
+  mundo.add({ tiro: true, posicao: { x: 0.9, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.75, posicao: { x: 0, z: 0 } });
+  sistemaAcertarInimigos(mundo);
+  expect(mundo.with("persegue").size).toBe(0);
+});
+
+test("inimigo que vale mais deixa mais gemas", () => {
+  const mundo = criarMundo();
+  mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 }, recompensa: 3 });
+  sistemaAcertarInimigos(mundo);
+  expect(mundo.with("gema").size).toBe(3);
+});
