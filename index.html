@@ -12,11 +12,34 @@
         position: fixed; bottom: 24px; left: 0; right: 0; text-align: center;
         color: #d8b4a8; font: 16px system-ui, sans-serif; pointer-events: none;
       }
+      #painel {
+        position: fixed; top: 0; left: 0; right: 0; padding: 16px 20px; box-sizing: border-box;
+        display: flex; justify-content: space-between; pointer-events: none;
+        color: #fff; font: 700 28px system-ui, sans-serif; text-shadow: 0 2px 4px #000;
+      }
+      #vida { color: #ff4a5e; letter-spacing: 4px; }
+      #fim {
+        position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px;
+        background: #0c0709cc; color: #f3dcd4; font: 20px system-ui, sans-serif; text-align: center;
+      }
+      #fim[hidden] { display: none; }
+      #fim h1 { margin: 0; font-size: 44px; color: #ff4a5e; }
+      #fim p { margin: 0; }
+      #reiniciar {
+        padding: 14px 28px; border: 0; border-radius: 8px; cursor: pointer;
+        background: #d81e3a; color: #fff; font: 700 20px system-ui, sans-serif;
+      }
     </style>
   </head>
   <body>
     <div id="jogo"></div>
     <div id="dica">Ande com WASD, ou arraste o dedo na tela</div>
+    <div id="painel"><span id="vida" role="img"></span><span id="pontos"></span></div>
+    <div id="fim" hidden>
+      <h1>Você morreu</h1>
+      <p id="resultado"></p>
+      <button id="reiniciar">Jogar de novo</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

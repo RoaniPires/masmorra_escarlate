@@ -1,19 +1,20 @@
 import { agenda } from "./agenda";
-import { criarJogador } from "./entidades/jogador";
-import { criarNinho } from "./entidades/ninho";
+import { criarPartida } from "./entidades/partida";
 import { escutarControles } from "./entrada/controles";
-import { criarMundo, soLeitura } from "./mundo/mundo";
+import { criarPainel } from "./hud/painel";
+import { soLeitura } from "./mundo/mundo";
 import { criarCena } from "./render/cena";
 
 const alvo = document.querySelector<HTMLElement>("#jogo");
 if (!alvo) throw new Error("A página não tem o elemento #jogo.");
 
-const mundo = criarMundo();
-criarJogador(mundo);
-criarNinho(mundo);
+let mundo = criarPartida();
 
 const lerEntrada = escutarControles(alvo);
-const desenhar = criarCena(alvo);
+const desenharCena = criarCena(alvo);
+const desenharPainel = criarPainel(() => {
+  mundo = criarPartida();
+});
 
 let anterior = performance.now();
 
@@ -26,11 +27,13 @@ function quadro(agora: number): void {
   // 1. Ler
   const entrada = lerEntrada();
 
-  // 2. Calcular
-  for (const sistema of agenda) sistema(mundo, { dt, entrada, sortear: Math.random });
+  // 2. Calcular (sem jogador, a partida acabou e tudo para)
+  const jogando = mundo.with("jogador").size > 0;
+  if (jogando) for (const sistema of agenda) sistema(mundo, { dt, entrada, sortear: Math.random });
 
   // 3. Desenhar
-  desenhar(soLeitura(mundo));
+  desenharCena(soLeitura(mundo));
+  desenharPainel(soLeitura(mundo));
 
   requestAnimationFrame(quadro);
 }

@@ -29,6 +29,8 @@ export function criarCorpos(cena: Scene): (mundo: MundoLeitura) => void {
       }
       cubo.position.x = entidade.posicao.x;
       cubo.position.z = entidade.posicao.z;
+      // Pisca dez vezes por segundo enquanto está protegido.
+      cubo.visible = Math.floor((entidade.vida?.protecao ?? 0) * 20) % 2 === 0;
     }
     for (const entidade of sumidos) {
       cubos.get(entidade)?.removeFromParent();
