@@ -1,0 +1,23 @@
+{
+  "attribution": { "commit": "", "pr": "" },
+  "permissions": {
+    "allow": [
+      "Bash(npm *)", "PowerShell(npm *)",
+      "Bash(git status *)", "PowerShell(git status *)",
+      "Bash(git diff *)", "PowerShell(git diff *)",
+      "Bash(git log *)", "PowerShell(git log *)",
+      "Bash(git add *)", "PowerShell(git add *)",
+      "Bash(git commit *)", "PowerShell(git commit *)"
+    ],
+    "ask": [
+      "Edit(/CLAUDE.md)", "Edit(/docs/arquitetura.md)", "Edit(/arquitetura/**)", "Edit(/scripts/**)",
+      "Edit(/.githooks/**)", "Edit(/.github/**)", "Edit(/.claude/**)", "Edit(/eslint.config.mjs)", "Edit(/tsconfig.json)"
+    ],
+    "deny": [
+      "Bash(git push *--force*)", "PowerShell(git push *--force*)",
+      "Bash(git push * -f*)", "PowerShell(git push * -f*)",
+      "Bash(git * --no-verify*)", "PowerShell(git * --no-verify*)",
+      "Bash(git reset --hard *)", "PowerShell(git reset --hard *)"
+    ]
+  }
+}
