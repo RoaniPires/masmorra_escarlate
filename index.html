@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Masmorra Escarlate</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0c0709; overflow: hidden; }
+      #jogo { position: fixed; inset: 0; touch-action: none; }
+      #jogo canvas { display: block; }
+      #dica {
+        position: fixed; bottom: 24px; left: 0; right: 0; text-align: center;
+        color: #d8b4a8; font: 16px system-ui, sans-serif; pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="jogo"></div>
+    <div id="dica">Ande com WASD, ou arraste o dedo na tela</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
