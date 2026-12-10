@@ -58,3 +58,11 @@ test("com três tiros, sai um leque simétrico com o do meio no alvo", () => {
   expect(a?.z).toBeLessThan(0);
   expect(a?.z).toBeCloseTo(-(c?.z ?? 0));
 });
+
+test("cada disparo avisa uma vez só, mesmo em leque", () => {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect([...mundo.with("evento")].map((e) => e.evento.tipo)).toEqual(["tiro"]);
+});

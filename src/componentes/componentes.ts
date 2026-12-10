@@ -68,6 +68,13 @@ export interface Escolha {
   opcoes: Melhoria[];
 }
 
+/** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
+export interface Evento {
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim";
+  /** Com que cara era quem morreu. */
+  quem?: Componentes["aparencia"] | undefined;
+}
+
 /** Catálogo de tudo o que uma entidade pode ter. Componente novo entra aqui. */
 export interface Componentes {
   posicao: Posicao;
@@ -89,6 +96,7 @@ export interface Componentes {
   coleta: Coleta;
   experiencia: Experiencia;
   escolha: Escolha;
+  evento: Evento;
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */

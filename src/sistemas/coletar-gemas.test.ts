@@ -29,3 +29,11 @@ test("a gema longe fica parada", () => {
   expect(velocidade.x).toBe(0);
   expect(experiencia.pontos).toBe(0);
 });
+
+test("avisa quando coleta", () => {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, coleta: { alcance: 2 }, experiencia: { nivel: 1, pontos: 0, meta: 4 } });
+  mundo.add({ gema: true, posicao: { x: 0, z: 0 }, velocidade: { x: 0, z: 0 } });
+  sistemaColetarGemas(mundo);
+  expect([...mundo.with("evento")].map((e) => e.evento.tipo)).toEqual(["gema"]);
+});

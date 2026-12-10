@@ -8,7 +8,7 @@ function preparar(pontos: number, sorteio = 0) {
   mundo.add({ jogador: { rapidez: 6 }, experiencia });
   const passar = () =>
     sistemaSubirNivel(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => sorteio });
-  return { experiencia, passar, escolhas: mundo.with("escolha") };
+  return { mundo, experiencia, passar, escolhas: mundo.with("escolha") };
 }
 
 test("sem gemas suficientes não sobe", () => {
@@ -37,4 +37,10 @@ test("não sobe de novo antes de escolher", () => {
   passar();
   passar();
   expect(experiencia.nivel).toBe(2);
+});
+
+test("avisa quando sobe", () => {
+  const { mundo, passar } = preparar(4);
+  passar();
+  expect([...mundo.with("evento")].map((e) => e.evento.tipo)).toEqual(["nivel"]);
 });

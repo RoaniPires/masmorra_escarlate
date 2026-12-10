@@ -45,3 +45,13 @@ test("sem vida, o jogador sai do jogo", () => {
   passar(0.1);
   expect(mundo.with("jogador").size).toBe(0);
 });
+
+test("avisa a dor e o fim", () => {
+  const avisos = (resta: number) => {
+    const { mundo, passar } = preparar(0.9, resta);
+    passar(0.1);
+    return [...mundo.with("evento")].map((e) => e.evento.tipo);
+  };
+  expect(avisos(5)).toEqual(["dor"]);
+  expect(avisos(1)).toEqual(["dor", "fim"]);
+});

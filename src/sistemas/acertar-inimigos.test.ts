@@ -82,3 +82,15 @@ test("inimigo que vale mais deixa mais gemas", () => {
   sistemaAcertarInimigos(mundo);
   expect(mundo.with("gema").size).toBe(3);
 });
+
+test("avisa quando fere e quando mata", () => {
+  const avisos = (resta: number) => {
+    const mundo = criarMundo();
+    mundo.add({ tiro: true, posicao: { x: 1, z: 0 } });
+    mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 1, z: 0 }, vida: { resta, protecao: 0 }, aparencia: "bruto" });
+    sistemaAcertarInimigos(mundo);
+    return [...mundo.with("evento", "posicao")].map(({ evento, posicao }) => ({ ...evento, x: posicao.x }));
+  };
+  expect(avisos(2)).toMatchObject([{ tipo: "acerto", x: 1 }]);
+  expect(avisos(1)).toMatchObject([{ tipo: "morte", quem: "bruto", x: 1 }]);
+});
