@@ -6,6 +6,8 @@ import type { Quadro } from "../mundo/quadro";
 /** Até quantas casas a arma alcança. */
 const ALCANCE = 9;
 const RAPIDEZ_DO_TIRO = 16;
+/** Ângulo entre um tiro e o vizinho no leque, em radianos. */
+const ABERTURA = 0.18;
 
 /** Atira no inimigo mais próximo de quem tem arma. */
 export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
@@ -16,15 +18,16 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
     const alvo = maisProximo(mundo, posicao);
     if (!alvo) continue;
 
-    const x = alvo.x - posicao.x;
-    const z = alvo.z - posicao.z;
-    // No mesmo ponto não há direção; o 1 só evita dividir por zero.
-    const distancia = Math.hypot(x, z) || 1;
-    criarTiro(
-      mundo,
-      { x: posicao.x, z: posicao.z },
-      { x: (x / distancia) * RAPIDEZ_DO_TIRO, z: (z / distancia) * RAPIDEZ_DO_TIRO },
-    );
+    const mira = Math.atan2(alvo.z - posicao.z, alvo.x - posicao.x);
+    for (let i = 0; i < arma.tiros; i++) {
+      // O leque fica centrado no alvo: com 3 tiros, os desvios são -1, 0 e 1.
+      const angulo = mira + (i - (arma.tiros - 1) / 2) * ABERTURA;
+      criarTiro(
+        mundo,
+        { x: posicao.x, z: posicao.z },
+        { x: Math.cos(angulo) * RAPIDEZ_DO_TIRO, z: Math.sin(angulo) * RAPIDEZ_DO_TIRO },
+      );
+    }
     arma.falta = arma.intervalo;
   }
 }
