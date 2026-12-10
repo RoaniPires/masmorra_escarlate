@@ -45,3 +45,24 @@ test("o inimigo morto deixa uma gema onde estava", () => {
   expect(gemas.size).toBe(1);
   expect(gemas.first?.posicao).toEqual({ x: 3, z: 2 });
 });
+
+test("inimigo resistente aguenta mais de um tiro", () => {
+  const mundo = criarMundo();
+  const placar = { mortos: 0 };
+  const vida = { resta: 2, protecao: 0 };
+  mundo.add({ placar });
+  mundo.add({ persegue: 2, posicao: { x: 0, z: 0 }, vida });
+  const atingir = () => {
+    mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
+    sistemaAcertarInimigos(mundo);
+  };
+
+  atingir();
+  expect(vida.resta).toBe(1);
+  expect(mundo.with("tiro").size).toBe(0);
+  expect(placar.mortos).toBe(0);
+
+  atingir();
+  expect(mundo.with("persegue").size).toBe(0);
+  expect(placar.mortos).toBe(1);
+});
