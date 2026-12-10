@@ -28,12 +28,20 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   for (const lado of ["left", "bottom"] as const) sol.shadow.camera[lado] = -18;
   for (const lado of ["right", "top"] as const) sol.shadow.camera[lado] = 18;
   sol.shadow.mapSize.set(SOMBRA, SOMBRA);
-  cena.add(new HemisphereLight("#c9b0c9", "#3a2026", 1.5), sol, montarArena());
+  const ceu = new HemisphereLight("#c9b0c9", "#3a2026", 1.5);
+  cena.add(ceu, sol, montarArena());
 
   const desenharCorpos = criarCorpos(cena);
   const estilhacos = criarEstilhacos(cena);
   const tremor = criarTremor(camera);
-  const desenharGuardiao = criarGuardiao(cena, tela, { soltar: estilhacos.soltar, sacudir: tremor.sacudir });
+  const desenharGuardiao = criarGuardiao(cena, tela, {
+    soltar: estilhacos.soltar,
+    sacudir: tremor.sacudir,
+    escurecer: (quanto) => {
+      sol.intensity = 2 - quanto * 1.2;
+      ceu.intensity = 1.5 - quanto;
+    },
+  });
   /** Onde o jogador foi visto por último. */
   const foco = { x: 0, z: 0 };
 

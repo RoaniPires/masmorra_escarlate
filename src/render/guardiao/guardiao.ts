@@ -6,10 +6,14 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { Componentes } from "../../componentes/componentes";
 import type { MundoLeitura } from "../../mundo/mundo";
 import type { Estouro } from "../estilhacos";
+import { criarPoeira } from "../poeira";
 import {
   esculpirChifres, esculpirCilios, esculpirGlobo, esculpirPalpebra, esculpirTentaculos,
 } from "./escultura";
+import { BATIDAS, CHEGADA, PANCADAS, posar, posarTentaculos, PUXOES, ROMPE, URRO } from "./chegada";
+import { criarCratera } from "./cratera";
 import { pintarOlho } from "./pintura";
+import { criarOndas, criarSombra, ondular } from "./tentaculos";
 
 const { damp, smoothstep } = MathUtils;
 
@@ -26,14 +30,15 @@ const PISCADA = 0.24;
 export interface Efeitos {
   soltar: (estouro: Estouro) => void;
   sacudir: (segundos: number) => void;
+  /** De 0 (luz normal) a 1 (arena na penumbra). */
+  escurecer: (quanto: number) => void;
 }
 
 type Chefe = Readonly<Pick<Componentes, "posicao" | "vida" | "cuspe" | "chefe">>;
 
 type Fase = "ausente" | "chegando" | "vivo" | "morrendo";
 
-/** Duração da chegada e da morte, em segundos. */
-export const CHEGADA = 2.4;
+/** Instantes da morte, em segundos: quando estoura e quando acaba. */
 const ESTOURO = 2.1;
 const MORTE = 3.4;
 /** Com menos que esta fração da vida, o Guardião entra em fúria. */
@@ -49,8 +54,11 @@ const passo = (t: number, inicio: number, fim: number) => smoothstep(t, inicio, 
 export function criarGuardiao(cena: Scene, tela: WebGLRenderer, efeitos: Efeitos): (mundo: MundoLeitura, dt: number) => void {
   const { corpo, cabeca, globo, cima, baixo, materiais, ondas } = montar(tela);
   const onda = criarOndaDeChoque();
+  const cratera = criarCratera();
+  const poeira = criarPoeira(cena);
+  cratera.grupo.visible = false;
   corpo.visible = false;
-  cena.add(corpo, onda.malha);
+  cena.add(corpo, onda.malha, cratera.grupo);
 
   let fase: Fase = "ausente";
   /** Segundos desde o começo da fase. */
@@ -63,14 +71,21 @@ export function criarGuardiao(cena: Scene, tela: WebGLRenderer, efeitos: Efeitos
   let tranco = 0;
   let furia = 0;
   let pulsos = 0;
+  /** Se o lugar da cratera desta chegada já foi marcado. */
+  let nasceu = false;
 
   function entrar(nova: Fase): void {
     fase = nova;
     t = 0;
     pulsos = 0;
     corpo.visible = nova !== "ausente";
-    cabeca.visible = true;
+    cratera.grupo.visible = nova !== "ausente";
+    efeitos.escurecer(0);
+    ondas.murcho.value = 0;
+    ondas.erguido.value.fill(1);
+    ondas.deitado.value.fill(1);
     if (nova !== "chegando") return;
+    nasceu = false;
     vida = 0;
     furia = 0;
     tranco = 0;
@@ -96,32 +111,75 @@ export function criarGuardiao(cena: Scene, tela: WebGLRenderer, efeitos: Efeitos
     globo.rotation.x = damp(globo.rotation.x, z * 0.4, 8, dt);
   }
 
-  /** Os tentáculos furam o chão, o corpo sobe e o olho abre por último. */
-  function chegar(dt: number): void {
-    ondas.cresce.value = passo(t, 0, 1.3);
-    ondas.murcho.value = 0;
-    const subida = passo(t, 0.7, 1.6);
-    cabeca.position.set(0, -4 * (1 - subida) + Math.sin(subida * Math.PI) * 0.5, 0);
-    cabeca.rotation.set(INCLINACAO, 0, Math.sin(t * 30) * 0.05 * (1 - passo(t, 1.3, 1.7)));
-    cabeca.scale.setScalar(1);
-    olharPara(0, 0.4, dt);
-    abrir(passo(t, 1.75, 1.95) * 1.4 - passo(t, 2.1, CHEGADA) * 0.4);
-    acender(0.9 + passo(t, 1.75, 1.95) * 2.4 * (1 - passo(t, 2, CHEGADA)), 0);
+  /** Diz se a fase acabou de passar deste instante. */
+  const passou = (instante: number, dt: number) => t >= instante && t - dt < instante;
 
-    // Pedras voando enquanto ele rasga o chão.
-    if (t < 1.4 && t > pulsos * 0.16) {
-      pulsos += 1;
-      const volta = pulsos * 2.4;
-      efeitos.soltar({
-        x: corpo.position.x + Math.cos(volta) * 1.6, y: 0.2, z: corpo.position.z + Math.sin(volta) * 1.6,
-        cor: "#77575c", quantos: 7, forca: 4, tamanho: 1.2,
-      });
+  function jogarPedras(x: number, z: number, quantos: number, forca: number, tamanho: number): void {
+    efeitos.soltar({ x, y: 0.2, z, cor: "#77575c", quantos, forca, tamanho });
+  }
+
+  /** O chão racha e arrebenta, os tentáculos se agarram, o corpo se arrasta para fora e o olho abre. */
+  function chegar(dt: number): void {
+    const pose = posar(t);
+    posarTentaculos(t, ondas);
+    cratera.fenda.value = pose.fenda;
+    cratera.buraco.value = pose.buraco;
+    cratera.brasa.value = pose.brasa;
+    efeitos.escurecer(pose.escuro);
+
+    // O corpo treme de esforço enquanto sobe.
+    const esforco = pose.altura < -0.05 ? 0.03 : 0;
+    cabeca.visible = pose.altura > -3.9;
+    cabeca.position.set(Math.sin(t * 43) * esforco, pose.altura, Math.sin(t * 37) * esforco);
+    cabeca.rotation.set(INCLINACAO, 0, pose.tombo);
+    cabeca.scale.set(1 / Math.sqrt(pose.estica), pose.estica, 1 / Math.sqrt(pose.estica));
+    ondas.corpo.value = pose.altura;
+    globo.rotation.set(0.15, pose.olhar * 0.5, 0);
+    abrir(pose.aberto);
+    acender(pose.brilho, 0);
+    reagirNaChegada(dt);
+  }
+
+  /** Pedras, poeira e tremor, cada um no instante da batida que o causa. */
+  function reagirNaChegada(dt: number): void {
+    const { x, z } = corpo.position;
+    for (const [i, pancada] of PANCADAS.entries()) {
+      if (!passou(pancada, dt)) continue;
+      jogarPedras(x, z, 5 + i * 3, 2 + i * 0.7, 0.6);
+      poeira.soltar({ x, z, quantos: 3, forca: 1.5, tamanho: 1.2 });
+      efeitos.sacudir(0.1 + i * 0.06);
+    }
+    if (passou(ROMPE, dt)) {
+      jogarPedras(x, z, 46, 6.5, 2.1);
+      poeira.soltar({ x, z, quantos: 16, forca: 5, tamanho: 2.6 });
+      efeitos.sacudir(0.5);
+    }
+    for (const [i, batida] of BATIDAS.entries()) {
+      if (!passou(batida, dt)) continue;
+      const volta = (i / BATIDAS.length) * Math.PI * 2 + 0.2;
+      const px = x + Math.cos(volta) * 3;
+      const pz = z + Math.sin(volta) * 3;
+      jogarPedras(px, pz, 4, 2.6, 0.8);
+      poeira.soltar({ x: px, z: pz, quantos: 2, forca: 1.8, tamanho: 1.3 });
+      efeitos.sacudir(0.13);
+    }
+    for (const puxao of PUXOES) {
+      if (!passou(puxao, dt)) continue;
+      const volta = Math.random() * 6.28;
+      jogarPedras(x + Math.cos(volta) * 1.8, z + Math.sin(volta) * 1.8, 9, 3.4, 1.2);
+      poeira.soltar({ x, z, quantos: 4, forca: 3, tamanho: 1.6 });
       efeitos.sacudir(0.2);
+    }
+    if (passou(URRO + 0.08, dt)) {
+      onda.soltar(x, z);
+      poeira.soltar({ x, z, quantos: 10, forca: 6, tamanho: 1.6 });
+      efeitos.sacudir(0.55);
     }
   }
 
   function viver(chefe: Chefe, mundo: MundoLeitura, dt: number): void {
-    ondas.cresce.value = 1;
+    cabeca.visible = true;
+    cratera.brasa.value = 0.35 + Math.sin(relogio * 2) * 0.1;
     furia = damp(furia, chefe.vida.resta < chefe.chefe.total * LIMITE_DA_FURIA ? 1 : 0, 3, dt);
 
     const [jogador] = mundo.with("jogador", "posicao");
@@ -146,7 +204,8 @@ export function criarGuardiao(cena: Scene, tela: WebGLRenderer, efeitos: Efeitos
     const mola = tranco * Math.cos((1 - tranco) * 9);
     const estica = 1 - aviso * 0.2 + mola * 0.28;
     cabeca.scale.set(1 / Math.sqrt(estica), estica, 1 / Math.sqrt(estica));
-    cabeca.position.y = -aviso * 0.32 + mola * 0.35;
+    cabeca.position.set(0, -aviso * 0.32 + mola * 0.35, 0);
+    ondas.corpo.value = cabeca.position.y;
     const nervoso = furia * 0.035;
     cabeca.rotation.set(
       INCLINACAO + aviso * 0.22 - mola * 0.3,
@@ -179,7 +238,10 @@ export function criarGuardiao(cena: Scene, tela: WebGLRenderer, efeitos: Efeitos
     const pisca = 0.5 + 0.5 * Math.sin(t * t * 22);
     acender(1 + pisca * 3 * agonia, t < 0.12 ? 0.5 : t < ESTOURO ? passo(t, 1.6, ESTOURO) * 0.5 : 0);
     if (t >= ESTOURO) furia = 0;
-    ondas.cresce.value = 1 - passo(t, MORTE - 0.6, MORTE) * 0.9;
+    ondas.corpo.value = 0;
+    cratera.brasa.value = 0.35 * (1 - passo(t, ESTOURO, MORTE));
+    // No fim, o que sobrou afunda.
+    corpo.position.y -= passo(t, MORTE - 0.7, MORTE) * 0.9;
     ondas.murcho.value = passo(t, 1.2, 2.6);
 
     if (t < 1.6 && t > 0.4 + pulsos * 0.3) {
@@ -215,10 +277,18 @@ export function criarGuardiao(cena: Scene, tela: WebGLRenderer, efeitos: Efeitos
     t += dt;
     relogio += dt;
     onda.desenhar(dt);
+    poeira.desenhar(dt);
+    cratera.atualizar();
     // Na fúria e na agonia, os tentáculos se debatem.
     ondas.tempo.value += dt * (1 + furia * 1.3 + (fase === "morrendo" ? 2.5 * (1 - ondas.murcho.value) : 0));
     if (chefe) corpo.position.set(chefe.posicao.x, 0, chefe.posicao.z);
-    corpo.position.y = ALTURA + Math.sin(relogio * (1.5 + furia * 2)) * 0.12;
+    if (fase === "chegando" && !nasceu) {
+      nasceu = true;
+      cratera.grupo.position.copy(corpo.position);
+    }
+    // Enquanto sai do chão, ele não flutua.
+    const flutua = fase === "chegando" ? passo(t, 4.4, CHEGADA) : 1;
+    corpo.position.y = ALTURA + Math.sin(relogio * (1.5 + furia * 2)) * 0.12 * flutua;
 
     if (fase === "chegando") chegar(dt);
     else if (fase === "vivo" && chefe) viver(chefe, mundo, dt);
@@ -250,7 +320,7 @@ function criarOndaDeChoque() {
 function montar(tela: WebGLRenderer) {
   const ambiente = new PMREMGenerator(tela).fromScene(new RoomEnvironment(), 0.04).texture;
   const pintura = pintarOlho();
-  const ondas: Ondas = { tempo: { value: 0 }, cresce: { value: 1 }, murcho: { value: 0 } };
+  const ondas = criarOndas();
 
   const base = { vertexColors: true, envMap: ambiente, envMapIntensity: 0.25 };
   const carne = new MeshPhysicalMaterial({ ...base, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35, side: DoubleSide });
@@ -267,7 +337,10 @@ function montar(tela: WebGLRenderer) {
   const baixo = new Group().add(peca(esculpirPalpebra(-1), carne), peca(esculpirCilios(-1), osso));
   const cabeca = new Group().add(globo, cima, baixo, peca(esculpirChifres(), osso));
   cabeca.rotation.x = INCLINACAO;
-  const corpo = new Group().add(cabeca, peca(esculpirTentaculos(), tentaculo));
+  const bracos = peca(esculpirTentaculos(), tentaculo);
+  bracos.customDepthMaterial = criarSombra(ondas);
+  bracos.frustumCulled = false; // na chegada eles estão longe de onde a peça foi esculpida
+  const corpo = new Group().add(cabeca, bracos);
   corpo.scale.setScalar(ESCALA);
 
   return { corpo, cabeca, globo, cima, baixo, ondas, materiais: { globo: globoVivo, casca: [carne, osso, tentaculo] } };
@@ -278,37 +351,4 @@ function peca(forma: BufferGeometry, material: Material): Mesh {
   malha.castShadow = true;
   malha.receiveShadow = true;
   return malha;
-}
-
-interface Ondas {
-  tempo: { value: number };
-  /** De 0 (debaixo do chão) a 1 (todos para fora). */
-  cresce: { value: number };
-  /** De 0 (vivos) a 1 (murchos no chão). */
-  murcho: { value: number };
-}
-
-/** Move os tentáculos na placa de vídeo: quanto mais longe do corpo, mais balançam. */
-function ondular(material: MeshPhysicalMaterial, { tempo, cresce, murcho }: Ondas): void {
-  material.onBeforeCompile = (programa) => {
-    programa.uniforms["uTempo"] = tempo;
-    programa.uniforms["uCresce"] = cresce;
-    programa.uniforms["uMurcho"] = murcho;
-    programa.vertexShader = `uniform float uTempo, uCresce, uMurcho;\n${programa.vertexShader.replace(
-      "#include <begin_vertex>",
-      `#include <begin_vertex>
-      float longe = max(0., length(position.xz) - .7);
-      float volta = atan(position.z, position.x);
-      float fase = volta * 3.;
-      transformed.y += (1. + sin(uTempo * 2.4 + fase + longe * 2.)) * .12 * longe;
-      transformed.x += sin(uTempo * 1.7 + fase + longe * 2.) * .22 * longe;
-      transformed.z += cos(uTempo * 1.5 + fase + longe * 2.) * .22 * longe;
-      // Cada tentáculo sai do chão num momento diferente.
-      float saiu = smoothstep(0., 1., clamp(uCresce * 1.8 - .8 * (.5 + .5 * sin(volta * 2. + 1.)), 0., 1.));
-      transformed.xz *= mix(.45, 1., saiu);
-      transformed.y -= (1. - saiu) * 2.6;
-      transformed.xz *= 1. - .4 * uMurcho;
-      transformed.y = mix(transformed.y, -1.75 - (1. - saiu) * .6, uMurcho * .9);`,
-    )}`;
-  };
 }

@@ -4,6 +4,7 @@ import {
 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { criarSorteio, relevo, ruido } from "./ruido";
+import { anotar, QUANTOS } from "./tentaculos";
 
 const { smoothstep: suave, clamp } = MathUtils;
 
@@ -157,8 +158,8 @@ export function esculpirCilios(lado: 1 | -1): BufferGeometry {
 export function esculpirTentaculos(): BufferGeometry {
   const sortear = criarSorteio(7);
   const pecas: BufferGeometry[] = [];
-  for (let i = 0; i < 10; i++) {
-    const volta = (i / 10) * Math.PI * 2 + 0.2;
+  for (let i = 0; i < QUANTOS; i++) {
+    const volta = (i / QUANTOS) * Math.PI * 2 + 0.2;
     const x = Math.cos(volta);
     const z = Math.sin(volta);
     const aberto = 1.3 + sortear() * 0.8;
@@ -173,21 +174,24 @@ export function esculpirTentaculos(): BufferGeometry {
     const curva = new CatmullRomCurve3(caminho.map(([longe, altura]) => new Vector3(x * longe, altura, z * longe)));
     const raio = 0.17 + sortear() * 0.05;
     const grossura = (t: number) => (1 - t) ** 0.8 + 0.03;
-    pecas.push(
-      esculpirTubo(curva, {
-        partes: 36,
-        lados: 9,
-        raio,
-        grossura,
-        colorir: (cor, t, alto) => cor.lerpColors(CARNE, SANGUE, clamp(t * 0.8 - alto, 0, 1)),
-      }),
-      ...esculpirVentosas(curva, new Vector3(-x, 0, -z), (t) => grossura(t) * raio),
-    );
+    const partes = 36;
+    const lados = 9;
+    const braco = esculpirTubo(curva, {
+      partes,
+      lados,
+      raio,
+      grossura,
+      colorir: (cor, t, alto) => cor.lerpColors(CARNE, SANGUE, clamp(t * 0.8 - alto, 0, 1)),
+    });
+    anotar(braco, i, volta, curva, (ponto) => Math.floor(ponto / (lados + 1)) / partes);
+    const ventosas = esculpirVentosas(curva, new Vector3(-x, 0, -z), (t) => grossura(t) * raio);
+    for (const { peca, t } of ventosas) anotar(peca, i, volta, curva, () => t);
+    pecas.push(braco, ...ventosas.map(({ peca }) => peca));
   }
   return mergeGeometries(pecas);
 }
 
-function esculpirVentosas(curva: Curve<Vector3>, dentro: Vector3, raioEm: (t: number) => number): BufferGeometry[] {
+function esculpirVentosas(curva: Curve<Vector3>, dentro: Vector3, raioEm: (t: number) => number) {
   const giro = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), dentro);
   return Array.from({ length: 8 }, (_, i) => {
     const t = 0.2 + i * 0.08;
@@ -195,6 +199,6 @@ function esculpirVentosas(curva: Curve<Vector3>, dentro: Vector3, raioEm: (t: nu
     const lugar = curva.getPointAt(t).addScaledVector(dentro, raio * 0.95);
     const ventosa = new TorusGeometry(raio * 0.42, raio * 0.2, 5, 8);
     ventosa.applyQuaternion(giro).translate(lugar.x, lugar.y, lugar.z);
-    return pintar(ventosa, (_ponto, cor) => cor.copy(VENTOSA));
+    return { peca: pintar(ventosa, (_ponto, cor) => cor.copy(VENTOSA)), t };
   });
 }
