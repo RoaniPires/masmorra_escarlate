@@ -4,7 +4,7 @@ import { VISUAL } from "./corpos";
 
 const MAXIMO = 300;
 const GRAVIDADE = 14;
-const DURACAO = 0.6;
+const DURACAO = 0.75;
 
 interface Pedaco {
   x: number;
@@ -19,7 +19,7 @@ interface Pedaco {
 
 /** Devolve a função que faz os inimigos estourarem em pedaços ao morrer. */
 export function criarEstilhacos(cena: Scene): (mundo: MundoLeitura, dt: number) => void {
-  const malha = new InstancedMesh(new BoxGeometry(0.22, 0.22, 0.22), new MeshStandardMaterial(), MAXIMO);
+  const malha = new InstancedMesh(new BoxGeometry(0.3, 0.3, 0.3), new MeshStandardMaterial(), MAXIMO);
   malha.frustumCulled = false;
   malha.count = 0;
   cena.add(malha);
