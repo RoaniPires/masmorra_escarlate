@@ -2,6 +2,8 @@ import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, WebGLRende
 import type { MundoLeitura } from "../mundo/mundo";
 import { montarArena } from "./arena";
 import { criarCorpos } from "./corpos";
+import { criarEstilhacos } from "./estilhacos";
+import { criarTremor } from "./tremor";
 
 /** Onde a câmera fica em relação ao jogador: acima e um pouco para trás. */
 const CAMERA = { y: 13, z: 9 };
@@ -12,7 +14,7 @@ const NITIDEZ = TOQUE ? 1.5 : 2;
 const SOMBRA = TOQUE ? 1024 : 2048;
 
 /** Monta a tela. Devolve a função que desenha o mundo do jeito que ele está agora. */
-export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura) => void {
+export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) => void {
   const tela = new WebGLRenderer({ antialias: true });
   tela.shadowMap.enabled = true;
   alvo.append(tela.domElement);
@@ -28,6 +30,10 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura) => void {
   cena.add(new HemisphereLight("#c9b0c9", "#3a2026", 1.5), sol, montarArena());
 
   const desenharCorpos = criarCorpos(cena);
+  const desenharEstilhacos = criarEstilhacos(cena);
+  const tremer = criarTremor(camera);
+  /** Onde o jogador foi visto por último. */
+  const foco = { x: 0, z: 0 };
 
   function ajustarTamanho(): void {
     tela.setPixelRatio(Math.min(devicePixelRatio, NITIDEZ));
@@ -40,12 +46,16 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura) => void {
   addEventListener("resize", ajustarTamanho);
   ajustarTamanho();
 
-  return (mundo) => {
-    desenharCorpos(mundo);
+  return (mundo, dt) => {
+    desenharCorpos(mundo, dt);
+    desenharEstilhacos(mundo, dt);
     for (const { posicao } of mundo.with("jogador", "posicao")) {
-      camera.position.set(posicao.x, CAMERA.y, posicao.z + CAMERA.z);
-      camera.lookAt(posicao.x, 0.5, posicao.z);
+      foco.x = posicao.x;
+      foco.z = posicao.z;
     }
+    camera.position.set(foco.x, CAMERA.y, foco.z + CAMERA.z);
+    camera.lookAt(foco.x, 0.5, foco.z);
+    tremer(mundo, dt);
     tela.render(cena, camera);
   };
 }

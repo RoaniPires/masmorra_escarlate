@@ -2,10 +2,12 @@ import { agenda, agendaDaPausa } from "./agenda";
 import { criarPartida } from "./entidades/partida";
 import { escutarControles } from "./entrada/controles";
 import type { Melhoria } from "./componentes/componentes";
+import { criarBotaoDeSom } from "./hud/botao-som";
 import { criarTelaDeEscolha } from "./hud/escolha";
 import { criarPainel } from "./hud/painel";
 import { soLeitura } from "./mundo/mundo";
 import { criarCena } from "./render/cena";
+import { criarSom } from "./render/som";
 
 const alvo = document.querySelector<HTMLElement>("#jogo");
 if (!alvo) throw new Error("A página não tem o elemento #jogo.");
@@ -17,6 +19,9 @@ const desenharCena = criarCena(alvo);
 const desenharPainel = criarPainel(() => {
   mundo = criarPartida();
 });
+
+const som = criarSom();
+criarBotaoDeSom(som.ligar);
 
 let escolha: Melhoria | undefined;
 const desenharEscolha = criarTelaDeEscolha((melhoria) => {
@@ -42,7 +47,8 @@ function quadro(agora: number): void {
   escolha = undefined;
 
   // 3. Desenhar
-  desenharCena(soLeitura(mundo));
+  desenharCena(soLeitura(mundo), dt);
+  som.tocar(soLeitura(mundo));
   desenharPainel(soLeitura(mundo));
   desenharEscolha(soLeitura(mundo));
 

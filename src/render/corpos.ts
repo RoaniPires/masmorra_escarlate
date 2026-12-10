@@ -1,8 +1,8 @@
-import { BoxGeometry, Mesh, MeshStandardMaterial, type Scene } from "three";
+import { BoxGeometry, type Material, Mesh, MeshStandardMaterial, type Scene } from "three";
 import type { Componentes } from "../componentes/componentes";
 import type { MundoLeitura } from "../mundo/mundo";
 
-const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: string; brilha?: true }> = {
+export const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: string; brilha?: true }> = {
   heroi: { tamanho: 1, cor: "#d81e3a" },
   comum: { tamanho: 0.8, cor: "#a9c27a" },
   corredor: { tamanho: 0.55, cor: "#ff8a2b" },
@@ -11,8 +11,19 @@ const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: string; b
   gema: { tamanho: 0.25, cor: "#5ad1e6", brilha: true },
 };
 
+/** Por quanto tempo, em segundos, o inimigo fica branco depois de levar um tiro. */
+const CLARAO = 0.09;
+
+interface Corpo {
+  cubo: Mesh;
+  material: Material | Material[];
+  /** A vida no quadro anterior, para perceber que caiu. */
+  vida: number;
+  clarao: number;
+}
+
 /** Devolve a função que mantém um cubo na cena para cada entidade que tem aparência. */
-export function criarCorpos(cena: Scene): (mundo: MundoLeitura) => void {
+export function criarCorpos(cena: Scene): (mundo: MundoLeitura, dt: number) => void {
   const modelos = {
     heroi: criarModelo("heroi"),
     comum: criarModelo("comum"),
@@ -21,26 +32,33 @@ export function criarCorpos(cena: Scene): (mundo: MundoLeitura) => void {
     tiro: criarModelo("tiro"),
     gema: criarModelo("gema"),
   };
-  const cubos = new Map<object, Mesh>();
+  const corpos = new Map<object, Corpo>();
+  const branco = new MeshStandardMaterial({ color: "#ffffff", emissive: "#ffffff" });
 
-  return (mundo) => {
-    const sumidos = new Set(cubos.keys());
+  return (mundo, dt) => {
+    const sumidos = new Set(corpos.keys());
     for (const entidade of mundo.with("posicao", "aparencia")) {
       sumidos.delete(entidade);
-      let cubo = cubos.get(entidade);
-      if (!cubo) {
-        cubo = modelos[entidade.aparencia].clone();
-        cubos.set(entidade, cubo);
-        cena.add(cubo);
+      const vida = entidade.vida?.resta ?? 0;
+      let corpo = corpos.get(entidade);
+      if (!corpo) {
+        const novo = modelos[entidade.aparencia].clone();
+        corpo = { cubo: novo, material: novo.material, vida, clarao: 0 };
+        corpos.set(entidade, corpo);
+        cena.add(novo);
       }
+      const { cubo } = corpo;
+      corpo.clarao = vida < corpo.vida ? CLARAO : Math.max(0, corpo.clarao - dt);
+      corpo.vida = vida;
+      cubo.material = corpo.clarao > 0 ? branco : corpo.material;
       cubo.position.x = entidade.posicao.x;
       cubo.position.z = entidade.posicao.z;
       // Pisca dez vezes por segundo enquanto está protegido.
       cubo.visible = Math.floor((entidade.vida?.protecao ?? 0) * 20) % 2 === 0;
     }
     for (const entidade of sumidos) {
-      cubos.get(entidade)?.removeFromParent();
-      cubos.delete(entidade);
+      corpos.get(entidade)?.cubo.removeFromParent();
+      corpos.delete(entidade);
     }
   };
 }

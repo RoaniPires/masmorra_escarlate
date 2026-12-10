@@ -21,6 +21,10 @@
       #xp { position: fixed; top: 0; left: 0; right: 0; height: 6px; background: #0008; pointer-events: none; }
       #barra { height: 100%; width: 0; background: #5ad1e6; transition: width 0.15s; }
       #nivel { font-size: 18px; align-self: center; color: #bfeef7; }
+      #som {
+        position: fixed; top: 60px; right: 16px; padding: 10px 14px; border: 1px solid #ffffff40; border-radius: 8px;
+        background: #0c070999; color: #f3dcd4; font: 14px system-ui, sans-serif; cursor: pointer;
+      }
       #fim, #escolha {
         position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px;
         background: #0c0709cc; color: #f3dcd4; font: 20px system-ui, sans-serif; text-align: center;
@@ -47,6 +51,7 @@
     <div id="dica">Ande com WASD, ou arraste o dedo na tela</div>
     <div id="painel"><span id="vida" role="img"></span><span id="nivel"></span><span id="pontos"></span></div>
     <div id="xp"><div id="barra"></div></div>
+    <button id="som"></button>
     <div id="escolha" hidden>
       <h1>Subiu de nível!</h1>
       <div id="opcoes"></div>
