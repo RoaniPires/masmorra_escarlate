@@ -33,3 +33,10 @@ test("espera antes de cuspir de novo", () => {
   passar(1.1);
   expect(balas.size).toBe(20);
 });
+
+test("avisa quando cospe", () => {
+  const mundo = criarMundo();
+  mundo.add({ cuspe: { falta: 0.1, intervalo: 2 }, posicao: { x: 0, z: 0 } });
+  sistemaCuspirBalas(mundo, { dt: 0.2, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect([...mundo.with("evento")].map((e) => e.evento.tipo)).toEqual(["cuspe"]);
+});

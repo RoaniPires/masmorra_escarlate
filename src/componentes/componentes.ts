@@ -87,7 +87,7 @@ export interface Relogio {
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
 export interface Evento {
-  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "vitoria";
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria";
   /** Com que cara era quem morreu. */
   quem?: Componentes["aparencia"] | undefined;
 }
@@ -116,6 +116,8 @@ export interface Componentes {
   evento: Evento;
   chefe: Chefe;
   cuspe: Cuspe;
+  /** Segundos que faltam para o chefe terminar de chegar. Enquanto existir, o jogo fica parado. */
+  chegando: { falta: number };
   /** Marca o que fere o jogador ao encostar e some. */
   bala: true;
   relogio: Relogio;

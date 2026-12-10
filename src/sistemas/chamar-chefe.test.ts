@@ -34,3 +34,9 @@ test("o chefe entra do lado oposto ao do jogador", () => {
   esquerda.passar(0.1);
   expect(esquerda.chefes.first?.posicao.x).toBeGreaterThan(0);
 });
+
+test("o chefe entra chegando, com o jogo parado", () => {
+  const { mundo, passar } = preparar(120);
+  passar(0.1);
+  expect(mundo.with("chefe", "chegando").size).toBe(1);
+});
