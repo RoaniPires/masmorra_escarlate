@@ -23,6 +23,13 @@ const SONS: Record<Evento["tipo"], Nota[]> = {
     { onda: "triangle", de: 659, ate: 659, segundos: 0.14, volume: 0.13, atraso: 0.1 },
     { onda: "triangle", de: 784, ate: 784, segundos: 0.3, volume: 0.13, atraso: 0.2 },
   ],
+  chefe: [
+    { onda: "sawtooth", de: 90, ate: 40, segundos: 1.2, volume: 0.2 },
+    { onda: "square", de: 60, ate: 30, segundos: 1, volume: 0.12, atraso: 0.4 },
+  ],
+  vitoria: [523, 659, 784, 1047].map((hertz, i) => ({
+    onda: "triangle", de: hertz, ate: hertz, segundos: i === 3 ? 0.8 : 0.2, volume: 0.15, atraso: i * 0.15,
+  })),
   fim: [{ onda: "sawtooth", de: 300, ate: 40, segundos: 0.9, volume: 0.14 }],
 };
 

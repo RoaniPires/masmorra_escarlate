@@ -13,6 +13,9 @@ const DISTANCIA_SEGURA = 5;
 
 /** Faz os inimigos nascerem nas paredes, cada vez mais rápido e mais fortes. */
 export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): void {
+  // O duelo com o chefe é só com quem já estava na arena.
+  if (mundo.with("chefe").size > 0) return;
+
   for (const { ninho } of mundo.with("ninho")) {
     ninho.falta -= dt;
     if (ninho.falta > 0) continue;

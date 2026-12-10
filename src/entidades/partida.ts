@@ -8,5 +8,6 @@ export function criarPartida(): Mundo {
   criarJogador(mundo);
   criarNinho(mundo);
   mundo.add({ placar: { mortos: 0 } });
+  mundo.add({ relogio: { segundos: 0, chefeVeio: false } });
   return mundo;
 }

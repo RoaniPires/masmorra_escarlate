@@ -5,14 +5,17 @@ import type { Quadro } from "../mundo/quadro";
 
 /** A que distância da borda do inimigo o jogador é ferido, em casas. */
 const FOLGA = 0.6;
+/** Distância, em casas, em que a bala do chefe atinge o jogador. */
+const ALCANCE_DA_BALA = 0.6;
 const SEGUNDOS_DE_PROTECAO = 1;
 
-/** Tira vida do jogador tocado por um inimigo e, sem vida, tira o jogador do jogo. */
+/** Tira vida do jogador tocado por um inimigo ou por uma bala e, sem vida, tira o jogador do jogo. */
 export function sistemaFerirJogador(mundo: Mundo, { dt }: Quadro): void {
   for (const jogador of mundo.with("jogador", "posicao", "vida")) {
     const { vida, posicao } = jogador;
     vida.protecao = Math.max(0, vida.protecao - dt);
-    if (vida.protecao > 0 || !temInimigoEncostado(mundo, posicao)) continue;
+    const levouBala = gastarBalas(mundo, posicao);
+    if (vida.protecao > 0 || !(levouBala || temInimigoEncostado(mundo, posicao))) continue;
 
     vida.resta -= 1;
     vida.protecao = SEGUNDOS_DE_PROTECAO;
@@ -22,6 +25,17 @@ export function sistemaFerirJogador(mundo: Mundo, { dt }: Quadro): void {
       mundo.remove(jogador);
     }
   }
+}
+
+/** Tira do jogo as balas que atingiram o jogador e diz se houve alguma. */
+function gastarBalas(mundo: Mundo, lugar: Posicao): boolean {
+  let atingiu = false;
+  for (const bala of mundo.with("bala", "posicao")) {
+    if (Math.hypot(bala.posicao.x - lugar.x, bala.posicao.z - lugar.z) > ALCANCE_DA_BALA) continue;
+    mundo.remove(bala);
+    atingiu = true;
+  }
+  return atingiu;
 }
 
 function temInimigoEncostado(mundo: Mundo, lugar: Posicao): boolean {

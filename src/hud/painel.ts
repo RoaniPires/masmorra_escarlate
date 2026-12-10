@@ -1,13 +1,14 @@
 import type { MundoLeitura } from "../mundo/mundo";
 import { achar } from "./elemento";
 
-/** Mostra vida, pontos e nível e, quando o jogador morre, a tela de fim. */
+/** Mostra vida, pontos e nível e, quando a partida acaba, a tela de fim. */
 export function criarPainel(aoReiniciar: () => void): (mundo: MundoLeitura) => void {
   const vida = achar("vida");
   const pontos = achar("pontos");
   const nivel = achar("nivel");
   const barra = achar("barra");
   const fim = achar("fim");
+  const titulo = achar("titulo-fim");
   const resultado = achar("resultado");
   const reiniciar = achar("reiniciar");
   reiniciar.addEventListener("click", aoReiniciar);
@@ -23,8 +24,10 @@ export function criarPainel(aoReiniciar: () => void): (mundo: MundoLeitura) => v
     const [aprendiz] = mundo.with("experiencia");
     const experiencia = aprendiz?.experiencia;
 
+    const venceu = [...mundo.with("venceu")].length > 0;
+
     // Só mexe na página quando algo mudou.
-    const agora = `${resta}/${mortos}/${experiencia?.nivel}/${experiencia?.pontos}`;
+    const agora = `${resta}/${mortos}/${experiencia?.nivel}/${experiencia?.pontos}/${venceu}`;
     if (agora === mostrado) return;
     mostrado = agora;
 
@@ -37,7 +40,8 @@ export function criarPainel(aoReiniciar: () => void): (mundo: MundoLeitura) => v
     }
     resultado.textContent = mortos === 1 ? "Você matou 1 inimigo" : `Você matou ${mortos} inimigos`;
 
-    const acabou = !jogador;
+    titulo.textContent = venceu ? "Você venceu!" : "Você morreu";
+    const acabou = !jogador || venceu;
     if (acabou && fim.hidden) {
       fim.hidden = false;
       reiniciar.focus(); // assim Enter e espaço já reiniciam

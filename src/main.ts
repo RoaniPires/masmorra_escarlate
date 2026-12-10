@@ -3,6 +3,7 @@ import { criarPartida } from "./entidades/partida";
 import { escutarControles } from "./entrada/controles";
 import type { Melhoria } from "./componentes/componentes";
 import { criarBotaoDeSom } from "./hud/botao-som";
+import { criarBarraDoChefe } from "./hud/chefe";
 import { criarTelaDeEscolha } from "./hud/escolha";
 import { criarPainel } from "./hud/painel";
 import { soLeitura } from "./mundo/mundo";
@@ -23,6 +24,7 @@ const desenharPainel = criarPainel(() => {
 const som = criarSom();
 criarBotaoDeSom(som.ligar);
 
+const desenharChefe = criarBarraDoChefe();
 let escolha: Melhoria | undefined;
 const desenharEscolha = criarTelaDeEscolha((melhoria) => {
   escolha = melhoria;
@@ -39,8 +41,9 @@ function quadro(agora: number): void {
   // 1. Ler
   const entrada = lerEntrada();
 
-  // 2. Calcular (sem jogador, a partida acabou; com escolha pendente, o jogo espera)
-  const parado = mundo.with("jogador").size === 0 || mundo.with("escolha").size > 0;
+  // 2. Calcular (morto, vitorioso ou escolhendo melhoria, o jogo fica parado)
+  const parado = 
+    mundo.with("jogador").size === 0 || mundo.with("escolha").size > 0 || mundo.with("venceu").size > 0;
   for (const sistema of parado ? agendaDaPausa : agenda) {
     sistema(mundo, { dt, entrada, escolha, sortear: Math.random });
   }
@@ -51,6 +54,7 @@ function quadro(agora: number): void {
   som.tocar(soLeitura(mundo));
   desenharPainel(soLeitura(mundo));
   desenharEscolha(soLeitura(mundo));
+  desenharChefe(soLeitura(mundo));
 
   requestAnimationFrame(quadro);
 }

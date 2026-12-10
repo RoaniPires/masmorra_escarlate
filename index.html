@@ -25,6 +25,13 @@
         position: fixed; top: 60px; right: 16px; padding: 10px 14px; border: 1px solid #ffffff40; border-radius: 8px;
         background: #0c070999; color: #f3dcd4; font: 14px system-ui, sans-serif; cursor: pointer;
       }
+      #chefe {
+        position: fixed; top: 60px; left: 16px; right: 150px; max-width: 520px; pointer-events: none;
+        color: #fff; font: 700 15px system-ui, sans-serif; text-shadow: 0 2px 4px #000;
+      }
+      #chefe[hidden] { display: none; }
+      #chefe div { margin-top: 4px; height: 12px; border-radius: 6px; background: #0009; overflow: hidden; }
+      #vida-chefe { display: block; height: 100%; background: #ff2a2a; transition: width 0.1s; }
       #fim, #escolha {
         position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px;
         background: #0c0709cc; color: #f3dcd4; font: 20px system-ui, sans-serif; text-align: center;
@@ -51,13 +58,14 @@
     <div id="dica">Ande com WASD, ou arraste o dedo na tela</div>
     <div id="painel"><span id="vida" role="img"></span><span id="nivel"></span><span id="pontos"></span></div>
     <div id="xp"><div id="barra"></div></div>
+    <div id="chefe" hidden>Guardião Escarlate<div><span id="vida-chefe"></span></div></div>
     <button id="som"></button>
     <div id="escolha" hidden>
       <h1>Subiu de nível!</h1>
       <div id="opcoes"></div>
     </div>
     <div id="fim" hidden>
-      <h1>Você morreu</h1>
+      <h1 id="titulo-fim"></h1>
       <p id="resultado"></p>
       <button id="reiniciar">Jogar de novo</button>
     </div>

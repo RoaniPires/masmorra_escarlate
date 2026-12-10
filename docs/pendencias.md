@@ -15,5 +15,5 @@ As regras do jogo estão em `docs/jogo.md`.
 1. [x] Níveis e melhorias
 2. [x] Inimigos variados: um rápido e fraco, outro lento e resistente
 3. [x] Impacto: sons, inimigo estourando, tela tremendo
-4. [ ] Chefe aos 2 minutos
+4. [x] Chefe aos 2 minutos
 5. [ ] Modelos 3D no lugar dos cubos

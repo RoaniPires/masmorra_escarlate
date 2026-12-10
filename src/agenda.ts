@@ -1,8 +1,10 @@
 import type { Sistema } from "./mundo/quadro";
 import { sistemaAcertarInimigos } from "./sistemas/acertar-inimigos";
 import { sistemaAtirar } from "./sistemas/atirar";
+import { sistemaChamarChefe } from "./sistemas/chamar-chefe";
 import { sistemaColetarGemas } from "./sistemas/coletar-gemas";
 import { sistemaControlarJogador } from "./sistemas/controlar-jogador";
+import { sistemaCuspirBalas } from "./sistemas/cuspir-balas";
 import { sistemaEscolherMelhoria } from "./sistemas/escolher-melhoria";
 import { sistemaFerirJogador } from "./sistemas/ferir-jogador";
 import { sistemaLimparEventos } from "./sistemas/limpar-eventos";
@@ -13,15 +15,18 @@ import { sistemaSegurarNasParedes } from "./sistemas/segurar-nas-paredes";
 import { sistemaSepararInimigos } from "./sistemas/separar-inimigos";
 import { sistemaSubirNivel } from "./sistemas/subir-nivel";
 import { sistemaSumirTiros } from "./sistemas/sumir-tiros";
+import { sistemaVencer } from "./sistemas/vencer";
 
 /** Os sistemas, na ordem em que rodam a cada quadro. */
 export const agenda: readonly Sistema[] = [
   sistemaLimparEventos,
   sistemaEscolherMelhoria,
+  sistemaChamarChefe,
   sistemaNascerInimigos,
   sistemaControlarJogador,
   sistemaPerseguirJogador,
   sistemaAtirar,
+  sistemaCuspirBalas,
   sistemaColetarGemas,
   sistemaMover,
   sistemaAcertarInimigos,
@@ -29,6 +34,7 @@ export const agenda: readonly Sistema[] = [
   sistemaSepararInimigos,
   sistemaSegurarNasParedes,
   sistemaFerirJogador,
+  sistemaVencer,
   sistemaSubirNivel,
 ];
 

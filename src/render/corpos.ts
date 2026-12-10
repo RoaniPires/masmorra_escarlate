@@ -8,6 +8,8 @@ export const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: st
   corredor: { tamanho: 0.55, cor: "#ff8a2b" },
   bruto: { tamanho: 1.5, cor: "#7d4fc4" },
   tiro: { tamanho: 0.3, cor: "#ffcf6b", brilha: true },
+  chefe: { tamanho: 3, cor: "#1d1426" },
+  bala: { tamanho: 0.45, cor: "#ff3b5c", brilha: true },
   gema: { tamanho: 0.25, cor: "#5ad1e6", brilha: true },
 };
 
@@ -31,6 +33,8 @@ export function criarCorpos(cena: Scene): (mundo: MundoLeitura, dt: number) => v
     bruto: criarModelo("bruto"),
     tiro: criarModelo("tiro"),
     gema: criarModelo("gema"),
+    chefe: criarModeloDoChefe(),
+    bala: criarModelo("bala"),
   };
   const corpos = new Map<object, Corpo>();
   const branco = new MeshStandardMaterial({ color: "#ffffff", emissive: "#ffffff" });
@@ -72,4 +76,16 @@ function criarModelo(aparencia: Componentes["aparencia"]): Mesh {
   modelo.position.y = tamanho / 2;
   modelo.castShadow = true;
   return modelo;
+}
+
+/** O cubo do chefe com dois olhos acesos virados para a câmera. */
+function criarModeloDoChefe(): Mesh {
+  const corpo = criarModelo("chefe");
+  const aceso = new MeshStandardMaterial({ color: "#ff2a2a", emissive: "#ff2a2a", emissiveIntensity: 2 });
+  for (const lado of [-1, 1]) {
+    const olho = new Mesh(new BoxGeometry(0.6, 0.3, 0.1), aceso);
+    olho.position.set(lado * 0.65, 0.6, 1.5);
+    corpo.add(olho);
+  }
+  return corpo;
 }
