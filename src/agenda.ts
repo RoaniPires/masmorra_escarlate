@@ -3,6 +3,7 @@ import { sistemaAcertarInimigos } from "./sistemas/acertar-inimigos";
 import { sistemaAtirar } from "./sistemas/atirar";
 import { sistemaColetarGemas } from "./sistemas/coletar-gemas";
 import { sistemaControlarJogador } from "./sistemas/controlar-jogador";
+import { sistemaEscolherMelhoria } from "./sistemas/escolher-melhoria";
 import { sistemaFerirJogador } from "./sistemas/ferir-jogador";
 import { sistemaMover } from "./sistemas/mover";
 import { sistemaNascerInimigos } from "./sistemas/nascer-inimigos";
@@ -14,6 +15,7 @@ import { sistemaSumirTiros } from "./sistemas/sumir-tiros";
 
 /** Os sistemas, na ordem em que rodam a cada quadro. */
 export const agenda: readonly Sistema[] = [
+  sistemaEscolherMelhoria,
   sistemaNascerInimigos,
   sistemaControlarJogador,
   sistemaPerseguirJogador,
@@ -27,3 +29,6 @@ export const agenda: readonly Sistema[] = [
   sistemaFerirJogador,
   sistemaSubirNivel,
 ];
+
+/** O que ainda roda com o jogo parado, à espera de uma escolha. */
+export const agendaDaPausa: readonly Sistema[] = [sistemaEscolherMelhoria];
