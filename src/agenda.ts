@@ -2,6 +2,7 @@ import type { Sistema } from "./mundo/quadro";
 import { sistemaAcertarInimigos } from "./sistemas/acertar-inimigos";
 import { sistemaAtirar } from "./sistemas/atirar";
 import { sistemaControlarJogador } from "./sistemas/controlar-jogador";
+import { sistemaFerirJogador } from "./sistemas/ferir-jogador";
 import { sistemaMover } from "./sistemas/mover";
 import { sistemaNascerInimigos } from "./sistemas/nascer-inimigos";
 import { sistemaPerseguirJogador } from "./sistemas/perseguir-jogador";
@@ -20,4 +21,5 @@ export const agenda: readonly Sistema[] = [
   sistemaSumirTiros,
   sistemaSepararInimigos,
   sistemaSegurarNasParedes,
+  sistemaFerirJogador,
 ];
