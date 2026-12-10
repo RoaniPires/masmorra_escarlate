@@ -5,7 +5,7 @@ import { sistemaFerirJogador } from "./ferir-jogador";
 function preparar(distancia: number, resta = 5) {
   const mundo = criarMundo();
   const vida = { resta, protecao: 0 };
-  mundo.add({ jogador: 6, posicao: { x: 0, z: 0 }, vida });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida });
   mundo.add({ persegue: 2, posicao: { x: distancia, z: 0 } });
   const passar = (dt: number) =>
     sistemaFerirJogador(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });

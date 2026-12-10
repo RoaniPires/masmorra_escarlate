@@ -10,6 +10,11 @@ export interface Velocidade {
   z: number;
 }
 
+export interface Jogador {
+  /** Casas por segundo. */
+  rapidez: number;
+}
+
 /** Lugar de onde saem inimigos. Os dois tempos são em segundos. */
 export interface Ninho {
   /** Quanto falta para o próximo inimigo. */
@@ -42,8 +47,8 @@ export interface Placar {
 export interface Componentes {
   posicao: Posicao;
   velocidade: Velocidade;
-  /** Marca quem é controlado pelo teclado. O número é a rapidez, em casas por segundo. */
-  jogador: number;
+  /** Marca quem é controlado pelo teclado ou pelo toque. */
+  jogador: Jogador;
   /** Marca quem corre atrás do jogador. O número é a rapidez, em casas por segundo. */
   persegue: number;
   ninho: Ninho;

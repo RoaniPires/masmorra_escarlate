@@ -6,7 +6,7 @@ import { sistemaSegurarNasParedes } from "./segurar-nas-paredes";
 function segurar(x: number, z: number) {
   const mundo = criarMundo();
   const posicao = { x, z };
-  mundo.add({ posicao, jogador: 6 });
+  mundo.add({ posicao, jogador: { rapidez: 6 } });
   sistemaSegurarNasParedes(mundo);
   return posicao;
 }

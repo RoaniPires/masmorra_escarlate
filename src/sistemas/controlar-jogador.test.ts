@@ -5,7 +5,7 @@ import { sistemaControlarJogador } from "./controlar-jogador";
 function velocidadeCom(x: number, z: number) {
   const mundo = criarMundo();
   const velocidade = { x: 0, z: 0 };
-  mundo.add({ jogador: 6, velocidade });
+  mundo.add({ jogador: { rapidez: 6 }, velocidade });
   sistemaControlarJogador(mundo, { dt: 0.1, entrada: { x, z }, sortear: () => 0 });
   return velocidade;
 }

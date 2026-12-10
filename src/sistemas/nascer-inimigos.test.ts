@@ -7,7 +7,7 @@ function preparar(falta: number, jogador = { x: 0, z: 0 }) {
   const mundo = criarMundo();
   const ninho = { falta, intervalo: 1 };
   mundo.add({ ninho });
-  mundo.add({ jogador: 6, posicao: jogador });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: jogador });
   const passar = (dt: number, sorteio = 0.5) =>
     sistemaNascerInimigos(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => sorteio });
   return { ninho, passar, inimigos: mundo.with("persegue", "posicao") };

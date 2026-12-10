@@ -6,7 +6,7 @@ export function criarJogador(mundo: Mundo): void {
   mundo.add({
     posicao: { x: 0, z: 0 },
     velocidade: { x: 0, z: 0 },
-    jogador: RAPIDEZ,
+    jogador: { rapidez: RAPIDEZ },
     arma: { falta: 0, intervalo: 0.4 },
     vida: { resta: 5, protecao: 0 },
     aparencia: "heroi",

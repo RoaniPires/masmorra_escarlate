@@ -6,8 +6,8 @@ export function sistemaControlarJogador(mundo: Mundo, { entrada }: Quadro): void
   // Na diagonal o comprimento passa de 1; dividir por ele evita andar mais rápido.
   const comprimento = Math.max(1, Math.hypot(entrada.x, entrada.z));
 
-  for (const { jogador: rapidez, velocidade } of mundo.with("jogador", "velocidade")) {
-    velocidade.x = (entrada.x / comprimento) * rapidez;
-    velocidade.z = (entrada.z / comprimento) * rapidez;
+  for (const { jogador, velocidade } of mundo.with("jogador", "velocidade")) {
+    velocidade.x = (entrada.x / comprimento) * jogador.rapidez;
+    velocidade.z = (entrada.z / comprimento) * jogador.rapidez;
   }
 }

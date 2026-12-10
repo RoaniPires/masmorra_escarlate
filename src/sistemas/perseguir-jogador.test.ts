@@ -6,7 +6,7 @@ function velocidadeDoInimigo(posicao: { x: number; z: number }, jogador?: { x: n
   const mundo = criarMundo();
   const velocidade = { x: 9, z: 9 };
   mundo.add({ posicao, velocidade, persegue: 2 });
-  if (jogador) mundo.add({ jogador: 6, posicao: jogador });
+  if (jogador) mundo.add({ jogador: { rapidez: 6 }, posicao: jogador });
   sistemaPerseguirJogador(mundo);
   return velocidade;
 }
