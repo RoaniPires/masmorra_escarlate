@@ -6,6 +6,11 @@ import { criarCorpos } from "./corpos";
 /** Onde a câmera fica em relação ao jogador: acima e um pouco para trás. */
 const CAMERA = { y: 13, z: 9 };
 
+/** Celular e tablet: desenha com menos detalhe para o quadro sair mais rápido. */
+const TOQUE = matchMedia("(pointer: coarse)").matches;
+const NITIDEZ = TOQUE ? 1.5 : 2;
+const SOMBRA = TOQUE ? 1024 : 2048;
+
 /** Monta a tela. Devolve a função que desenha o mundo do jeito que ele está agora. */
 export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura) => void {
   const tela = new WebGLRenderer({ antialias: true });
@@ -19,13 +24,13 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura) => void {
   sol.castShadow = true;
   for (const lado of ["left", "bottom"] as const) sol.shadow.camera[lado] = -18;
   for (const lado of ["right", "top"] as const) sol.shadow.camera[lado] = 18;
-  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.mapSize.set(SOMBRA, SOMBRA);
   cena.add(new HemisphereLight("#c9b0c9", "#3a2026", 1.5), sol, montarArena());
 
   const desenharCorpos = criarCorpos(cena);
 
   function ajustarTamanho(): void {
-    tela.setPixelRatio(Math.min(devicePixelRatio, 2));
+    tela.setPixelRatio(Math.min(devicePixelRatio, NITIDEZ));
     tela.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
     // Com a tela em pé, abre o ângulo para caber mais arena dos lados.

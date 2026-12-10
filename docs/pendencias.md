@@ -12,6 +12,6 @@ As regras do jogo estão em `docs/jogo.md`.
 
 ## Depois
 
-- [ ] O movimento está com muito atraso entre apertar e andar (input lag), percebido pelo Roani
+- [ ] Input lag no celular, percebido pelo Roani: toque e peso do desenho corrigidos; falta ele confirmar
 
 Modelos 3D, som, níveis, habilidades e chefes.
