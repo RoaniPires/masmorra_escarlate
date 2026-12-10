@@ -8,6 +8,7 @@ export function criarInimigo(mundo: Mundo, posicao: Posicao, resistencia: number
     posicao,
     velocidade: { x: 0, z: 0 },
     persegue: RAPIDEZ,
+    raio: 0.4,
     vida: { resta: resistencia, protecao: 0 },
     aparencia: "inimigo",
   });

@@ -21,7 +21,7 @@ test("dentro da arena o tiro continua", () => {
 
 test("só os tiros somem", () => {
   const mundo = criarMundo();
-  mundo.add({ persegue: 2, posicao: { x: 999, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 999, z: 0 } });
   sistemaSumirTiros(mundo);
   expect(mundo.with("persegue").size).toBe(1);
 });

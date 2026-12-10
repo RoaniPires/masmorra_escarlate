@@ -5,7 +5,7 @@ import { sistemaAcertarInimigos } from "./acertar-inimigos";
 function disparar(tiros: number, inimigos: { x: number; z: number }[]) {
   const mundo = criarMundo();
   for (let i = 0; i < tiros; i++) mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
-  for (const posicao of inimigos) mundo.add({ persegue: 2, posicao });
+  for (const posicao of inimigos) mundo.add({ persegue: 2, raio: 0.4, posicao });
   sistemaAcertarInimigos(mundo);
   return { tiros: mundo.with("tiro").size, inimigos: mundo.with("persegue").size };
 }
@@ -31,7 +31,7 @@ test("cada inimigo morto conta um ponto", () => {
   const placar = { mortos: 3 };
   mundo.add({ placar });
   mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
-  mundo.add({ persegue: 2, posicao: { x: 0, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 } });
   sistemaAcertarInimigos(mundo);
   expect(placar.mortos).toBe(4);
 });
@@ -39,7 +39,7 @@ test("cada inimigo morto conta um ponto", () => {
 test("o inimigo morto deixa uma gema onde estava", () => {
   const mundo = criarMundo();
   mundo.add({ tiro: true, posicao: { x: 3, z: 2 } });
-  mundo.add({ persegue: 2, posicao: { x: 3, z: 2 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 2 } });
   sistemaAcertarInimigos(mundo);
   const gemas = mundo.with("gema", "posicao");
   expect(gemas.size).toBe(1);
@@ -51,7 +51,7 @@ test("inimigo resistente aguenta mais de um tiro", () => {
   const placar = { mortos: 0 };
   const vida = { resta: 2, protecao: 0 };
   mundo.add({ placar });
-  mundo.add({ persegue: 2, posicao: { x: 0, z: 0 }, vida });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 }, vida });
   const atingir = () => {
     mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
     sistemaAcertarInimigos(mundo);

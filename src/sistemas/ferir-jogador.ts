@@ -2,8 +2,8 @@ import type { Posicao } from "../componentes/componentes";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
 
-/** Distância, em casas, em que o inimigo alcança o jogador. */
-const ENCOSTADO = 1;
+/** A que distância da borda do inimigo o jogador é ferido, em casas. */
+const FOLGA = 0.6;
 const SEGUNDOS_DE_PROTECAO = 1;
 
 /** Tira vida do jogador tocado por um inimigo e, sem vida, tira o jogador do jogo. */
@@ -20,8 +20,8 @@ export function sistemaFerirJogador(mundo: Mundo, { dt }: Quadro): void {
 }
 
 function temInimigoEncostado(mundo: Mundo, lugar: Posicao): boolean {
-  for (const { posicao } of mundo.with("persegue", "posicao")) {
-    if (Math.hypot(posicao.x - lugar.x, posicao.z - lugar.z) <= ENCOSTADO) return true;
+  for (const { posicao, raio } of mundo.with("persegue", "posicao", "raio")) {
+    if (Math.hypot(posicao.x - lugar.x, posicao.z - lugar.z) <= FOLGA + raio) return true;
   }
   return false;
 }

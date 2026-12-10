@@ -5,7 +5,7 @@ import { sistemaPerseguirJogador } from "./perseguir-jogador";
 function velocidadeDoInimigo(posicao: { x: number; z: number }, jogador?: { x: number; z: number }) {
   const mundo = criarMundo();
   const velocidade = { x: 9, z: 9 };
-  mundo.add({ posicao, velocidade, persegue: 2 });
+  mundo.add({ posicao, velocidade, persegue: 2, raio: 0.4 });
   if (jogador) mundo.add({ jogador: { rapidez: 6 }, posicao: jogador });
   sistemaPerseguirJogador(mundo);
   return velocidade;
@@ -28,7 +28,7 @@ test("sem jogador, fica parado", () => {
 test("todos ficam mais rápidos conforme a partida avança", () => {
   const mundo = criarMundo();
   const velocidade = { x: 0, z: 0 };
-  mundo.add({ posicao: { x: 0, z: 0 }, velocidade, persegue: 2 });
+  mundo.add({ posicao: { x: 0, z: 0 }, velocidade, persegue: 2, raio: 0.4 });
   mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 5, z: 0 } });
   mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 500 } });
   sistemaPerseguirJogador(mundo);

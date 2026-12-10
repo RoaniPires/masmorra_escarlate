@@ -4,8 +4,8 @@ import { sistemaSepararInimigos } from "./separar-inimigos";
 
 function separar(a: { x: number; z: number }, b: { x: number; z: number }) {
   const mundo = criarMundo();
-  mundo.add({ persegue: 2, posicao: a });
-  mundo.add({ persegue: 2, posicao: b });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: a });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: b });
   sistemaSepararInimigos(mundo);
   return Math.hypot(a.x - b.x, a.z - b.z);
 }

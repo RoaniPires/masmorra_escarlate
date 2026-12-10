@@ -6,7 +6,7 @@ function preparar(distancia: number, resta = 5) {
   const mundo = criarMundo();
   const vida = { resta, protecao: 0 };
   mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida });
-  mundo.add({ persegue: 2, posicao: { x: distancia, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: distancia, z: 0 } });
   const passar = (dt: number) =>
     sistemaFerirJogador(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
   return { mundo, vida, passar };
@@ -35,7 +35,7 @@ test("depois de um golpe, fica um segundo sem levar outro", () => {
 
 test("cercado por vários, leva um golpe por vez", () => {
   const { mundo, vida, passar } = preparar(0.9);
-  mundo.add({ persegue: 2, posicao: { x: -0.9, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: -0.9, z: 0 } });
   passar(0.1);
   expect(vida.resta).toBe(4);
 });

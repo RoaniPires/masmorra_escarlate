@@ -5,7 +5,7 @@ import { sistemaAtirar } from "./atirar";
 function preparar(...inimigos: { x: number; z: number }[]) {
   const mundo = criarMundo();
   mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1 } });
-  for (const posicao of inimigos) mundo.add({ persegue: 2, posicao });
+  for (const posicao of inimigos) mundo.add({ persegue: 2, raio: 0.4, posicao });
   const passar = (dt: number) =>
     sistemaAtirar(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
   return { passar, tiros: mundo.with("tiro", "posicao", "velocidade") };
@@ -49,7 +49,7 @@ test("sem inimigo, guarda o tiro para quando aparecer um", () => {
 test("com três tiros, sai um leque simétrico com o do meio no alvo", () => {
   const mundo = criarMundo();
   mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
-  mundo.add({ persegue: 2, posicao: { x: 5, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
   sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
 
   const [a, b, c] = [...mundo.with("tiro", "velocidade")].map((t) => t.velocidade).sort((m, n) => m.z - n.z);

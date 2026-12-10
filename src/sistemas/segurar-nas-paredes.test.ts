@@ -22,7 +22,7 @@ test("dentro da arena nada muda", () => {
 test("os inimigos também não atravessam", () => {
   const mundo = criarMundo();
   const posicao = { x: 999, z: 0 };
-  mundo.add({ posicao, persegue: 2 });
+  mundo.add({ posicao, persegue: 2, raio: 0.4 });
   sistemaSegurarNasParedes(mundo);
   expect(posicao.x).toBe(LIMITE);
 });

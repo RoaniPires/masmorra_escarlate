@@ -1,16 +1,16 @@
 import { criarGema } from "../entidades/gema";
 import type { Mundo } from "../mundo/mundo";
 
-/** Distância, em casas, em que o tiro encosta no inimigo. */
-const ENCOSTADO = 0.65;
+/** Do centro do tiro até a borda, em casas. */
+const RAIO_DO_TIRO = 0.25;
 
 /** Gasta o tiro que encostou, fere o inimigo e, se ele morrer, conta o ponto e deixa uma gema. */
 export function sistemaAcertarInimigos(mundo: Mundo): void {
   for (const tiro of mundo.with("tiro", "posicao")) {
-    for (const inimigo of mundo.with("persegue", "posicao")) {
+    for (const inimigo of mundo.with("persegue", "posicao", "raio")) {
       const x = inimigo.posicao.x - tiro.posicao.x;
       const z = inimigo.posicao.z - tiro.posicao.z;
-      if (Math.hypot(x, z) > ENCOSTADO) continue;
+      if (Math.hypot(x, z) > RAIO_DO_TIRO + inimigo.raio) continue;
 
       mundo.remove(tiro);
       if (inimigo.vida && inimigo.vida.resta > 1) {

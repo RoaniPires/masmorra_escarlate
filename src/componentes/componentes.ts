@@ -76,6 +76,8 @@ export interface Componentes {
   jogador: Jogador;
   /** Marca quem corre atrás do jogador. O número é a rapidez, em casas por segundo. */
   persegue: number;
+  /** Do centro do inimigo até a borda, em casas. */
+  raio: number;
   ninho: Ninho;
   arma: Arma;
   vida: Vida;
