@@ -3,11 +3,12 @@ import type { Mundo } from "../mundo/mundo";
 
 const RAPIDEZ = 2.5;
 
-export function criarInimigo(mundo: Mundo, posicao: Posicao): void {
+export function criarInimigo(mundo: Mundo, posicao: Posicao, resistencia: number): void {
   mundo.add({
     posicao,
     velocidade: { x: 0, z: 0 },
     persegue: RAPIDEZ,
+    vida: { resta: resistencia, protecao: 0 },
     aparencia: "inimigo",
   });
 }

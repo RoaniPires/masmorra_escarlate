@@ -5,7 +5,7 @@ import { sistemaNascerInimigos } from "./nascer-inimigos";
 
 function preparar(falta: number, jogador = { x: 0, z: 0 }) {
   const mundo = criarMundo();
-  const ninho = { falta, intervalo: 1, nascidos: 0 };
+  const ninho = { falta, intervalo: 1, chamados: 0 };
   mundo.add({ ninho });
   mundo.add({ jogador: { rapidez: 6 }, posicao: jogador });
   const passar = (dt: number, sorteio = 0.5) =>
@@ -57,12 +57,17 @@ test("para de nascer com a arena cheia", () => {
   expect(inimigos.size).toBe(120);
 });
 
-test("quem nasce depois é mais rápido e mais resistente", () => {
+test("quem nasce depois é mais resistente", () => {
   const { ninho, passar, inimigos } = preparar(0);
   passar(1);
-  ninho.nascidos = 500;
+  ninho.chamados = 500;
   passar(1);
-  const [a, b] = [...inimigos].sort((m, n) => m.persegue - n.persegue);
-  expect(b?.persegue).toBeGreaterThan(a?.persegue ?? 0);
-  expect(b?.vida?.resta).toBeGreaterThan(a?.vida?.resta ?? 0);
+  const [primeiro, segundo] = [...inimigos].map((i) => i.vida?.resta ?? 0).sort((a, b) => a - b);
+  expect(segundo).toBeGreaterThan(primeiro ?? 0);
+});
+
+test("a dificuldade sobe mesmo com a arena cheia", () => {
+  const { ninho, passar } = preparar(0);
+  for (let i = 0; i < 200; i++) passar(1);
+  expect(ninho.chamados).toBe(200);
 });

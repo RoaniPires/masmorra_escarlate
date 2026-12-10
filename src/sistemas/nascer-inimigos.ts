@@ -1,16 +1,17 @@
 import type { Posicao } from "../componentes/componentes";
 import { LIMITE } from "../calculo/arena";
+import { resistencia } from "../calculo/dificuldade";
 import { criarInimigo } from "../entidades/inimigo";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
 
-const MAXIMO = 80;
-const INTERVALO_MINIMO = 0.35;
-/** A cada inimigo, a espera fica 3% menor. */
-const ACELERACAO = 0.97;
+const MAXIMO = 120;
+const INTERVALO_MINIMO = 0.15;
+/** A cada inimigo, a espera fica 1,5% menor. */
+const ACELERACAO = 0.985;
 const DISTANCIA_SEGURA = 5;
 
-/** Faz os inimigos nascerem nas paredes, cada vez mais rápido. */
+/** Faz os inimigos nascerem nas paredes, cada vez mais rápido e mais fortes. */
 export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): void {
   for (const { ninho } of mundo.with("ninho")) {
     ninho.falta -= dt;
@@ -20,8 +21,11 @@ export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): vo
     ninho.falta = ninho.intervalo;
 
     if (mundo.with("persegue").size < MAXIMO) {
-      criarInimigo(mundo, longeDoJogador(mundo, sortearNaParede(sortear)));
+      const lugar = longeDoJogador(mundo, sortearNaParede(sortear));
+      criarInimigo(mundo, lugar, resistencia(ninho.chamados));
     }
+    // Conta mesmo com a arena cheia, senão bastaria fugir para o jogo parar de ficar difícil.
+    ninho.chamados += 1;
   }
 }
 

@@ -4,5 +4,5 @@ import type { Mundo } from "../mundo/mundo";
 const ESPERA = 1.5;
 
 export function criarNinho(mundo: Mundo): void {
-  mundo.add({ ninho: { falta: ESPERA, intervalo: ESPERA, nascidos: 0 } });
+  mundo.add({ ninho: { falta: ESPERA, intervalo: ESPERA, chamados: 0 } });
 }

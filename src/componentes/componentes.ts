@@ -21,8 +21,8 @@ export interface Ninho {
   falta: number;
   /** Espera entre um inimigo e outro; diminui a cada um. */
   intervalo: number;
-  /** Quantos já saíram daqui nesta partida. */
-  nascidos: number;
+  /** Quantas vezes já chamou um inimigo, mesmo que a arena estivesse cheia. Dita a força deles. */
+  chamados: number;
 }
 
 /** Quem tem arma atira sozinho. Os dois tempos são em segundos. */
