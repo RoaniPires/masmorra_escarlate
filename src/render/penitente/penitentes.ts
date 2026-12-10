@@ -3,7 +3,7 @@ import type { MundoLeitura } from "../../mundo/mundo";
 import { esculpirPenitente } from "./escultura";
 import { criarMateriais } from "./movimento";
 
-const { smoothstep } = MathUtils;
+const { smoothstep, damp } = MathUtils;
 
 /** Vivos e morrendo, ao mesmo tempo na tela. */
 const MAXIMO = 180;
@@ -80,8 +80,8 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLe
         p = { x: 0, z: 0, giro: 0, sorte: Math.random(), vida: vida.resta, clarao: 0, bote: 0, morte: 0 };
         vivos.set(entidade, p);
       }
-      const longe = virar(p, posicao, jogador?.posicao);
-      tropecar(p, posicao, velocidade, relogio.value);
+      const longe = virar(p, posicao, jogador?.posicao, dt);
+      flutuar(p, posicao, velocidade, relogio.value);
       darBote(p, longe < PERTO, dt);
       p.clarao = vida.resta < p.vida ? CLARAO : Math.max(0, p.clarao - dt);
       p.vida = vida.resta;
@@ -118,22 +118,23 @@ interface Ponto {
   readonly z: number;
 }
 
-/** Vira o Penitente para o jogador e devolve a distância entre os dois. */
-function virar(p: Penitente, daqui: Ponto, jogador: Ponto | undefined): number {
+/** Vira o Penitente aos poucos para o jogador e devolve a distância entre os dois. */
+function virar(p: Penitente, daqui: Ponto, jogador: Ponto | undefined, dt: number): number {
   if (!jogador) return Infinity;
   const x = jogador.x - daqui.x;
   const z = jogador.z - daqui.z;
-  p.giro = Math.atan2(x, z);
+  // Pelo caminho mais curto: de 170° para -170° gira 20°, não 340°.
+  const falta = Math.atan2(Math.sin(Math.atan2(x, z) - p.giro), Math.cos(Math.atan2(x, z) - p.giro));
+  p.giro = damp(p.giro, p.giro + falta, 8, dt);
   return Math.hypot(x, z);
 }
 
-/** O andar de inseto: fica um pouco para trás e dispara, sem sair do lugar em que o jogo o pôs. */
-function tropecar(p: Penitente, posicao: Ponto, velocidade: Ponto, agora: number): void {
-  const rapidez = Math.hypot(velocidade.x, velocidade.z);
-  const parte = (agora * 1.4 + p.sorte * 7) % 1;
-  const salto = rapidez > 0.1 ? ((smoothstep(parte, 0.1, 0.45) - parte) * 0.5) / rapidez : 0;
-  p.x = posicao.x + velocidade.x * salto;
-  p.z = posicao.z + velocidade.z * salto;
+/** Desliza no lugar em que o jogo o pôs, balançando um pouco de lado, como um pano no ar. */
+function flutuar(p: Penitente, posicao: Ponto, velocidade: Ponto, agora: number): void {
+  const rapidez = Math.hypot(velocidade.x, velocidade.z) || 1;
+  const balanco = Math.sin(agora * 2.2 + p.sorte * 9) * 0.12;
+  p.x = posicao.x + (-velocidade.z / rapidez) * balanco;
+  p.z = posicao.z + (velocidade.x / rapidez) * balanco;
 }
 
 /** Começa o bote quando o jogador está perto; um bote começado sempre termina. */
