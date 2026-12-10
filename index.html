@@ -18,11 +18,22 @@
         color: #fff; font: 700 28px system-ui, sans-serif; text-shadow: 0 2px 4px #000;
       }
       #vida { color: #ff4a5e; letter-spacing: 4px; }
-      #fim {
+      #xp { position: fixed; top: 0; left: 0; right: 0; height: 6px; background: #0008; pointer-events: none; }
+      #barra { height: 100%; width: 0; background: #5ad1e6; transition: width 0.15s; }
+      #nivel { font-size: 18px; align-self: center; color: #bfeef7; }
+      #fim, #escolha {
         position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px;
         background: #0c0709cc; color: #f3dcd4; font: 20px system-ui, sans-serif; text-align: center;
       }
-      #fim[hidden] { display: none; }
+      #fim[hidden], #escolha[hidden] { display: none; }
+      #escolha h1 { margin: 0; font-size: 32px; color: #bfeef7; }
+      #opcoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 16px; }
+      #opcoes button {
+        width: 220px; min-height: 84px; padding: 12px; border: 2px solid #5ad1e6; border-radius: 10px; cursor: pointer;
+        background: #2a1820; color: #f3dcd4; font: 16px system-ui, sans-serif;
+      }
+      #opcoes button:hover, #opcoes button:focus-visible { background: #47303a; }
+      #opcoes strong { display: block; margin-bottom: 4px; font-size: 20px; color: #fff; }
       #fim h1 { margin: 0; font-size: 44px; color: #ff4a5e; }
       #fim p { margin: 0; }
       #reiniciar {
@@ -34,7 +45,12 @@
   <body>
     <div id="jogo"></div>
     <div id="dica">Ande com WASD, ou arraste o dedo na tela</div>
-    <div id="painel"><span id="vida" role="img"></span><span id="pontos"></span></div>
+    <div id="painel"><span id="vida" role="img"></span><span id="nivel"></span><span id="pontos"></span></div>
+    <div id="xp"><div id="barra"></div></div>
+    <div id="escolha" hidden>
+      <h1>Subiu de nível!</h1>
+      <div id="opcoes"></div>
+    </div>
     <div id="fim" hidden>
       <h1>Você morreu</h1>
       <p id="resultado"></p>

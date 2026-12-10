@@ -1,6 +1,8 @@
-import { agenda } from "./agenda";
+import { agenda, agendaDaPausa } from "./agenda";
 import { criarPartida } from "./entidades/partida";
 import { escutarControles } from "./entrada/controles";
+import type { Melhoria } from "./componentes/componentes";
+import { criarTelaDeEscolha } from "./hud/escolha";
 import { criarPainel } from "./hud/painel";
 import { soLeitura } from "./mundo/mundo";
 import { criarCena } from "./render/cena";
@@ -16,6 +18,11 @@ const desenharPainel = criarPainel(() => {
   mundo = criarPartida();
 });
 
+let escolha: Melhoria | undefined;
+const desenharEscolha = criarTelaDeEscolha((melhoria) => {
+  escolha = melhoria;
+});
+
 let anterior = performance.now();
 
 // Isto se repete umas 60 vezes por segundo.
@@ -27,13 +34,20 @@ function quadro(agora: number): void {
   // 1. Ler
   const entrada = lerEntrada();
 
-  // 2. Calcular (sem jogador, a partida acabou e tudo para)
+  // 2. Calcular (sem jogador, a partida acabou; com escolha pendente, o jogo espera)
   const jogando = mundo.with("jogador").size > 0;
-  if (jogando) for (const sistema of agenda) sistema(mundo, { dt, entrada, sortear: Math.random });
+  const esperando = mundo.with("escolha").size > 0;
+  if (jogando) {
+    for (const sistema of esperando ? agendaDaPausa : agenda) {
+      sistema(mundo, { dt, entrada, escolha, sortear: Math.random });
+    }
+  }
+  escolha = undefined;
 
   // 3. Desenhar
   desenharCena(soLeitura(mundo));
   desenharPainel(soLeitura(mundo));
+  desenharEscolha(soLeitura(mundo));
 
   requestAnimationFrame(quadro);
 }

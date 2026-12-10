@@ -10,7 +10,10 @@ As regras do jogo estão em `docs/jogo.md`.
 4. [x] Tiro automático no inimigo mais próximo
 5. [x] Vida, pontuação e reiniciar ao morrer
 
-## Depois
+## Segunda versão
 
-
-Modelos 3D, som, níveis, habilidades e chefes.
+1. [x] Níveis e melhorias
+2. [ ] Inimigos variados: um rápido e fraco, outro lento e resistente
+3. [ ] Impacto: sons, inimigo estourando, tela tremendo
+4. [ ] Chefe aos 2 minutos
+5. [ ] Modelos 3D no lugar dos cubos
