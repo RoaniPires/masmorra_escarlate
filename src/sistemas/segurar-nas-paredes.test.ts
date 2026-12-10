@@ -18,3 +18,11 @@ test("o jogador não atravessa as paredes", () => {
 test("dentro da arena nada muda", () => {
   expect(segurar(2, 3)).toEqual({ x: 2, z: 3 });
 });
+
+test("os inimigos também não atravessam", () => {
+  const mundo = criarMundo();
+  const posicao = { x: 999, z: 0 };
+  mundo.add({ posicao, persegue: 2 });
+  sistemaSegurarNasParedes(mundo);
+  expect(posicao.x).toBe(LIMITE);
+});
