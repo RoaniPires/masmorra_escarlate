@@ -21,6 +21,9 @@ export const FICHAS: Record<TipoInimigo, Ficha> = {
 const CORREDOR = { apartirDe: 15, chance: 0.2 };
 const BRUTO = { apartirDe: 40, chance: 0.12 };
 
+/** Durante a luta com o chefe, de quantos em quantos segundos nasce um corredor. */
+export const CORREDOR_NO_DUELO = 0.6;
+
 /** Escolhe o tipo do próximo inimigo. O sorteio vai de 0 a 1. */
 export function sortearTipo(chamados: number, sorteio: number): TipoInimigo {
   if (chamados >= BRUTO.apartirDe && sorteio < BRUTO.chance) return "bruto";

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
+import { CORREDOR_NO_DUELO } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaNascerInimigos } from "./nascer-inimigos";
 
@@ -92,10 +93,34 @@ test("com a partida avançada nasce também o bruto", () => {
   expect(inimigos.first?.aparencia).toBe("bruto");
 });
 
-test("com o chefe na arena, ninguém mais nasce", () => {
+function duelo() {
   const mundo = criarMundo();
-  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 0 } });
+  const ninho = { falta: 0, intervalo: 1, chamados: 100 };
+  mundo.add({ ninho });
   mundo.add({ chefe: { total: 10 } });
-  sistemaNascerInimigos(mundo, { dt: 1, entrada: { x: 0, z: 0 }, sortear: () => 0.5 });
-  expect(mundo.with("persegue").size).toBe(0);
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
+  const passar = (dt: number) => sistemaNascerInimigos(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0.5 });
+  return { ninho, passar, inimigos: mundo.with("persegue", "aparencia") };
+}
+
+test("com o chefe na arena, só nascem corredores", () => {
+  const { passar, inimigos } = duelo();
+  for (let i = 0; i < 30; i++) passar(0.1);
+  expect(inimigos.size).toBeGreaterThan(0);
+  expect([...inimigos].every((i) => i.aparencia === "corredor")).toBe(true);
+});
+
+test("com o chefe na arena, os corredores nascem no ritmo do duelo", () => {
+  const { passar, inimigos } = duelo();
+  for (let i = 0; i < 60; i++) passar(0.1);
+  const esperados = 6 / CORREDOR_NO_DUELO;
+  expect(inimigos.size).toBeGreaterThanOrEqual(esperados - 1);
+  expect(inimigos.size).toBeLessThanOrEqual(esperados + 1);
+});
+
+test("durante o duelo, a dificuldade não sobe", () => {
+  const { ninho, passar } = duelo();
+  for (let i = 0; i < 60; i++) passar(0.1);
+  expect(ninho.intervalo).toBe(1);
+  expect(ninho.chamados).toBe(100);
 });
