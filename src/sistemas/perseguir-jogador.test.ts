@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import { DISTANCIA_DE_LUTA } from "../calculo/chefe";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaPerseguirJogador } from "./perseguir-jogador";
 
@@ -45,14 +44,6 @@ function velocidadeDoChefe(distancia: number) {
   return velocidade;
 }
 
-test("o chefe vem até a distância de luta", () => {
-  expect(velocidadeDoChefe(DISTANCIA_DE_LUTA.longe + 5).x).toBeLessThan(0);
-});
-
-test("na distância de luta, o chefe para", () => {
-  expect(velocidadeDoChefe((DISTANCIA_DE_LUTA.perto + DISTANCIA_DE_LUTA.longe) / 2)).toEqual({ x: 0, z: 0 });
-});
-
-test("com o jogador perto demais, o chefe recua", () => {
-  expect(velocidadeDoChefe(DISTANCIA_DE_LUTA.perto - 2).x).toBeGreaterThan(0);
+test.each([20, 6, 3])("o chefe vem para cima sem parar (a %d casas)", (distancia) => {
+  expect(velocidadeDoChefe(distancia).x).toBeLessThan(0);
 });
