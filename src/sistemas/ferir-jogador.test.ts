@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { EMPURRAO } from "../calculo/chefe";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaFerirJogador } from "./ferir-jogador";
 
@@ -63,4 +64,28 @@ test("a bala do chefe fere e some", () => {
   passar(0.1);
   expect(vida.resta).toBe(4);
   expect(mundo.with("bala").size).toBe(1);
+});
+
+function encostarNoChefe(protecao: number) {
+  const mundo = criarMundo();
+  const vida = { resta: 5, protecao };
+  const empurrao = { x: 0, z: 0 };
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida, empurrao });
+  mundo.add({ persegue: 2, raio: 1.5, posicao: { x: 1.5, z: 0 }, chefe: { total: 10 } });
+  sistemaFerirJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  return { vida, empurrao, avisos: [...mundo.with("evento")].map((e) => e.evento.tipo) };
+}
+
+test("encostar no chefe joga o jogador para trás e fere", () => {
+  const { vida, empurrao, avisos } = encostarNoChefe(0);
+  expect(empurrao.x).toBeCloseTo(-EMPURRAO);
+  expect(empurrao.z).toBeCloseTo(0);
+  expect(vida.resta).toBe(4);
+  expect(avisos).toContain("repulsa");
+});
+
+test("mesmo protegido, o chefe empurra, mas não fere", () => {
+  const { vida, empurrao } = encostarNoChefe(0.5);
+  expect(empurrao.x).toBeCloseTo(-EMPURRAO);
+  expect(vida.resta).toBe(5);
 });

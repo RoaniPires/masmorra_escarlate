@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { AMORTECIMENTO } from "../calculo/chefe";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaControlarJogador } from "./controlar-jogador";
 
@@ -29,4 +30,14 @@ test("não controla quem não é jogador", () => {
   mundo.add({ velocidade });
   sistemaControlarJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 1 }, sortear: () => 0 });
   expect(velocidade).toEqual({ x: 2, z: 0 });
+});
+
+test("o empurrão soma ao andar e vai sumindo", () => {
+  const mundo = criarMundo();
+  const velocidade = { x: 0, z: 0 };
+  const empurrao = { x: 10, z: 0 };
+  mundo.add({ jogador: { rapidez: 6 }, velocidade, empurrao });
+  sistemaControlarJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 1 }, sortear: () => 0 });
+  expect(velocidade).toEqual({ x: 10, z: 6 });
+  expect(empurrao.x).toBeCloseTo(10 * (1 - 0.1 * AMORTECIMENTO));
 });
