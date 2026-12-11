@@ -91,7 +91,8 @@ function geometriaDaCarne() {
 }
 
 export function criarOlhos(cena: T.Scene, ambiente: T.Texture | null, brilho: Particulas, fumaca: Particulas) {
-  const MAX = 64;
+  // O redemoinho põe dezenas de olhos na tela de uma vez.
+  const MAX = 160;
   const { cor, emissao } = texturaDoOlho();
   const olhos = new T.InstancedMesh(new T.SphereGeometry(0.2, 36, 24), new T.MeshStandardMaterial({ map: cor, emissiveMap: emissao, emissive: "#ffffff", emissiveIntensity: 2.2, roughness: 0.18, metalness: 0, envMap: ambiente, envMapIntensity: 0.6 }), MAX);
   const forma = geometriaDaCarne();
@@ -148,7 +149,7 @@ export function criarOlhos(cena: T.Scene, ambiente: T.Texture | null, brilho: Pa
       brilho.fixa({ x: d.x, y: pos.y, z: d.z, vida: 1, tam: [1.05 * pulso, 1], cor: ["#ff1f2f", "#ff1f2f"], alfa: [0.32, 0.32] });
       s.fumo -= dt;
       if (s.fumo < 0) {
-        s.fumo = 0.04;
+        s.fumo = 0.07;
         fumaca.soltar({ x: d.x + sorte(-0.06, 0.06), y: pos.y + sorte(-0.05, 0.05), z: d.z + sorte(-0.06, 0.06), vy: sorte(0.2, 0.6), vida: sorte(0.5, 0.8), tam: [0.22, 0.6], cor: ["#4a0a12", "#0d0406"], alfa: [0.5, 0], giro: sorte(0, 6), vgiro: sorte(-1, 1) });
         if (Math.random() < 0.5) brilho.soltar({ x: d.x + sorte(-0.15, 0.15), y: pos.y + sorte(-0.1, 0.1), z: d.z + sorte(-0.15, 0.15), vy: sorte(0.4, 1.2), vida: sorte(0.3, 0.6), tam: [0.1, 0.02], cor: ["#ffb347", "#ff1a1a"], alfa: [1, 0], forma: 1 });
       }

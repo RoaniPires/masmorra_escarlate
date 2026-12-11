@@ -1,4 +1,4 @@
-import { CHEGADA } from "../calculo/chefe";
+import { ataquesDaVolta, CHEGADA, intervaloDoCuspe, REDEMOINHO } from "../calculo/chefe";
 import type { Posicao } from "../componentes/componentes";
 import type { Mundo } from "../mundo/mundo";
 
@@ -18,7 +18,7 @@ export function criarChefe(mundo: Mundo, posicao: Posicao, volta = 0): void {
     vida: { resta: resistencia, protecao: 0 },
     chefe: { total: resistencia },
     chegando: { falta: CHEGADA },
-    cuspe: { falta: 2, intervalo: 2.2 },
+    cuspe: { falta: 2, intervalo: intervaloDoCuspe(volta), ataques: ataquesDaVolta(volta), vez: 0 },
     aparencia: "chefe",
   });
 }
@@ -28,6 +28,18 @@ export function criarBala(mundo: Mundo, { x, z }: Posicao, angulo: number): void
   mundo.add({
     posicao: { x, z },
     velocidade: { x: Math.cos(angulo) * rapidez, z: Math.sin(angulo) * rapidez },
+    bala: true,
+    aparencia: "bala",
+  });
+}
+
+/** Uma bala do redemoinho: sai do centro e gira em volta dele enquanto se afasta. */
+export function criarBalaEmEspiral(mundo: Mundo, centro: Posicao, angulo: number): void {
+  const { afasta, gira } = REDEMOINHO;
+  mundo.add({
+    posicao: { x: centro.x, z: centro.z },
+    velocidade: { x: Math.cos(angulo) * afasta, z: Math.sin(angulo) * afasta },
+    espiral: { x: centro.x, z: centro.z, afasta, gira },
     bala: true,
     aparencia: "bala",
   });
