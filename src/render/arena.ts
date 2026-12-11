@@ -1,6 +1,4 @@
-import {
-  BoxGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PointLight,
-} from "three";
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry, PointLight } from "three";
 import { METADE } from "../calculo/arena";
 
 /** Chão de lajes, quatro paredes e uma tocha em cada canto. */
@@ -27,20 +25,35 @@ export function montarArena(): Group {
   return arena;
 }
 
-function montarChao(): InstancedMesh {
+/**
+ * O chão de lajes numa peça só: o shader desenha cada laje, com o tom sorteado e a junta escura
+ * entre elas. Custa o mesmo em qualquer tamanho de arena; antes era uma peça 3D por laje.
+ */
+function montarChao(): Mesh {
   const lado = METADE * 2;
-  const chao = new InstancedMesh(
-    new BoxGeometry(0.96, 0.2, 0.96),
-    new MeshStandardMaterial({ roughness: 1 }),
-    lado * lado,
-  );
+  const forma = new PlaneGeometry(lado, lado);
+  forma.rotateX(-Math.PI / 2);
+  const material = new MeshStandardMaterial({ color: "#77575c", roughness: 1 });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vLaje;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLaje = (modelMatrix * vec4(position, 1.)).xz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vLaje;")
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        // Cada laje tem um tom sorteado, de 80% a 115% da cor base, como antes.
+        vec2 casa_ = floor(vLaje);
+        float tom_ = fract(sin(dot(casa_, vec2(12.9898, 78.233))) * 43758.5453);
+        diffuseColor.rgb *= .8 + tom_ * .35;
+        // A junta: 3% de cada laje, escura, sem serrilhar de longe.
+        vec2 borda_ = min(fract(vLaje), 1. - fract(vLaje));
+        vec2 fino_ = fwidth(vLaje);
+        float junta_ = 1. - min(smoothstep(.015 - fino_.x, .015 + fino_.x, borda_.x), smoothstep(.015 - fino_.y, .015 + fino_.y, borda_.y));
+        diffuseColor.rgb *= 1. - junta_ * .85;`);
+  };
+  material.customProgramCacheKey = () => "chao-de-lajes";
+  const chao = new Mesh(forma, material);
   chao.receiveShadow = true;
-  for (let i = 0; i < lado * lado; i++) {
-    const x = (i % lado) - METADE + 0.5;
-    const z = Math.floor(i / lado) - METADE + 0.5;
-    chao.setMatrixAt(i, new Matrix4().makeTranslation(x, -0.1, z));
-    chao.setColorAt(i, new Color("#77575c").multiplyScalar(0.8 + Math.random() * 0.35));
-  }
   return chao;
 }
 
