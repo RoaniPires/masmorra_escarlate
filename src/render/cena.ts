@@ -13,6 +13,7 @@ import { criarPenitentes } from "./penitente/penitentes";
 import { criarQuerubins } from "./querubim/querubins";
 import { criarBolotas } from "./semeador/bolotas";
 import { criarSemeadores } from "./semeador/semeadores";
+import { criarEscaravelhos } from "./escaravelho/escaravelhos";
 import { criarSinos } from "./sino/sinos";
 import { criarVivas } from "./viva/vivas";
 import { criarTremor } from "./tremor";
@@ -59,6 +60,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharCoracao = criarCoracaoCaido(cena, ambiente, brilho);
   const desenharBolotas = criarBolotas(cena, brilho, fumaca);
   const desenharVivas = criarVivas(cena, ambiente, brilho, fumaca);
+  const desenharEscaravelhos = criarEscaravelhos(cena, ambiente, brilho);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
@@ -133,6 +135,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     desenharCoracao(mundo, dt);
     desenharBolotas(mundo, dt);
     desenharVivas(mundo, dt);
+    desenharEscaravelhos(mundo, dt);
     brilho.desenhar(dt);
     fumaca.desenhar(dt);
     desenharGuardiao(mundo, dt);
