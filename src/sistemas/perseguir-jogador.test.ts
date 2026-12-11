@@ -47,3 +47,13 @@ function velocidadeDoChefe(distancia: number) {
 test.each([20, 6, 3])("o chefe vem para cima sem parar (a %d casas)", (distancia) => {
   expect(velocidadeDoChefe(distancia).x).toBeLessThan(0);
 });
+
+test("o chefe anda sempre no ritmo dele, por mais que a partida tenha avançado", () => {
+  const mundo = criarMundo();
+  const velocidade = { x: 0, z: 0 };
+  mundo.add({ ninho: { falta: 1, intervalo: 1, chamados: 2000 } });
+  mundo.add({ posicao: { x: 20, z: 0 }, velocidade, persegue: 1.6, raio: 1.5, chefe: { total: 10 } });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
+  sistemaPerseguirJogador(mundo);
+  expect(Math.hypot(velocidade.x, velocidade.z)).toBeCloseTo(1.6);
+});
