@@ -41,10 +41,10 @@ export const LORDE = {
 
 /** Diz se o chefe de número "chamados" (0 é o primeiro) é o Lorde. */
 export function vezDoLorde(chamados: number): boolean {
-  return chamados < 0;
+  return chamados % 2 === 1;
 }
 
-/** Segundos entre um golpe do Lorde e outro, conforme a volta. */
+/** Segundos entre um golpe do Lorde e outro: 12% menos a cada volta, nunca abaixo de 1,4. */
 export function intervaloDoGolpe(volta: number): number {
-  return volta * 0;
+  return Math.max(1.4, 2.6 * 0.88 ** volta);
 }

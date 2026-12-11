@@ -1,4 +1,4 @@
-import { ataquesDaVolta, CHEGADA, intervaloDoCuspe, REDEMOINHO } from "../calculo/chefe";
+import { ataquesDaVolta, CHEGADA, intervaloDoCuspe, intervaloDoGolpe, REDEMOINHO } from "../calculo/chefe";
 import type { Posicao } from "../componentes/componentes";
 import type { Mundo } from "../mundo/mundo";
 
@@ -23,9 +23,26 @@ export function criarChefe(mundo: Mundo, posicao: Posicao, volta = 0): void {
   });
 }
 
-/** O Lorde do Instante. "volta" é o número do chefe (o mesmo que conta as voltas do Guardião). */
-export function criarLorde(mundo: Mundo, posicao: Posicao, volta: number, resta?: number): void {
-  mundo.add({ posicao, lorde: { volta }, vida: { resta: resta ?? 0, protecao: 0 } });
+/**
+ * O Lorde do Instante. "volta" é o número do chefe (o mesmo que conta as voltas do Guardião).
+ * Quem volta do coração traz a vida que lhe resta e a vida cheia que tinha.
+ */
+export function criarLorde(mundo: Mundo, posicao: Posicao, volta: number, resta?: number, cheia?: number): void {
+  const total = cheia ?? Math.round(RESISTENCIA * (1 + REFORCO * volta));
+  const lorde = mundo.add({
+    posicao,
+    velocidade: { x: 0, z: 0 },
+    persegue: 1.6,
+    raio: 1.4,
+    recompensa: 0,
+    vida: { resta: resta ?? total, protecao: 0 },
+    chefe: { total },
+    lorde: { volta },
+    golpe: { falta: 2, intervalo: intervaloDoGolpe(volta) },
+    aparencia: "lorde",
+  });
+  // Quem volta do coração não tem chegada: aparece e já luta.
+  if (resta === undefined) mundo.addComponent(lorde, "chegando", { falta: CHEGADA });
 }
 
 export function criarBala(mundo: Mundo, { x, z }: Posicao, angulo: number): void {

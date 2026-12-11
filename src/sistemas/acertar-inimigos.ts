@@ -1,3 +1,4 @@
+import { LORDE } from "../calculo/chefe";
 import { AGUA_VIVA, CHANCE_DE_CORACAO, ESCARAVELHO, ULTIMO_TAMANHO } from "../calculo/inimigos";
 import type { Componentes } from "../componentes/componentes";
 import { criarCoracao } from "../entidades/coracao";
@@ -37,6 +38,8 @@ export function sistemaAcertarInimigos(mundo: Mundo, { sortear }: Quadro): void 
       if (podeCair(mundo) && sortear() < CHANCE_DE_CORACAO) criarCoracao(mundo, { x: gemaX, z: gemaZ });
       else for (let i = 0; i < (inimigo.recompensa ?? 1); i++) criarGema(mundo, { x: gemaX + i * 0.3, z: gemaZ });
       avisar(mundo, { tipo: "morte", quem: inimigo.aparencia }, inimigo.posicao);
+      // O Lorde que cai deixa no lugar o Coração da Tormenta, que segura a luta até ser destruído.
+      if (inimigo.lorde && inimigo.chefe) deixarCoracao(mundo, inimigo.posicao, inimigo.chefe.total, inimigo.lorde.volta);
       // A água-viva não some: para e se divide. Sem "persegue", ninguém mais a acerta.
       if (inimigo.aguaViva && inimigo.aguaViva.tamanho < ULTIMO_TAMANHO) {
         mundo.removeComponent(inimigo, "persegue");
@@ -46,6 +49,22 @@ export function sistemaAcertarInimigos(mundo: Mundo, { sortear }: Quadro): void 
       break;
     }
   }
+}
+
+/** Põe o Coração da Tormenta onde o Lorde caiu. */
+function deixarCoracao(mundo: Mundo, { x, z }: { x: number; z: number }, total: number, volta: number): void {
+  const resistencia = Math.round(total * LORDE.coracao.fracao);
+  mundo.add({
+    posicao: { x, z },
+    velocidade: { x: 0, z: 0 },
+    persegue: 0,
+    raio: 1,
+    recompensa: 0,
+    vida: { resta: resistencia, protecao: 0 },
+    chefe: { total: resistencia },
+    coracaoTormenta: { resta: LORDE.coracao.dura, total, volta },
+    aparencia: "coracaoTormenta",
+  });
 }
 
 /** Diz se o ponto (relativo ao escaravelho) está do lado para onde ele está virado. */
