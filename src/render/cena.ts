@@ -36,7 +36,8 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   for (const lado of ["right", "top"] as const) sol.shadow.camera[lado] = 18;
   sol.shadow.mapSize.set(SOMBRA, SOMBRA);
   const ceu = new HemisphereLight("#c9b0c9", "#3a2026", 1.5);
-  cena.add(ceu, sol, montarArena());
+  // A arena é maior que a área da sombra: o sol acompanha a câmera (veja o fim de "desenhar").
+  cena.add(ceu, sol, sol.target, montarArena());
 
   const estilhacos = criarEstilhacos(cena);
   const tremor = criarTremor(camera);
@@ -145,6 +146,8 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     foco.z = MathUtils.lerp(heroi.z, palco.z, desvio);
     camera.position.set(foco.x, CAMERA.y, foco.z + CAMERA.z);
     camera.lookAt(foco.x, 0.5, foco.z);
+    sol.position.set(foco.x + 6, 14, foco.z + 4);
+    sol.target.position.set(foco.x, 0, foco.z);
     tremor.aplicar(mundo, dt);
     tela.render(cena, camera);
   };
