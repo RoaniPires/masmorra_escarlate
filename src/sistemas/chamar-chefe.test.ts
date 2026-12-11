@@ -5,7 +5,7 @@ import { sistemaChamarChefe } from "./chamar-chefe";
 
 function preparar(segundos: number, jogador = { x: 5, z: 0 }) {
   const mundo = criarMundo();
-  const relogio = { segundos, chefeVeio: false };
+  const relogio = { segundos, chefes: 0, derrotados: 0, proximoChefe: 120 };
   mundo.add({ relogio });
   mundo.add({ jogador: { rapidez: 6 }, posicao: jogador });
   const passar = (dt: number) => sistemaChamarChefe(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
@@ -48,4 +48,31 @@ test("o chefe entra chegando, com o jogo parado", () => {
   const { mundo, passar } = preparar(120);
   passar(0.1);
   expect(mundo.with("chefe", "chegando").size).toBe(1);
+});
+
+test("com um chefe vivo, não vem outro", () => {
+  const { mundo, relogio, passar, chefes } = preparar(400);
+  relogio.proximoChefe = 240;
+  mundo.add({ chefe: { total: 10 }, posicao: { x: 0, z: 0 }, vida: { resta: 10, protecao: 0 } });
+  passar(0.1);
+  expect(chefes.size).toBe(1);
+});
+
+test("chamado o chefe, o próximo só é marcado quando ele cair", () => {
+  const { mundo, relogio, passar, chefes } = preparar(120);
+  passar(0.1);
+  for (const chefe of [...chefes]) mundo.remove(chefe);
+  passar(1000);
+  expect(relogio.chefes).toBe(1);
+  expect(chefes.size).toBe(0);
+});
+
+test("o chefe que volta é mais forte", () => {
+  const primeiro = preparar(120);
+  primeiro.passar(0.1);
+  const terceiro = preparar(120);
+  terceiro.relogio.chefes = 2;
+  terceiro.passar(0.1);
+  expect(terceiro.chefes.first?.chefe.total ?? 0).toBeGreaterThan(primeiro.chefes.first?.chefe.total ?? 0);
+  expect(terceiro.relogio.chefes).toBe(3);
 });
