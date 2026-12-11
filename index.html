@@ -19,6 +19,9 @@
       }
       #vida { color: #ff4a5e; letter-spacing: 4px; }
       #vida .oco { color: #ff4a5e80; }
+      #vida .pisca { animation: pisca 0.3s steps(2) infinite; }
+      #vida .meio { background: linear-gradient(90deg, #ff4a5e 50%, #ff4a5e40 50%); -webkit-background-clip: text; background-clip: text; color: transparent; animation: pisca 0.3s steps(2) infinite; }
+      @keyframes pisca { 50% { opacity: 0.3; } }
       #xp { position: fixed; top: 0; left: 0; right: 0; height: 6px; background: #0008; pointer-events: none; }
       #barra { height: 100%; width: 0; background: #5ad1e6; transition: width 0.15s; }
       #nivel { font-size: 18px; align-self: center; color: #bfeef7; }

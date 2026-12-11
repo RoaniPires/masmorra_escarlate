@@ -29,3 +29,4 @@ As regras do jogo estão em `docs/jogo.md`.
 7. [x] O chefe anda sempre no ritmo dele, sem acelerar com a partida (issue #1)
 8. [x] O chefe ganha o redemoinho na segunda volta e ataca mais vezes a cada volta
 9. [x] O Semeador, primeiro monstro novo depois da queda do chefe (issue #2)
+10. [x] A Água-Viva Rubra, segundo monstro novo: veneno por perto e divisão ao morrer (issue #2)
