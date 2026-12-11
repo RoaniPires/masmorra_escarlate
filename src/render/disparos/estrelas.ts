@@ -15,7 +15,7 @@ function geometriaEstrela(ponta: number, grossura: number) {
   const bracos = [new T.Euler(0, 0, 0), new T.Euler(0, 0, Math.PI / 2), new T.Euler(Math.PI / 2, 0, 0)].map((giro) => {
     const g = new T.OctahedronGeometry(1, 0); g.scale(grossura, ponta, grossura); g.rotateX(giro.x); g.rotateZ(giro.z); return g;
   });
-  const g = mergeGeometries(bracos.map((b) => b.toNonIndexed()));
+  const g = mergeGeometries(bracos);
   const pos = g.getAttribute("position"), cores = new Float32Array(pos.count * 3), c = new T.Color(), v = new T.Vector3();
   for (let i = 0; i < pos.count; i++) { c.set("#ffffff").lerp(new T.Color("#38d8ff"), Math.min(1, v.fromBufferAttribute(pos, i).length() / ponta) ** 1.5); c.toArray(cores, i * 3); }
   g.setAttribute("color", new T.BufferAttribute(cores, 3)); g.computeVertexNormals();

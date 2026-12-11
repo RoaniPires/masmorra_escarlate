@@ -19,7 +19,7 @@ const PULO = 0.45;
 function geometriaDoCristal() {
   const cristal = (alto: number, largo: number, giro: T.Euler, onde: T.Vector3) => {
     const perfil = [[0, -alto * 0.45], [largo, -alto * 0.08], [largo * 0.86, alto * 0.18], [0, alto * 0.55]].map(([r, y]) => new T.Vector2(r, y));
-    const g = new T.LatheGeometry(perfil, 6).toNonIndexed();
+    const g = new T.LatheGeometry(perfil, 6);
     g.rotateX(giro.x); g.rotateZ(giro.z); g.translate(onde.x, onde.y, onde.z);
     return g;
   };

@@ -22,4 +22,4 @@ As regras do jogo estão em `docs/jogo.md`.
 
 1. [x] Arena maior: o dobro, 48×48 casas, para começar (vai crescer mais)
 2. [x] Inimigos nascem em volta do jogador: perto, logo fora da visão, e longe, no escuro
-3. [ ] Mapa no escuro: o jogador enxerga uma área quase do tamanho da tela, e o que ele já viu fica visível
+3. [x] Mapa no escuro: o jogador enxerga uma área quase do tamanho da tela, e o que ele já viu fica visível
