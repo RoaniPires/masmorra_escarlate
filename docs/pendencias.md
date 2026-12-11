@@ -31,3 +31,4 @@ As regras do jogo estão em `docs/jogo.md`.
 9. [x] O Semeador, primeiro monstro novo depois da queda do chefe (issue #2)
 10. [x] A Água-Viva Rubra, segundo monstro novo: veneno por perto e divisão ao morrer (issue #2)
 11. [x] O Escaravelho Rubro, terceiro monstro novo: empurra e devolve os tiros com a pá (issue #2)
+12. [x] O Lorde do Instante, chefe novo: golpe com eco e Coração da Tormenta (issue #2)
