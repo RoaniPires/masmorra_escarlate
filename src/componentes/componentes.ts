@@ -119,7 +119,7 @@ export interface Relogio {
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
 export interface Evento {
-  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura" | "semear" | "respingo";
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura" | "semear" | "respingo" | "mitose";
   /** Com que cara era quem morreu. */
   quem?: Componentes["aparencia"] | undefined;
 }
@@ -158,6 +158,12 @@ export interface Componentes {
   bolota: { x: number; z: number; falta: number; total: number };
   /** Uma poça de matéria vermelha no chão: fere quem pisa, enquanto durar. */
   poca: { raio: number; resta: number };
+  /** A água-viva: de que tamanho é (0, a maior) e quanto a maior aguentava, para dividir entre as filhas. */
+  aguaViva: { tamanho: number; forca: number };
+  /** A água-viva que morreu e está se dividindo: segundos até virar duas. */
+  mitose: { resta: number };
+  /** No jogador: segundos seguidos perto de uma água-viva, e segundos longe de todas. */
+  veneno: { tempo: number; fora: number };
   /** Corpo sólido: não deixa o jogador passar por dentro. */
   solido: true;
   rajada: Rajada;
@@ -172,5 +178,5 @@ export interface Componentes {
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao" | "semeador";
+  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao" | "semeador" | "viva";
 }

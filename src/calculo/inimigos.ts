@@ -1,6 +1,6 @@
 import { resistencia } from "./dificuldade";
 
-export type TipoInimigo = "comum" | "corredor" | "bruto" | "semeador";
+export type TipoInimigo = "comum" | "corredor" | "bruto" | "semeador" | "viva";
 
 export interface Ficha {
   /** Casas por segundo. */
@@ -16,6 +16,7 @@ export const FICHAS: Record<TipoInimigo, Ficha> = {
   corredor: { rapidez: 3.6, raio: 0.28, recompensa: 1 },
   bruto: { rapidez: 1.4, raio: 0.75, recompensa: 3 },
   semeador: { rapidez: 5, raio: 0.85, recompensa: 4 },
+  viva: { rapidez: 1.8, raio: 0.8, recompensa: 2 },
 };
 
 /** Depois de quantos inimigos cada tipo começa a aparecer, e com que chance. */
@@ -40,6 +41,39 @@ export const SEMEADOR = {
   /** A poça: raio em casas e quantos segundos dura. */
   poca: { raio: 1.3, dura: 4 },
 };
+
+/**
+ * A Água-Viva Rubra: só depois da primeira queda do chefe. Flutua até o jogador e envenena quem
+ * fica perto dela; encostar não fere. Ao morrer, se divide em duas menores, até o terceiro tamanho.
+ */
+export const AGUA_VIVA = {
+  /** De cada cem que nascem, quantas são águas-vivas. */
+  chance: 0.06,
+  /** Quantas grandes podem estar vivas ao mesmo tempo. */
+  maximo: 2,
+  /** Do maior ao menor: tamanho do corpo e casas por segundo. */
+  tamanhos: [
+    { escala: 1, rapidez: 1.8 },
+    { escala: 0.62, rapidez: 2.8 },
+    { escala: 0.38, rapidez: 4.2 },
+  ],
+  /** Até quantas casas o veneno alcança, na maior; as menores alcançam menos, na mesma proporção. */
+  alcance: 2.2,
+  /** Segundos que a divisão leva, e a quantas casas, na maior, as duas filhas nascem uma da outra. */
+  mitose: 0.8,
+  afasta: 0.95,
+  /** O veneno, em segundos perto dela: o coração pisca, perde metade e some. Longe por "demora", passa. */
+  veneno: { pisca: 1, meio: 2, golpe: 3, demora: 1.2 },
+};
+
+/** O tamanho da água-viva: 0 é a maior. */
+export function tamanhoDaViva(tamanho: number) {
+  const { tamanhos } = AGUA_VIVA;
+  return tamanhos[Math.min(tamanhos.length - 1, Math.max(0, tamanho))] ?? { escala: 1, rapidez: 1.8 };
+}
+
+/** A menor não se divide mais. */
+export const ULTIMO_TAMANHO = 2;
 
 /** Chance de um monstro morto deixar um coração no lugar das gemas, se faltar vida ao jogador. */
 export const CHANCE_DE_CORACAO = 0.03;

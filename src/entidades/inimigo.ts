@@ -20,3 +20,8 @@ export function criarInimigo(mundo: Mundo, posicao: Posicao, tipo: TipoInimigo, 
   mundo.addComponent(inimigo, "semeia", { falta: SEMEADOR.intervalo * 1.5, intervalo: SEMEADOR.intervalo });
   mundo.addComponent(inimigo, "solido", true);
 }
+
+/** Uma água-viva do tamanho dado (0, a maior); "forca" é quanto a maior aguentava. */
+export function criarAguaViva(mundo: Mundo, posicao: Posicao, tamanho: number, forca: number): void {
+  mundo.add({ posicao, aguaViva: { tamanho, forca } });
+}

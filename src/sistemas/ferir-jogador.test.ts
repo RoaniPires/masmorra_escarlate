@@ -101,3 +101,12 @@ function pisar(distancia: number) {
 
 test("pisar numa poça fere", () => expect(pisar(1)).toBe(4));
 test("fora da poça, nada", () => expect(pisar(2)).toBe(5));
+
+test("encostar na água-viva não fere: o perigo dela é o veneno", () => {
+  const mundo = criarMundo();
+  const vida = { resta: 5, protecao: 0 };
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida });
+  mundo.add({ persegue: 2, raio: 0.8, posicao: { x: 0.5, z: 0 }, aguaViva: { tamanho: 0, forca: 9 } });
+  sistemaFerirJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect(vida.resta).toBe(5);
+});

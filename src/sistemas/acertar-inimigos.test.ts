@@ -123,3 +123,27 @@ test("com a vida cheia, nunca deixa coração", () => {
 test("com um coração já no chão, não deixa outro", () => {
   expect(matar(0, { resta: 3, maximo: 5 }, true)).toEqual({ gemas: 3, coracoes: 1 });
 });
+
+function matarViva(tamanho: number) {
+  const mundo = criarMundo();
+  const placar = { mortos: 0 };
+  mundo.add({ placar });
+  mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.8, posicao: { x: 0, z: 0 }, vida: { resta: 1, protecao: 0 }, aguaViva: { tamanho, forca: 9 }, aparencia: "viva" });
+  sistemaAcertarInimigos(mundo, quadro());
+  return { mundo, placar };
+}
+
+test("a água-viva que morre não some: para e começa a se dividir", () => {
+  const { mundo, placar } = matarViva(0);
+  const viva = mundo.with("aguaViva", "mitose").first;
+  expect(viva).toBeDefined();
+  expect(viva?.persegue).toBeUndefined();
+  expect(placar.mortos).toBe(1);
+  expect(mundo.with("gema").size).toBeGreaterThan(0);
+});
+
+test("a menor água-viva não se divide: morre de vez", () => {
+  const { mundo } = matarViva(2);
+  expect(mundo.with("aguaViva").size).toBe(0);
+});

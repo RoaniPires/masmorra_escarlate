@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
-import { CORREDOR_NO_DUELO, SEMEADOR } from "../calculo/inimigos";
+import { AGUA_VIVA, CORREDOR_NO_DUELO, SEMEADOR } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaNascerInimigos } from "./nascer-inimigos";
 
@@ -141,4 +141,22 @@ test("depois que o chefe cai, nasce semeador", () => {
 
 test("nunca há mais semeadores vivos que o máximo", () => {
   expect(depoisDoChefe(SEMEADOR.maximo)).toBe(SEMEADOR.maximo);
+});
+
+function vivasDepoisDoChefe(grandes: number) {
+  const mundo = criarMundo();
+  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 500 } });
+  mundo.add({ relogio: { segundos: 300, chefes: 1, derrotados: 1, proximoChefe: 400 } });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
+  for (let i = 0; i < grandes; i++) mundo.add({ persegue: 2, raio: 0.8, posicao: { x: 30, z: i }, aguaViva: { tamanho: 0, forca: 9 } });
+  sistemaNascerInimigos(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 1 - SEMEADOR.chance - AGUA_VIVA.chance / 2 });
+  return mundo.with("aguaViva").size;
+}
+
+test("depois que o chefe cai, nasce água-viva", () => {
+  expect(vivasDepoisDoChefe(0)).toBe(1);
+});
+
+test("nunca há mais águas-vivas grandes que o máximo", () => {
+  expect(vivasDepoisDoChefe(AGUA_VIVA.maximo)).toBe(AGUA_VIVA.maximo);
 });
