@@ -206,7 +206,8 @@ export function montarBoneco() {
   const anel = peca(new T.TorusGeometry(0.035, 0.012, 6, 16), toon(OURO), 0.005); anel.rotation.x = Math.PI / 2; garra.add(anel);
   const cristal = new T.Mesh(new T.OctahedronGeometry(0.06, 0), liso(CRISTAL)); cristal.scale.set(1, 1.5, 1); cristal.position.y = 0.1; garra.add(cristal);
   const aura = new T.Mesh(new T.SphereGeometry(0.13, 16, 12), liso(CRISTAL, { transparent: true, opacity: 0.25, blending: T.AdditiveBlending, depthWrite: false })); aura.position.y = 0.1; garra.add(aura);
-  const luz = new T.PointLight(CRISTAL, 0.6, 1.6); luz.position.y = 0.1; garra.add(luz);
+  // A luz do cristal não entra no boneco: quem o desenha a põe direto na cena (veja arcanista.ts).
+  const luz = new T.PointLight(CRISTAL, 0.6, 1.6);
 
   // Cabeça: metade da altura, como manda o chibi.
   const cabeca = em(new T.Group(), 0, 0.47, 0); corpo.add(cabeca);
@@ -385,5 +386,5 @@ export function montarBoneco() {
       tontura.rotation.y = t * 4; orelhas.forEach((o, i) => { o.rotation.z = (i ? 1 : -1) * 0.7 * k; });
     } else { chapeu.rotation.x = -0.1; chapeu.position.set(0, chapeu.position.y, -0.02); }
   }
-  return { raiz, estado, animar };
+  return { raiz, estado, animar, luz, cristal, rostos: Object.values(rostos) };
 }

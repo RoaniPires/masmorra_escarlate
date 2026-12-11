@@ -1,4 +1,4 @@
-import { MathUtils, type Scene } from "three";
+import { MathUtils, type Scene, type WebGLRenderer } from "three";
 import type { MundoLeitura } from "../../mundo/mundo";
 import { montarBoneco } from "./boneco";
 
@@ -10,12 +10,18 @@ const MIRA = 0.6;
 const VIRADA = 14;
 
 /** Desenha o jogador como o arcanista. Devolve a função que o atualiza a cada quadro. */
-export function criarArcanista(cena: Scene): (mundo: MundoLeitura, dt: number) => void {
+export function criarArcanista(cena: Scene, tela: WebGLRenderer): (mundo: MundoLeitura, dt: number) => void {
   const boneco = montarBoneco();
-  const { raiz, estado } = boneco;
+  // As caras que ele ainda não mostrou (piscando, dor, tonto) sobem para a placa de vídeo já agora,
+  // e não no meio da partida, na primeira piscada.
+  for (const rosto of boneco.rostos) tela.initTexture(rosto);
+  const { raiz, estado, luz, cristal } = boneco;
   raiz.scale.setScalar(ESCALA);
   raiz.visible = false;
-  cena.add(raiz);
+  // A luz do cristal fica sempre na cena, mesmo com o boneco escondido; só apaga.
+  // Se ela sumisse junto quando ele pisca, o número de luzes mudaria e o three.js recompilaria tudo.
+  luz.intensity = 0;
+  cena.add(raiz, luz);
 
   let quem: object | undefined;
   let vida = 0;
@@ -27,6 +33,7 @@ export function criarArcanista(cena: Scene): (mundo: MundoLeitura, dt: number) =
     const [jogador] = mundo.with("jogador", "posicao", "velocidade", "vida");
     if (!jogador) {
       raiz.visible = false;
+      luz.intensity = 0;
       return;
     }
     // Partida nova: começa de pé.
@@ -68,5 +75,8 @@ export function criarArcanista(cena: Scene): (mundo: MundoLeitura, dt: number) =
     // Pisca dez vezes por segundo enquanto está protegido, como antes.
     raiz.visible = vida <= 0 || Math.floor(jogador.vida.protecao * 20) % 2 === 0;
     boneco.animar(dt);
+    raiz.updateMatrixWorld(true);
+    cristal.getWorldPosition(luz.position);
+    if (!raiz.visible) luz.intensity = 0;
   };
 }

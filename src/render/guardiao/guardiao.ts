@@ -57,7 +57,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
   const poeira = criarPoeira(cena);
   cratera.grupo.visible = false;
   corpo.visible = false;
-  cena.add(corpo, onda.malha, cratera.grupo);
+  cena.add(corpo, onda.malha, cratera.grupo, cratera.luz);
 
   let fase: Fase = "ausente";
   /** Segundos desde o começo da fase. */
@@ -79,6 +79,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     pulsos = 0;
     corpo.visible = nova !== "ausente";
     cratera.grupo.visible = nova !== "ausente";
+    cratera.atualizar();
     efeitos.escurecer(0);
     ondas.murcho.value = 0;
     ondas.erguido.value.fill(1);

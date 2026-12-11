@@ -10,6 +10,8 @@ export const RAIO_DO_BURACO = 1.75;
 
 export interface Cratera {
   grupo: Group;
+  /** A luz da brasa. Vai direto na cena, fora do grupo. */
+  luz: PointLight;
   /** Até onde as rachaduras foram, de 0 a 1. */
   fenda: { value: number };
   /** Tamanho do buraco, de 0 a 1. */
@@ -51,15 +53,17 @@ export function criarCratera(): Cratera {
 
   const pedras = empilharPedras();
   const luz = new PointLight("#ff3a1a", 0, 10);
-  luz.position.y = 1.2;
-  const grupo = new Group().add(chao, pedras, luz);
+  const grupo = new Group().add(chao, pedras);
 
   return {
-    grupo, fenda, buraco, brasa,
+    // A luz fica fora do grupo e nunca some, só apaga: se o número de luzes da cena mudasse,
+    // o three.js recompilaria todos os materiais de uma vez e o jogo travaria.
+    grupo, luz, fenda, buraco, brasa,
     atualizar: () => {
+      luz.position.set(grupo.position.x, 1.2, grupo.position.z);
       pedras.visible = buraco.value > 0.01;
       pedras.scale.set(0.6 + buraco.value * 0.4, Math.max(0.01, buraco.value), 0.6 + buraco.value * 0.4);
-      luz.intensity = brasa.value * 28;
+      luz.intensity = grupo.visible ? brasa.value * 28 : 0;
     },
   };
 }

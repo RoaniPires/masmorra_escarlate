@@ -1,4 +1,4 @@
-import { DirectionalLight, HemisphereLight, MathUtils, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { DirectionalLight, HemisphereLight, InstancedMesh, MathUtils, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
@@ -43,7 +43,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharPenitentes = criarPenitentes(cena, ambiente);
   const desenharQuerubins = criarQuerubins(cena);
   const desenharSinos = criarSinos(cena, ambiente);
-  const desenharArcanista = criarArcanista(cena);
+  const desenharArcanista = criarArcanista(cena, tela);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
@@ -72,6 +72,32 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   ajustarTamanho();
   // Prepara tudo agora, para o jogo não engasgar quando o chefe aparecer.
   tela.compile(cena, camera);
+  aquecer();
+
+  /**
+   * Desenha a cena uma vez com tudo à mostra. Compilar não basta: a placa de vídeo só termina
+   * de preparar cada shader no primeiro desenho de verdade, e sem isso a chegada do chefe travava.
+   */
+  function aquecer(): void {
+    const devolver: (() => void)[] = [];
+    cena.traverse((objeto) => {
+      const { visible, frustumCulled } = objeto;
+      objeto.visible = true;
+      objeto.frustumCulled = false;
+      devolver.push(() => {
+        objeto.visible = visible;
+        objeto.frustumCulled = frustumCulled;
+      });
+      if (objeto instanceof InstancedMesh && objeto.count === 0) {
+        objeto.count = 1;
+        devolver.push(() => {
+          objeto.count = 0;
+        });
+      }
+    });
+    tela.render(cena, camera);
+    for (const voltar of devolver) voltar();
+  }
 
   return (mundo, dt) => {
     desenharCorpos(mundo, dt);
