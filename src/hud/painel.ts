@@ -1,8 +1,8 @@
 import type { MundoLeitura } from "../mundo/mundo";
 import { achar } from "./elemento";
 
-/** Milissegundos entre a morte do chefe e a tela de vitória. */
-const ESPERA_DA_VITORIA = 3200;
+/** Milissegundos que o aviso de chefe derrubado fica na tela. */
+const DURACAO_DO_AVISO = 3600;
 
 /** Mostra vida, pontos e nível e, quando a partida acaba, a tela de fim. */
 export function criarPainel(aoReiniciar: () => void): (mundo: MundoLeitura) => void {
@@ -14,11 +14,12 @@ export function criarPainel(aoReiniciar: () => void): (mundo: MundoLeitura) => v
   const titulo = achar("titulo-fim");
   const resultado = achar("resultado");
   const reiniciar = achar("reiniciar");
+  const aviso = achar("aviso");
   reiniciar.addEventListener("click", aoReiniciar);
 
   let mostrado = "";
-  /** Quando a vitória aconteceu, em milissegundos. */
-  let vitoria = 0;
+  /** Quando o último chefe caiu, em milissegundos. */
+  let vitoria = -Infinity;
 
   return (mundo) => {
     const [jogador] = mundo.with("jogador", "vida");
@@ -29,14 +30,13 @@ export function criarPainel(aoReiniciar: () => void): (mundo: MundoLeitura) => v
     const [aprendiz] = mundo.with("experiencia");
     const experiencia = aprendiz?.experiencia;
 
-    const venceu = [...mundo.with("venceu")].length > 0;
-    if (!venceu) vitoria = 0;
-    else if (vitoria === 0) vitoria = performance.now();
-    // Espera o chefe terminar de morrer.
-    const comemora = venceu && performance.now() - vitoria > ESPERA_DA_VITORIA;
+    const [cronometro] = mundo.with("relogio");
+    const derrotados = cronometro?.relogio.derrotados ?? 0;
+    if ([...mundo.with("evento")].some(({ evento }) => evento.tipo === "vitoria")) vitoria = performance.now();
+    const avisando = jogador !== undefined && performance.now() - vitoria < DURACAO_DO_AVISO;
 
     // Só mexe na página quando algo mudou.
-    const agora = `${resta}/${mortos}/${experiencia?.nivel}/${experiencia?.pontos}/${comemora}`;
+    const agora = `${resta}/${mortos}/${experiencia?.nivel}/${experiencia?.pontos}/${derrotados}/${avisando}`;
     if (agora === mostrado) return;
     mostrado = agora;
 
@@ -47,10 +47,13 @@ export function criarPainel(aoReiniciar: () => void): (mundo: MundoLeitura) => v
       nivel.textContent = `Nível ${experiencia.nivel}`;
       barra.style.width = `${Math.min(100, (experiencia.pontos / experiencia.meta) * 100)}%`;
     }
-    resultado.textContent = mortos === 1 ? "Você matou 1 inimigo" : `Você matou ${mortos} inimigos`;
+    aviso.hidden = !avisando;
+    const inimigos = mortos === 1 ? "1 inimigo" : `${mortos} inimigos`;
+    const chefes = derrotados === 1 ? "1 chefe" : `${derrotados} chefes`;
+    resultado.textContent = derrotados > 0 ? `Você matou ${inimigos} e derrubou ${chefes}` : `Você matou ${inimigos}`;
 
-    titulo.textContent = comemora ? "Você venceu!" : "Você morreu";
-    const acabou = !jogador || comemora;
+    titulo.textContent = "Você morreu";
+    const acabou = !jogador;
     if (acabou && fim.hidden) {
       fim.hidden = false;
       reiniciar.focus(); // assim Enter e espaço já reiniciam

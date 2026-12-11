@@ -4,24 +4,24 @@ import { avisar } from "../entidades/evento";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
 
-/** Segundos de partida até o chefe chegar. */
-const HORA_DO_CHEFE = 120;
 /** Quantas casas para o lado do jogador ele sai: com a parede empurrando, ainda fica dentro de DISTANCIA_DO_CHEFE. */
 const AFASTAMENTO = 8;
 
-/** Conta o tempo da partida e traz o chefe na hora dele. */
+/** Conta o tempo da partida e traz o chefe na hora dele, de novo a cada vez que ele cai. */
 export function sistemaChamarChefe(mundo: Mundo, { dt }: Quadro): void {
   for (const { relogio } of mundo.with("relogio")) {
     relogio.segundos += dt;
-    if (relogio.chefeVeio || relogio.segundos < HORA_DO_CHEFE) continue;
+    if (mundo.with("chefe").size > 0 || relogio.segundos < relogio.proximoChefe) continue;
 
-    relogio.chefeVeio = true;
+    // O próximo só é marcado quando este cair (sistemaVencer).
+    relogio.proximoChefe = Infinity;
     const jogador = mundo.with("jogador", "posicao").first?.posicao;
     // Sai ao lado do jogador, para o lado do centro, e nunca perto demais da parede.
     const { x, z } = jogador ?? { x: 0, z: 0 };
     const dentro = (valor: number) => Math.min(ENTRADA_DO_CHEFE, Math.max(-ENTRADA_DO_CHEFE, valor));
     const lugar = { x: dentro(x + (x > 0 ? -AFASTAMENTO : AFASTAMENTO)), z: dentro(z) };
-    criarChefe(mundo, lugar);
+    criarChefe(mundo, lugar, relogio.chefes);
+    relogio.chefes += 1;
     avisar(mundo, { tipo: "chefe" }, lugar);
   }
 }

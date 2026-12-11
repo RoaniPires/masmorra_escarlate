@@ -61,7 +61,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   });
   /** Para onde a câmera olha. */
   const foco = { x: 0, z: 0 };
-  /** Onde o jogador foi visto por último, e onde o chefe chegou ou morreu. */
+  /** Onde o jogador foi visto por último, e onde o chefe chegou. */
   const heroi = { x: 0, z: 0 };
   const palco = { x: 0, z: 0 };
   /** De 0 (câmera no jogador) a 1 (câmera no chefe). */
@@ -133,13 +133,8 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
       palco.x = chegando.posicao.x;
       palco.z = chegando.posicao.z;
     }
-    for (const { evento, posicao } of mundo.with("evento", "posicao")) {
-      if (evento.tipo !== "morte" || evento.quem !== "chefe") continue;
-      palco.x = posicao.x;
-      palco.z = posicao.z;
-    }
-    const [venceu] = mundo.with("venceu");
-    const assistindo = chegando !== undefined || venceu !== undefined;
+    // Só a chegada do chefe puxa a câmera: quando ele cai, a luta segue e a câmera fica no jogador.
+    const assistindo = chegando !== undefined;
     desvio = MathUtils.damp(desvio, assistindo ? 1 : 0, assistindo ? 4 : 7, dt);
     if (!assistindo && desvio < 0.005) desvio = 0;
     foco.x = MathUtils.lerp(heroi.x, palco.x, desvio);

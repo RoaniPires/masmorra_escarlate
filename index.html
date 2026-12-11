@@ -32,6 +32,12 @@
       #chefe[hidden] { display: none; }
       #chefe div { margin-top: 4px; height: 12px; border-radius: 6px; background: #0009; overflow: hidden; }
       #vida-chefe { display: block; height: 100%; background: #ff2a2a; transition: width 0.1s; }
+      #aviso {
+        position: fixed; top: 26%; left: 0; right: 0; text-align: center; pointer-events: none; color: #ffd36a;
+        font: 800 40px system-ui, sans-serif; text-shadow: 0 3px 10px #000, 0 0 24px #ff3a1a88;
+      }
+      #aviso small { display: block; margin-top: 6px; font: 600 18px system-ui, sans-serif; color: #f3dcd4; }
+      #aviso[hidden] { display: none; }
       #fim, #escolha {
         position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px;
         background: #0c0709cc; color: #f3dcd4; font: 20px system-ui, sans-serif; text-align: center;
@@ -59,6 +65,7 @@
     <div id="painel"><span id="vida" role="img"></span><span id="nivel"></span><span id="pontos"></span></div>
     <div id="xp"><div id="barra"></div></div>
     <div id="chefe" hidden>Guardião Escarlate<div><span id="vida-chefe"></span></div></div>
+    <div id="aviso" hidden>O Guardião caiu!<small>Ele vai voltar, mais forte.</small></div>
     <button id="som"></button>
     <div id="escolha" hidden>
       <h1>Subiu de nível!</h1>

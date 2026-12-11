@@ -22,3 +22,4 @@ As regras do jogo estão em `docs/jogo.md`.
 
 1. [x] Arena maior: o dobro, 48×48 casas, para começar (vai crescer mais)
 2. [x] Inimigos nascem em volta do jogador: perto, logo fora da visão, e longe
+3. [x] Depois do chefe: a partida segue sem fim, e o chefe volta 2 minutos depois de cair, mais forte

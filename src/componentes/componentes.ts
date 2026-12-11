@@ -82,7 +82,11 @@ export interface Cuspe {
 export interface Relogio {
   /** Segundos de partida, sem contar as pausas. */
   segundos: number;
-  chefeVeio: boolean;
+  /** Quantos chefes já foram chamados e quantos caíram. */
+  chefes: number;
+  derrotados: number;
+  /** Em que segundo vem o próximo chefe. Infinito enquanto o atual não cair. */
+  proximoChefe: number;
 }
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
@@ -121,8 +125,6 @@ export interface Componentes {
   /** Marca o que fere o jogador ao encostar e some. */
   bala: true;
   relogio: Relogio;
-  /** Existe quando o chefe morreu: a partida acabou bem. */
-  venceu: true;
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */

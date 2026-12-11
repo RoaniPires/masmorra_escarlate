@@ -265,10 +265,11 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
 
   return (mundo, dt) => {
     const [chefe] = mundo.with("chefe", "posicao", "vida", "cuspe");
-    const venceu = [...mundo.with("venceu")].length > 0;
+    // Caiu agora? Então morre na tela; sumiu sem cair (partida nova), some de vez.
+    const caiu = [...mundo.with("evento")].some(({ evento }) => evento.tipo === "morte" && evento.quem === "chefe");
     if (chefe && (fase === "ausente" || fase === "morrendo")) entrar("chegando");
-    else if (!chefe && venceu && (fase === "chegando" || fase === "vivo")) entrar("morrendo");
-    else if (!chefe && !venceu && fase !== "ausente") entrar("ausente");
+    else if (!chefe && caiu && (fase === "chegando" || fase === "vivo")) entrar("morrendo");
+    else if (!chefe && !caiu && (fase === "chegando" || fase === "vivo")) entrar("ausente");
     else if (fase === "chegando" && t >= CHEGADA) {
       entrar("vivo");
       falta = chefe?.cuspe.falta ?? 0;
