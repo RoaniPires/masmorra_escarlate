@@ -18,9 +18,11 @@ export function sistemaEnvenenar(mundo: Mundo, { dt }: Quadro): void {
       veneno.fora += dt;
       if (veneno.fora >= AGUA_VIVA.veneno.demora) veneno.tempo = 0;
     }
-    if (veneno.tempo < AGUA_VIVA.veneno.golpe) continue;
+    const { pisca, meio, golpe } = AGUA_VIVA.veneno;
+    veneno.estagio = veneno.tempo >= golpe ? 0 : veneno.tempo >= meio ? 2 : veneno.tempo >= pisca ? 1 : 0;
+    if (veneno.tempo < golpe) continue;
 
-    veneno.tempo -= AGUA_VIVA.veneno.golpe;
+    veneno.tempo -= golpe;
     vida.resta -= 1;
     avisar(mundo, { tipo: "dor" }, posicao);
     if (vida.resta <= 0) {
