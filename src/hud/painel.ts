@@ -25,6 +25,7 @@ export function criarPainel(aoReiniciar: () => void): (mundo: MundoLeitura) => v
     const [jogador] = mundo.with("jogador", "vida");
     const [contagem] = mundo.with("placar");
     const resta = jogador?.vida.resta ?? 0;
+    const maximo = Math.max(resta, jogador?.vida.maximo ?? resta);
     const mortos = contagem?.placar.mortos ?? 0;
 
     const [aprendiz] = mundo.with("experiencia");
@@ -36,12 +37,18 @@ export function criarPainel(aoReiniciar: () => void): (mundo: MundoLeitura) => v
     const avisando = jogador !== undefined && performance.now() - vitoria < DURACAO_DO_AVISO;
 
     // Só mexe na página quando algo mudou.
-    const agora = `${resta}/${mortos}/${experiencia?.nivel}/${experiencia?.pontos}/${derrotados}/${avisando}`;
+    const agora = `${resta}/${maximo}/${mortos}/${experiencia?.nivel}/${experiencia?.pontos}/${derrotados}/${avisando}`;
     if (agora === mostrado) return;
     mostrado = agora;
 
-    vida.textContent = "♥".repeat(resta);
-    vida.setAttribute("aria-label", `Vida: ${resta}`);
+    // Os corações perdidos ficam no lugar, ocos.
+    const cheios = document.createElement("span");
+    cheios.textContent = "♥".repeat(resta);
+    const ocos = document.createElement("span");
+    ocos.className = "oco";
+    ocos.textContent = "♡".repeat(maximo - resta);
+    vida.replaceChildren(cheios, ocos);
+    vida.setAttribute("aria-label", `Vida: ${resta} de ${maximo}`);
     pontos.textContent = `${mortos}`;
     if (experiencia) {
       nivel.textContent = `Nível ${experiencia.nivel}`;
