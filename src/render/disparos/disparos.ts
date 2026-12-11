@@ -2,15 +2,13 @@ import type { Scene, Texture } from "three";
 import type { MundoLeitura } from "../../mundo/mundo";
 import { criarEstrelas } from "./estrelas";
 import { criarOlhos } from "./olhos";
-import { criarParticulas, type Disparo } from "./particulas";
+import type { Disparo, Particulas } from "./particulas";
 
 /**
  * Desenha os tiros do arcanista como a Estrela Arcana e as balas do Guardião como o Olho Arrancado.
  * Devolve a função que os atualiza a cada quadro.
  */
-export function criarDisparos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura, dt: number) => void {
-  const brilho = criarParticulas(cena, 1500, true);
-  const fumaca = criarParticulas(cena, 1200, false);
+export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (mundo: MundoLeitura, dt: number) => void {
   const desenharEstrelas = criarEstrelas(cena, brilho);
   const desenharOlhos = criarOlhos(cena, ambiente, brilho, fumaca);
   let quem: object | undefined;
@@ -32,7 +30,5 @@ export function criarDisparos(cena: Scene, ambiente: Texture): (mundo: MundoLeit
     }
     desenharEstrelas(estrelas, dt, recomecou);
     desenharOlhos(olhos, jogador?.posicao ?? null, dt, recomecou);
-    brilho.desenhar(dt);
-    fumaca.desenhar(dt);
   };
 }

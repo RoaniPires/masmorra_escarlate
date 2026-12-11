@@ -3,8 +3,9 @@ import type { MundoLeitura } from "../mundo/mundo";
 import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
 import { montarArena } from "./arena";
-import { criarCorpos } from "./corpos";
+import { criarCentelhas } from "./centelha/centelhas";
 import { criarDisparos } from "./disparos/disparos";
+import { criarParticulas } from "./disparos/particulas";
 import { criarEstilhacos } from "./estilhacos";
 import { criarGuardiao } from "./guardiao/guardiao";
 import { criarPenitentes } from "./penitente/penitentes";
@@ -37,7 +38,6 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const ceu = new HemisphereLight("#c9b0c9", "#3a2026", 1.5);
   cena.add(ceu, sol, montarArena());
 
-  const desenharCorpos = criarCorpos(cena);
   const estilhacos = criarEstilhacos(cena);
   const tremor = criarTremor(camera);
   const ambiente = criarAmbiente(tela);
@@ -45,7 +45,11 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharQuerubins = criarQuerubins(cena);
   const desenharSinos = criarSinos(cena, ambiente);
   const desenharArcanista = criarArcanista(cena, tela);
-  const desenharDisparos = criarDisparos(cena, ambiente);
+  // Partículas divididas por disparos e gemas: um lote que brilha e um de fumaça e sangue.
+  const brilho = criarParticulas(cena, 3000, true);
+  const fumaca = criarParticulas(cena, 1200, false);
+  const desenharDisparos = criarDisparos(cena, ambiente, brilho, fumaca);
+  const desenharCentelhas = criarCentelhas(cena, ambiente, brilho);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
@@ -109,13 +113,15 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   }
 
   return (mundo, dt) => {
-    desenharCorpos(mundo, dt);
     estilhacos.desenhar(mundo, dt);
     desenharPenitentes(mundo, dt);
     desenharQuerubins(mundo, dt);
     desenharSinos(mundo, dt);
     desenharArcanista(mundo, dt);
     desenharDisparos(mundo, dt);
+    desenharCentelhas(mundo, dt);
+    brilho.desenhar(dt);
+    fumaca.desenhar(dt);
     desenharGuardiao(mundo, dt);
     for (const { posicao } of mundo.with("jogador", "posicao")) {
       heroi.x = posicao.x;
