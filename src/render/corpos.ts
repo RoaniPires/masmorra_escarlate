@@ -10,4 +10,5 @@ export const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: st
   chefe: { tamanho: 3, cor: "#7a1a26" },
   bala: { tamanho: 0.45, cor: "#ff3b5c", brilha: true },
   gema: { tamanho: 0.25, cor: "#5ad1e6", brilha: true },
+  coracao: { tamanho: 0.4, cor: "#ff3b5c", brilha: true },
 };

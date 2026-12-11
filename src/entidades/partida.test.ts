@@ -3,7 +3,7 @@ import { criarPartida } from "./partida";
 
 test("a partida começa com o jogador inteiro, nenhum inimigo e placar zerado", () => {
   const mundo = criarPartida();
-  expect(mundo.with("jogador", "vida").first?.vida).toEqual({ resta: 5, protecao: 0 });
+  expect(mundo.with("jogador", "vida").first?.vida).toEqual({ resta: 5, protecao: 0, maximo: 5 });
   expect(mundo.with("placar").first?.placar).toEqual({ mortos: 0 });
   expect(mundo.with("ninho").size).toBe(1);
   expect(mundo.with("persegue").size).toBe(0);

@@ -40,6 +40,8 @@ export interface Vida {
   resta: number;
   /** Segundos em que nenhum golpe fere. */
   protecao: number;
+  /** Só no jogador: quantos corações cabem. */
+  maximo?: number;
 }
 
 export interface Placar {
@@ -91,7 +93,7 @@ export interface Relogio {
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
 export interface Evento {
-  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa";
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura";
   /** Com que cara era quem morreu. */
   quem?: Componentes["aparencia"] | undefined;
 }
@@ -114,6 +116,8 @@ export interface Componentes {
   placar: Placar;
   /** Marca a experiência que o inimigo deixa no chão. */
   gema: true;
+  /** Coração caído de um monstro: devolve 1 de vida. */
+  coracao: true;
   coleta: Coleta;
   experiencia: Experiencia;
   escolha: Escolha;
@@ -130,5 +134,5 @@ export interface Componentes {
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala";
+  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao";
 }

@@ -18,6 +18,7 @@ export function sistemaEscolherMelhoria(mundo: Mundo, { escolha: melhoria }: Qua
         break;
       case "vida":
         vida.resta += 1;
+        if (vida.maximo !== undefined) vida.maximo += 1;
         break;
       case "tiros":
         arma.tiros += 1;

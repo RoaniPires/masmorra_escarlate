@@ -10,7 +10,7 @@ export function criarJogador(mundo: Mundo): void {
     jogador: { rapidez: RAPIDEZ },
     empurrao: { x: 0, z: 0 },
     arma: { falta: 0, intervalo: 0.4, tiros: 1 },
-    vida: { resta: 5, protecao: 0 },
+    vida: { resta: 5, protecao: 0, maximo: 5 },
     coleta: { alcance: 2.5 },
     experiencia: { nivel: 1, pontos: 0, meta: metaDoNivel(1) },
     aparencia: "heroi",

@@ -53,6 +53,11 @@ const SONS: Record<Evento["tipo"], Nota[]> = {
     })),
   ],
   fim: [{ onda: "sawtooth", de: 300, ate: 40, segundos: 0.9, volume: 0.14 }],
+  // Duas notas que sobem, doces: vida de volta.
+  cura: [
+    { onda: "sine", de: 660, ate: 660, segundos: 0.12, volume: 0.1 },
+    { onda: "sine", de: 990, ate: 1320, segundos: 0.25, volume: 0.1, atraso: 0.09 },
+  ],
   // Um baque fundo e um estalo que sobe: a carne do chefe cuspindo o jogador para longe.
   repulsa: [
     baque(0, 0.35),

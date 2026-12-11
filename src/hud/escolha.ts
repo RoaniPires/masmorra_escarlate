@@ -5,7 +5,7 @@ import { achar } from "./elemento";
 const TEXTOS: Record<Melhoria, { titulo: string; efeito: string }> = {
   cadencia: { titulo: "Dedo leve", efeito: "Atira mais rápido" },
   rapidez: { titulo: "Pés ligeiros", efeito: "Anda mais rápido" },
-  vida: { titulo: "Coração extra", efeito: "Ganha 1 de vida" },
+  vida: { titulo: "Coração extra", efeito: "Mais um coração, para sempre, já cheio" },
   tiros: { titulo: "Leque", efeito: "Mais 1 tiro por vez" },
   ima: { titulo: "Ímã", efeito: "Puxa gemas de mais longe" },
 };
