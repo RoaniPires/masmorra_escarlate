@@ -8,6 +8,7 @@ export function criarJogador(mundo: Mundo): void {
     posicao: { x: 0, z: 0 },
     velocidade: { x: 0, z: 0 },
     jogador: { rapidez: RAPIDEZ },
+    empurrao: { x: 0, z: 0 },
     arma: { falta: 0, intervalo: 0.4, tiros: 1 },
     vida: { resta: 5, protecao: 0 },
     coleta: { alcance: 2.5 },

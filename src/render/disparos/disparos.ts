@@ -28,6 +28,12 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
         else if (aparencia === "bala") olhos.push(disparo);
       }
     }
+    // A repulsa do chefe: uma onda vermelha que sai do jogador.
+    for (const { evento, posicao } of mundo.with("evento", "posicao")) {
+      if (evento.tipo !== "repulsa") continue;
+      brilho.soltar({ x: posicao.x, y: 0.6, z: posicao.z, vida: 0.35, tam: [0.4, 3.2], cor: ["#ff6a3a", "#7a0010"], alfa: [0.9, 0], forma: 2 });
+      brilho.soltar({ x: posicao.x, y: 0.6, z: posicao.z, vida: 0.15, tam: [1.6, 0.6], cor: ["#ffd0a0", "#ff2a2a"], alfa: [0.8, 0] });
+    }
     desenharEstrelas(estrelas, dt, recomecou);
     desenharOlhos(olhos, jogador?.posicao ?? null, dt, recomecou);
   };

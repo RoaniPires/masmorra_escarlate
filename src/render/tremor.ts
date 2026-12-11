@@ -24,7 +24,7 @@ export function criarTremor(camera: Camera): Tremor {
     aplicar: (mundo, dt) => {
       resta = Math.max(0, resta - dt);
       for (const { evento } of mundo.with("evento")) {
-        if (evento.tipo === "dor") sacudir(DURACAO);
+        if (evento.tipo === "dor" || evento.tipo === "repulsa") sacudir(DURACAO);
       }
       if (CALMO) return;
 

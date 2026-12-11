@@ -53,6 +53,11 @@ const SONS: Record<Evento["tipo"], Nota[]> = {
     })),
   ],
   fim: [{ onda: "sawtooth", de: 300, ate: 40, segundos: 0.9, volume: 0.14 }],
+  // Um baque fundo e um estalo que sobe: a carne do chefe cuspindo o jogador para longe.
+  repulsa: [
+    baque(0, 0.35),
+    { onda: "sawtooth", de: 90, ate: 340, segundos: 0.18, volume: 0.09 },
+  ],
 };
 
 export interface Som {

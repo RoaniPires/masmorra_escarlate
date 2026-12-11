@@ -91,7 +91,7 @@ export interface Relogio {
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
 export interface Evento {
-  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria";
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa";
   /** Com que cara era quem morreu. */
   quem?: Componentes["aparencia"] | undefined;
 }
@@ -125,6 +125,8 @@ export interface Componentes {
   /** Marca o que fere o jogador ao encostar e some. */
   bala: true;
   relogio: Relogio;
+  /** Impulso, em casas por segundo, que joga o jogador para trás; some aos poucos. */
+  empurrao: { x: number; z: number };
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */

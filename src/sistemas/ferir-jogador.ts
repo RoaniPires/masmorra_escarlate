@@ -1,3 +1,4 @@
+import { EMPURRAO } from "../calculo/chefe";
 import type { Posicao } from "../componentes/componentes";
 import { avisar } from "../entidades/evento";
 import type { Mundo } from "../mundo/mundo";
@@ -9,11 +10,15 @@ const FOLGA = 0.6;
 const ALCANCE_DA_BALA = 0.6;
 const SEGUNDOS_DE_PROTECAO = 1;
 
-/** Tira vida do jogador tocado por um inimigo ou por uma bala e, sem vida, tira o jogador do jogo. */
+/**
+ * Tira vida do jogador tocado por um inimigo ou por uma bala e, sem vida, tira o jogador do jogo.
+ * Quem encosta no chefe é jogado para trás, mesmo protegido.
+ */
 export function sistemaFerirJogador(mundo: Mundo, { dt }: Quadro): void {
   for (const jogador of mundo.with("jogador", "posicao", "vida")) {
     const { vida, posicao } = jogador;
     vida.protecao = Math.max(0, vida.protecao - dt);
+    if (jogador.empurrao) repelir(mundo, posicao, jogador.empurrao);
     const levouBala = gastarBalas(mundo, posicao);
     if (vida.protecao > 0 || !(levouBala || temInimigoEncostado(mundo, posicao))) continue;
 
@@ -24,6 +29,20 @@ export function sistemaFerirJogador(mundo: Mundo, { dt }: Quadro): void {
       avisar(mundo, { tipo: "fim" }, posicao);
       mundo.remove(jogador);
     }
+  }
+}
+
+/** Se o jogador encostou no chefe, joga-o para longe do centro dele. */
+function repelir(mundo: Mundo, lugar: Posicao, empurrao: { x: number; z: number }): void {
+  for (const { posicao, raio } of mundo.with("chefe", "posicao", "raio")) {
+    const x = lugar.x - posicao.x;
+    const z = lugar.z - posicao.z;
+    const distancia = Math.hypot(x, z);
+    if (distancia > FOLGA + raio) continue;
+    // Bem no centro não há "para longe": joga para baixo na tela.
+    empurrao.x = distancia > 0 ? (x / distancia) * EMPURRAO : 0;
+    empurrao.z = distancia > 0 ? (z / distancia) * EMPURRAO : EMPURRAO;
+    avisar(mundo, { tipo: "repulsa" }, lugar);
   }
 }
 
