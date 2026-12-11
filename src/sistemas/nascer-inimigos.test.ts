@@ -39,7 +39,7 @@ test.each([0.3, 0.5, 0.99])("a maioria nasce perto, logo fora da visão (sorteio
   expect(distancia(inimigos)).toBeLessThanOrEqual(NASCE_PERTO.ate);
 });
 
-test.each([0, 0.15, 0.29])("alguns nascem longe, no escuro (sorteio %d)", (sorteio) => {
+test.each([0, 0.15, 0.29])("alguns nascem longe (sorteio %d)", (sorteio) => {
   const { passar, inimigos } = preparar(0);
   passar(0.1, sorteio);
   expect(distancia(inimigos)).toBeGreaterThanOrEqual(NASCE_LONGE.de);

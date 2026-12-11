@@ -3,8 +3,7 @@
 | Assunto | Regra |
 | --- | --- |
 | Arena | Fechada e quadrada, com paredes, bem maior que a tela |
-| Visão | O mapa começa no escuro; o jogador enxerga em volta de si quase uma tela inteira, e o que ele já viu fica visível |
-| Nascimento | Os inimigos nascem em volta do jogador: a maioria perto, logo fora da visão, e alguns longe, no escuro |
+| Nascimento | Os inimigos nascem em volta do jogador: a maioria perto, logo fora da visão, e alguns longe, para quem anda pelo mapa ir topando com eles |
 | Câmera | Inclinada, seguindo o jogador |
 | Dano | O inimigo tira vida ao encostar; depois disso o jogador fica 1 segundo sem levar dano |
 | Dificuldade | Com o tempo, os inimigos nascem em maior número, correm mais e aguentam mais tiros |

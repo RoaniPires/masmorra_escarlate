@@ -32,7 +32,7 @@ export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): vo
 }
 
 /**
- * Sorteia onde o inimigo nasce: quase sempre perto, logo fora da visão, às vezes longe, no escuro.
+ * Sorteia onde o inimigo nasce: quase sempre perto, logo fora da visão, às vezes longe.
  * Se o lugar cair fora da arena, tenta do outro lado do jogador; se ainda cair, encosta na parede.
  */
 function sortearLugar(sortear: () => number, jogador: Posicao): Posicao {

@@ -13,7 +13,7 @@ export const DISTANCIA_DO_CHEFE = 10;
 /** Onde os inimigos nascem perto: logo fora do que o jogador enxerga, em casas a partir dele. */
 export const NASCE_PERTO = { de: 13, ate: 16 };
 
-/** Onde nascem longe: no escuro, para quem anda pelo mapa ir topando com eles. */
+/** Onde nascem longe: para quem anda pelo mapa ir topando com eles. */
 export const NASCE_LONGE = { de: 20, ate: 34 };
 
 /** De cada dez que nascem, quantos nascem longe. */

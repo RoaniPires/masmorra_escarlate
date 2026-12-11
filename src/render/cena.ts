@@ -8,7 +8,6 @@ import { criarDisparos } from "./disparos/disparos";
 import { criarParticulas } from "./disparos/particulas";
 import { criarEstilhacos } from "./estilhacos";
 import { criarGuardiao } from "./guardiao/guardiao";
-import { AURA, criarNevoa } from "./nevoa";
 import { criarPenitentes } from "./penitente/penitentes";
 import { criarQuerubins } from "./querubim/querubins";
 import { criarSinos } from "./sino/sinos";
@@ -30,7 +29,6 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
 
   const cena = new Scene();
   const camera = new PerspectiveCamera(50, 1, 0.1, 100);
-  const nevoa = criarNevoa(tela);
   const sol = new DirectionalLight("#ffd9c9", 2);
   sol.position.set(6, 14, 4);
   sol.castShadow = true;
@@ -68,9 +66,6 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const palco = { x: 0, z: 0 };
   /** De 0 (câmera no jogador) a 1 (câmera no chefe). */
   let desvio = 0;
-  /** A partida que está na tela e onde o jogador acendeu o mapa por último. */
-  let partida: object | undefined;
-  const aceso = { x: Infinity, z: Infinity };
 
   function ajustarTamanho(): void {
     tela.setPixelRatio(Math.min(devicePixelRatio, NITIDEZ));
@@ -79,12 +74,11 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     // Com a tela em pé, abre o ângulo para caber mais arena dos lados.
     camera.fov = camera.aspect < 1 ? 70 : 50;
     camera.updateProjectionMatrix();
-    nevoa.ajustar();
   }
   addEventListener("resize", ajustarTamanho);
   ajustarTamanho();
   // Prepara tudo agora, para o jogo não engasgar quando o chefe aparecer.
-  nevoa.compilar(cena, camera);
+  tela.compile(cena, camera);
   aquecer();
 
   /**
@@ -115,7 +109,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
         });
       }
     });
-    nevoa.desenhar(cena, camera, 0);
+    tela.render(cena, camera);
     for (const voltar of devolver) voltar();
   }
 
@@ -130,28 +124,14 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     brilho.desenhar(dt);
     fumaca.desenhar(dt);
     desenharGuardiao(mundo, dt);
-    for (const jogador of mundo.with("jogador", "posicao")) {
-      heroi.x = jogador.posicao.x;
-      heroi.z = jogador.posicao.z;
-      // Partida nova: o mapa volta a ficar todo no escuro.
-      if (jogador !== partida) {
-        partida = jogador;
-        nevoa.apagar();
-        aceso.x = Infinity;
-      }
-    }
-    // Acende em volta do jogador; só quando ele andou um pouco, para não refazer à toa.
-    if (Math.hypot(heroi.x - aceso.x, heroi.z - aceso.z) > 0.25) {
-      nevoa.revelar(heroi.x, heroi.z, AURA);
-      aceso.x = heroi.x;
-      aceso.z = heroi.z;
+    for (const { posicao } of mundo.with("jogador", "posicao")) {
+      heroi.x = posicao.x;
+      heroi.z = posicao.z;
     }
     const [chegando] = mundo.with("chegando", "posicao");
     if (chegando) {
       palco.x = chegando.posicao.x;
       palco.z = chegando.posicao.z;
-      // O chefe sai do chão à vista: a cratera inteira acende.
-      nevoa.revelar(palco.x, palco.z, 9);
     }
     for (const { evento, posicao } of mundo.with("evento", "posicao")) {
       if (evento.tipo !== "morte" || evento.quem !== "chefe") continue;
@@ -169,6 +149,6 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     sol.position.set(foco.x + 6, 14, foco.z + 4);
     sol.target.position.set(foco.x, 0, foco.z);
     tremor.aplicar(mundo, dt);
-    nevoa.desenhar(cena, camera, dt);
+    tela.render(cena, camera);
   };
 }
