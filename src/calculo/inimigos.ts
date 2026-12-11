@@ -1,6 +1,6 @@
 import { resistencia } from "./dificuldade";
 
-export type TipoInimigo = "comum" | "corredor" | "bruto" | "semeador" | "viva";
+export type TipoInimigo = "comum" | "corredor" | "bruto" | "semeador" | "viva" | "escaravelho";
 
 export interface Ficha {
   /** Casas por segundo. */
@@ -17,6 +17,7 @@ export const FICHAS: Record<TipoInimigo, Ficha> = {
   bruto: { rapidez: 1.4, raio: 0.75, recompensa: 3 },
   semeador: { rapidez: 5, raio: 0.85, recompensa: 4 },
   viva: { rapidez: 1.8, raio: 0.8, recompensa: 2 },
+  escaravelho: { rapidez: 1.8, raio: 1.1, recompensa: 6 },
 };
 
 /** Depois de quantos inimigos cada tipo começa a aparecer, e com que chance. */
@@ -74,6 +75,28 @@ export function tamanhoDaViva(tamanho: number) {
 
 /** A menor não se divide mais. */
 export const ULTIMO_TAMANHO = 2;
+
+/**
+ * O Escaravelho Rubro: só depois da primeira queda do chefe. Não fere: empurra o jogador, de
+ * preferência para cima dos outros. A pá na frente da cabeça devolve os tiros que vêm de frente,
+ * desviados; quando ela quebra, ele fica lento e passa a ferir ao encostar.
+ */
+export const ESCARAVELHO = {
+  /** De cada cem que nascem, quantos são escaravelhos. */
+  chance: 0.05,
+  /** Quantos podem estar vivos ao mesmo tempo. */
+  maximo: 2,
+  /** Quanto ele vira por segundo, em radianos: devagar, para dar para dar a volta nele. */
+  virada: 1.6,
+  /** O impulso do empurrão, em casas por segundo. */
+  empurrao: 12,
+  /** A pá aguenta tantas vezes a resistência de um comum. */
+  pa: 4,
+  /** Rapidez depois que a pá quebra. */
+  ferido: 1,
+  /** Até quanto, em radianos, o tiro devolvido desvia do espelho perfeito. */
+  desvio: 0.52,
+};
 
 /** Chance de um monstro morto deixar um coração no lugar das gemas, se faltar vida ao jogador. */
 export const CHANCE_DE_CORACAO = 0.03;

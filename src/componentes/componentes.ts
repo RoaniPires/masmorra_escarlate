@@ -119,7 +119,7 @@ export interface Relogio {
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
 export interface Evento {
-  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura" | "semear" | "respingo" | "mitose";
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura" | "semear" | "respingo" | "mitose" | "reflexo";
   /** Com que cara era quem morreu. */
   quem?: Componentes["aparencia"] | undefined;
 }
@@ -164,6 +164,12 @@ export interface Componentes {
   mitose: { resta: number };
   /** No jogador: segundos seguidos perto de uma água-viva, segundos longe de todas e o aviso no coração (0 nada, 1 pisca, 2 pela metade). */
   veneno: { tempo: number; fora: number; estagio: number };
+  /** O escaravelho: para onde está virado (ângulo no chão; a frente é seno e cosseno dele). */
+  escaravelho: { rumo: number };
+  /** A pá do escaravelho: quantos tiros ainda devolve, e quantos aguentava. */
+  pa: { resta: number; total: number };
+  /** O tiro que bateu na pá e voltou: não acerta mais escaravelho nenhum. */
+  refletido: true;
   /** Corpo sólido: não deixa o jogador passar por dentro. */
   solido: true;
   rajada: Rajada;
@@ -178,5 +184,5 @@ export interface Componentes {
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao" | "semeador" | "viva";
+  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao" | "semeador" | "viva" | "escaravelho";
 }

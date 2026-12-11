@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { SEMEADOR, resistenciaDe, tamanhoDaViva } from "../calculo/inimigos";
+import { ESCARAVELHO, SEMEADOR, resistenciaDe, tamanhoDaViva } from "../calculo/inimigos";
+import { resistencia } from "../calculo/dificuldade";
 import { criarMundo } from "../mundo/mundo";
 import { criarAguaViva, criarInimigo } from "./inimigo";
 
@@ -36,4 +37,13 @@ test("a filha menor é mais rápida, menor e aguenta menos", () => {
   expect(pequena?.vida.resta).toBeLessThan(grande?.vida.resta ?? 0);
   expect(pequena?.vida.resta).toBeGreaterThanOrEqual(1);
   expect(pequena?.aparencia).toBe("viva");
+});
+
+test("o escaravelho nasce com a pá inteira e virado para algum lado", () => {
+  const mundo = criarMundo();
+  criarInimigo(mundo, { x: 0, z: 0 }, "escaravelho", 0);
+  const besouro = mundo.with("escaravelho", "pa").first;
+  expect(besouro?.pa.resta).toBe(ESCARAVELHO.pa * resistencia(0));
+  expect(besouro?.pa.total).toBe(besouro?.pa.resta);
+  expect(typeof besouro?.escaravelho.rumo).toBe("number");
 });

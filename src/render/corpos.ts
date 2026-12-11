@@ -13,4 +13,5 @@ export const VISUAL: Record<Componentes["aparencia"], { tamanho: number; cor: st
   coracao: { tamanho: 0.4, cor: "#ff3b5c", brilha: true },
   semeador: { tamanho: 1.6, cor: "#5a0c16" },
   viva: { tamanho: 1.6, cor: "#c0143a" },
+  escaravelho: { tamanho: 2, cor: "#2e1612" },
 };

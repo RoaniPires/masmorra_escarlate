@@ -62,6 +62,8 @@ const SONS: Record<Evento["tipo"], Nota[]> = {
     { onda: "sine", de: 300, ate: 520, segundos: 0.25, volume: 0.07 },
     { onda: "sine", de: 300, ate: 180, segundos: 0.25, volume: 0.07 },
   ],
+  // Um tinido seco: o tiro bate na pá e volta.
+  reflexo: [{ onda: "square", de: 1400, ate: 900, segundos: 0.08, volume: 0.05 }],
   // Duas notas que sobem, doces: vida de volta.
   cura: [
     { onda: "sine", de: 660, ate: 660, segundos: 0.12, volume: 0.1 },

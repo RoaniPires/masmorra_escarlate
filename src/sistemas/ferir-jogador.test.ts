@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { EMPURRAO } from "../calculo/chefe";
+import { ESCARAVELHO } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaFerirJogador } from "./ferir-jogador";
 
@@ -109,4 +110,27 @@ test("encostar na água-viva não fere: o perigo dela é o veneno", () => {
   mundo.add({ persegue: 2, raio: 0.8, posicao: { x: 0.5, z: 0 }, aguaViva: { tamanho: 0, forca: 9 } });
   sistemaFerirJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
   expect(vida.resta).toBe(5);
+});
+
+function encostarNoEscaravelho(comPa: boolean) {
+  const mundo = criarMundo();
+  const vida = { resta: 5, protecao: 0 };
+  const empurrao = { x: 0, z: 0 };
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida, empurrao });
+  const besouro = mundo.add({ persegue: 1.8, raio: 1.1, posicao: { x: 1.5, z: 0 }, escaravelho: { rumo: 0 } });
+  if (comPa) mundo.addComponent(besouro, "pa", { resta: 5, total: 5 });
+  sistemaFerirJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  return { vida, empurrao };
+}
+
+test("o escaravelho com a pá empurra para longe dele, sem ferir", () => {
+  const { vida, empurrao } = encostarNoEscaravelho(true);
+  expect(vida.resta).toBe(5);
+  expect(empurrao.x).toBeCloseTo(-ESCARAVELHO.empurrao);
+});
+
+test("sem a pá, o escaravelho fere ao encostar e não empurra", () => {
+  const { vida, empurrao } = encostarNoEscaravelho(false);
+  expect(vida.resta).toBe(4);
+  expect(empurrao.x).toBe(0);
 });

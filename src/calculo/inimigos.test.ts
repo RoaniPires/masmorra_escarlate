@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { AGUA_VIVA, FICHAS, resistenciaDe, SEMEADOR, sortearTipo, tamanhoDaViva } from "./inimigos";
+import { AGUA_VIVA, ESCARAVELHO, FICHAS, resistenciaDe, SEMEADOR, sortearTipo, tamanhoDaViva } from "./inimigos";
 
 test("no começo só vem o comum", () => {
   expect([0, 0.2, 0.5, 0.99].map((s) => sortearTipo(0, s))).toEqual(["comum", "comum", "comum", "comum"]);
@@ -50,4 +50,14 @@ test("cada divisão deixa a água-viva menor e mais rápida", () => {
 
 test("a água-viva aguenta bem mais que o comum", () => {
   expect(resistenciaDe("viva", 0)).toBeGreaterThanOrEqual(3 * resistenciaDe("comum", 0));
+});
+
+test("depois da primeira queda do chefe, aparece o escaravelho, raro", () => {
+  const sorteio = 1 - SEMEADOR.chance - AGUA_VIVA.chance - ESCARAVELHO.chance / 2;
+  expect(sortearTipo(500, sorteio, 1)).toBe("escaravelho");
+  expect(sortearTipo(500, sorteio, 0)).not.toBe("escaravelho");
+});
+
+test("o escaravelho aguenta muito mais que o comum", () => {
+  expect(resistenciaDe("escaravelho", 0)).toBeGreaterThanOrEqual(6 * resistenciaDe("comum", 0));
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { CHANCE_DE_CORACAO } from "../calculo/inimigos";
+import { CHANCE_DE_CORACAO, ESCARAVELHO } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaAcertarInimigos } from "./acertar-inimigos";
 
@@ -146,4 +146,45 @@ test("a água-viva que morre não some: para e começa a se dividir", () => {
 test("a menor água-viva não se divide: morre de vez", () => {
   const { mundo } = matarViva(2);
   expect(mundo.with("aguaViva").size).toBe(0);
+});
+
+function atirarNoEscaravelho(tiroEm: { x: number; z: number }, velocidade: { x: number; z: number }, pa = 5) {
+  const mundo = criarMundo();
+  const vida = { resta: 10, protecao: 0 };
+  const tiro = mundo.add({ tiro: true, posicao: tiroEm, velocidade });
+  const besouro = mundo.add({ persegue: 1.8, raio: 1.1, posicao: { x: 0, z: 0 }, vida, escaravelho: { rumo: 0 }, pa: { resta: pa, total: 5 } });
+  sistemaAcertarInimigos(mundo, quadro(0.5));
+  return { mundo, tiro, besouro, vida };
+}
+
+test("o tiro que vem de frente bate na pá e volta, sem ferir", () => {
+  const { mundo, tiro, besouro, vida } = atirarNoEscaravelho({ x: 0, z: 1.2 }, { x: 0, z: -12 });
+  expect(mundo.has(tiro)).toBe(true);
+  expect(tiro.velocidade.z).toBeGreaterThan(0);
+  expect(tiro.refletido).toBe(true);
+  expect(vida.resta).toBe(10);
+  expect(besouro.pa?.resta).toBe(4);
+});
+
+test("o tiro por trás acerta o corpo", () => {
+  const { mundo, tiro, vida } = atirarNoEscaravelho({ x: 0, z: -1.2 }, { x: 0, z: 12 });
+  expect(mundo.has(tiro)).toBe(false);
+  expect(vida.resta).toBe(9);
+});
+
+test("o tiro devolvido não acerta escaravelho, mas acerta os outros", () => {
+  const mundo = criarMundo();
+  const vida = { resta: 10, protecao: 0 };
+  mundo.add({ tiro: true, refletido: true, posicao: { x: 0, z: -1.2 }, velocidade: { x: 0, z: 12 } });
+  mundo.add({ persegue: 1.8, raio: 1.1, posicao: { x: 0, z: 0 }, vida, escaravelho: { rumo: 0 }, pa: { resta: 5, total: 5 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0.3, z: -1.2 } });
+  sistemaAcertarInimigos(mundo, quadro());
+  expect(vida.resta).toBe(10);
+  expect(mundo.with("persegue").size).toBe(1);
+});
+
+test("quando a pá quebra, o escaravelho fica lento e sem pá", () => {
+  const { besouro } = atirarNoEscaravelho({ x: 0, z: 1.2 }, { x: 0, z: -12 }, 1);
+  expect(besouro.pa).toBeUndefined();
+  expect(besouro.persegue).toBe(ESCARAVELHO.ferido);
 });
