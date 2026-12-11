@@ -66,7 +66,9 @@ function pisouNumaPoca(mundo: Mundo, lugar: Posicao): boolean {
 }
 
 function temInimigoEncostado(mundo: Mundo, lugar: Posicao): boolean {
-  for (const { posicao, raio } of mundo.with("persegue", "posicao", "raio")) {
+  for (const { posicao, raio, aguaViva } of mundo.with("persegue", "posicao", "raio")) {
+    // A água-viva não fere no toque: o perigo dela é o veneno.
+    if (aguaViva) continue;
     if (Math.hypot(posicao.x - lugar.x, posicao.z - lugar.z) <= FOLGA + raio) return true;
   }
   return false;

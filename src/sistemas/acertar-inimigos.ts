@@ -1,4 +1,4 @@
-import { CHANCE_DE_CORACAO } from "../calculo/inimigos";
+import { AGUA_VIVA, CHANCE_DE_CORACAO, ULTIMO_TAMANHO } from "../calculo/inimigos";
 import { criarCoracao } from "../entidades/coracao";
 import { criarGema } from "../entidades/gema";
 import { avisar } from "../entidades/evento";
@@ -29,7 +29,11 @@ export function sistemaAcertarInimigos(mundo: Mundo, { sortear }: Quadro): void 
       if (podeCair(mundo) && sortear() < CHANCE_DE_CORACAO) criarCoracao(mundo, { x: gemaX, z: gemaZ });
       else for (let i = 0; i < (inimigo.recompensa ?? 1); i++) criarGema(mundo, { x: gemaX + i * 0.3, z: gemaZ });
       avisar(mundo, { tipo: "morte", quem: inimigo.aparencia }, inimigo.posicao);
-      mundo.remove(inimigo);
+      // A água-viva não some: para e se divide. Sem "persegue", ninguém mais a acerta.
+      if (inimigo.aguaViva && inimigo.aguaViva.tamanho < ULTIMO_TAMANHO) {
+        mundo.removeComponent(inimigo, "persegue");
+        mundo.addComponent(inimigo, "mitose", { resta: AGUA_VIVA.mitose });
+      } else mundo.remove(inimigo);
       for (const { placar } of mundo.with("placar")) placar.mortos += 1;
       break;
     }

@@ -1,6 +1,6 @@
 import type { Posicao } from "../componentes/componentes";
 import { CHANCE_DE_LONGE, LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
-import { CORREDOR_NO_DUELO, SEMEADOR, sortearTipo, type TipoInimigo } from "../calculo/inimigos";
+import { AGUA_VIVA, CORREDOR_NO_DUELO, SEMEADOR, sortearTipo, type TipoInimigo } from "../calculo/inimigos";
 import { criarInimigo } from "../entidades/inimigo";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
@@ -56,10 +56,14 @@ function sortearLugar(sortear: () => number, jogador: Posicao): Posicao {
   return { x: Math.min(LIMITE, Math.max(-LIMITE, lugar.x)), z: Math.min(LIMITE, Math.max(-LIMITE, lugar.z)) };
 }
 
-/** Sorteia o tipo; o semeador só vem depois da primeira queda do chefe, e nunca passa do máximo. */
+/** Sorteia o tipo; o semeador e a água-viva só vêm depois da primeira queda do chefe, e nunca passam do máximo. */
 function escolherTipo(mundo: Mundo, chamados: number, sorteio: number): TipoInimigo {
   const derrotados = mundo.with("relogio").first?.relogio.derrotados ?? 0;
   const tipo = sortearTipo(chamados, sorteio, derrotados);
+  if (tipo === "viva") {
+    const grandes = [...mundo.with("aguaViva")].filter(({ aguaViva }) => aguaViva.tamanho === 0).length;
+    return grandes < AGUA_VIVA.maximo ? tipo : "comum";
+  }
   if (tipo !== "semeador") return tipo;
   const vivos = [...mundo.with("aparencia", "persegue")].filter((i) => i.aparencia === "semeador").length;
   return vivos < SEMEADOR.maximo ? tipo : "comum";

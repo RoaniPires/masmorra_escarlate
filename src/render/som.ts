@@ -57,6 +57,11 @@ const SONS: Record<Evento["tipo"], Nota[]> = {
   semear: [{ onda: "sawtooth", de: 140, ate: 60, segundos: 0.16, volume: 0.07 }],
   // Um tapa no chão, encharcado.
   respingo: [baque(0, 0.18), { onda: "triangle", de: 420, ate: 90, segundos: 0.2, volume: 0.06 }],
+  // Um estalo molhado que se parte em dois: a água-viva se divide.
+  mitose: [
+    { onda: "sine", de: 300, ate: 520, segundos: 0.25, volume: 0.07 },
+    { onda: "sine", de: 300, ate: 180, segundos: 0.25, volume: 0.07 },
+  ],
   // Duas notas que sobem, doces: vida de volta.
   cura: [
     { onda: "sine", de: 660, ate: 660, segundos: 0.12, volume: 0.1 },

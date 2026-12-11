@@ -85,6 +85,8 @@ export const CORREDOR_NO_DUELO = 0.6;
 export function sortearTipo(chamados: number, sorteio: number, derrotados = 0): TipoInimigo {
   // O semeador fica com o fim do sorteio, para não mudar a chance dos outros.
   if (derrotados >= 1 && sorteio >= 1 - SEMEADOR.chance) return "semeador";
+  // A água-viva fica logo antes do semeador, também no fim do sorteio.
+  if (derrotados >= 1 && sorteio >= 1 - SEMEADOR.chance - AGUA_VIVA.chance) return "viva";
   if (chamados >= BRUTO.apartirDe && sorteio < BRUTO.chance) return "bruto";
   if (chamados >= CORREDOR.apartirDe && sorteio < BRUTO.chance + CORREDOR.chance) return "corredor";
   return "comum";
@@ -95,5 +97,6 @@ export function resistenciaDe(tipo: TipoInimigo, chamados: number): number {
   if (tipo === "corredor") return 1;
   const normal = resistencia(chamados);
   if (tipo === "semeador") return normal * 4;
+  if (tipo === "viva") return normal * 3;
   return tipo === "bruto" ? 2 + normal * 2 : normal;
 }
