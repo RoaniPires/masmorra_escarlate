@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
-import { CORREDOR_NO_DUELO } from "../calculo/inimigos";
+import { CORREDOR_NO_DUELO, SEMEADOR } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaNascerInimigos } from "./nascer-inimigos";
 
@@ -123,4 +123,22 @@ test("durante o duelo, a dificuldade não sobe", () => {
   for (let i = 0; i < 60; i++) passar(0.1);
   expect(ninho.intervalo).toBe(1);
   expect(ninho.chamados).toBe(100);
+});
+
+function depoisDoChefe(semeadoresVivos: number) {
+  const mundo = criarMundo();
+  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 500 } });
+  mundo.add({ relogio: { segundos: 300, chefes: 1, derrotados: 1, proximoChefe: 400 } });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
+  for (let i = 0; i < semeadoresVivos; i++) mundo.add({ persegue: 5, raio: 0.85, posicao: { x: 30, z: i }, aparencia: "semeador" });
+  sistemaNascerInimigos(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 1 - SEMEADOR.chance / 2 });
+  return [...mundo.with("persegue", "aparencia")].filter((i) => i.aparencia === "semeador").length;
+}
+
+test("depois que o chefe cai, nasce semeador", () => {
+  expect(depoisDoChefe(0)).toBe(1);
+});
+
+test("nunca há mais semeadores vivos que o máximo", () => {
+  expect(depoisDoChefe(SEMEADOR.maximo)).toBe(SEMEADOR.maximo);
 });

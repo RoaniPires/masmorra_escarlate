@@ -89,3 +89,15 @@ test("mesmo protegido, o chefe empurra, mas não fere", () => {
   expect(empurrao.x).toBeCloseTo(-EMPURRAO);
   expect(vida.resta).toBe(5);
 });
+
+function pisar(distancia: number) {
+  const mundo = criarMundo();
+  const vida = { resta: 5, protecao: 0 };
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida });
+  mundo.add({ poca: { raio: 1.3, resta: 2 }, posicao: { x: distancia, z: 0 } });
+  sistemaFerirJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  return vida.resta;
+}
+
+test("pisar numa poça fere", () => expect(pisar(1)).toBe(4));
+test("fora da poça, nada", () => expect(pisar(2)).toBe(5));

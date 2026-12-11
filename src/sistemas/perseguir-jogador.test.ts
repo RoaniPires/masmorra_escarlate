@@ -57,3 +57,26 @@ test("o chefe anda sempre no ritmo dele, por mais que a partida tenha avançado"
   sistemaPerseguirJogador(mundo);
   expect(Math.hypot(velocidade.x, velocidade.z)).toBeCloseTo(1.6);
 });
+
+function velocidadeDeQuemGira(x: number, z: number) {
+  const mundo = criarMundo();
+  const velocidade = { x: 0, z: 0 };
+  mundo.add({ posicao: { x, z }, velocidade, persegue: 5, raio: 0.85, orbita: { distancia: 7 } });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
+  sistemaPerseguirJogador(mundo);
+  return velocidade;
+}
+
+test("quem gira, longe, se aproxima do jogador", () => {
+  expect(velocidadeDeQuemGira(20, 0).x).toBeLessThan(0);
+});
+
+test("quem gira, na distância dele, anda de lado em volta do jogador, sem parar", () => {
+  const { x, z } = velocidadeDeQuemGira(7, 0);
+  expect(Math.hypot(x, z)).toBeCloseTo(5);
+  expect(Math.abs(z)).toBeGreaterThan(Math.abs(x) * 2);
+});
+
+test("quem gira, perto demais, se afasta", () => {
+  expect(velocidadeDeQuemGira(2, 0).x).toBeGreaterThan(0);
+});

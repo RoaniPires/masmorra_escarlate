@@ -1,6 +1,6 @@
 import { resistencia } from "./dificuldade";
 
-export type TipoInimigo = "comum" | "corredor" | "bruto";
+export type TipoInimigo = "comum" | "corredor" | "bruto" | "semeador";
 
 export interface Ficha {
   /** Casas por segundo. */
@@ -15,11 +15,31 @@ export const FICHAS: Record<TipoInimigo, Ficha> = {
   comum: { rapidez: 2.5, raio: 0.4, recompensa: 1 },
   corredor: { rapidez: 3.6, raio: 0.28, recompensa: 1 },
   bruto: { rapidez: 1.4, raio: 0.75, recompensa: 3 },
+  semeador: { rapidez: 5, raio: 0.85, recompensa: 4 },
 };
 
 /** Depois de quantos inimigos cada tipo começa a aparecer, e com que chance. */
 const CORREDOR = { apartirDe: 15, chance: 0.2 };
 const BRUTO = { apartirDe: 40, chance: 0.12 };
+
+/**
+ * O Semeador: só depois da primeira queda do chefe. Gira em volta do jogador e cospe bolotas
+ * que caem onde ele vai estar e deixam poças que ferem.
+ */
+export const SEMEADOR = {
+  /** De cada cem que nascem, quantos são semeadores. */
+  chance: 0.08,
+  /** Quantos podem estar vivos ao mesmo tempo. */
+  maximo: 3,
+  /** A quantas casas do jogador ele gira. */
+  distancia: 7,
+  /** Segundos entre uma bolota e outra. */
+  intervalo: 1,
+  /** Segundos que a bolota leva para cair. */
+  voo: 0.6,
+  /** A poça: raio em casas e quantos segundos dura. */
+  poca: { raio: 1.3, dura: 4 },
+};
 
 /** Chance de um monstro morto deixar um coração no lugar das gemas, se faltar vida ao jogador. */
 export const CHANCE_DE_CORACAO = 0.03;

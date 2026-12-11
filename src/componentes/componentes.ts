@@ -119,7 +119,7 @@ export interface Relogio {
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
 export interface Evento {
-  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura";
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura" | "semear" | "respingo";
   /** Com que cara era quem morreu. */
   quem?: Componentes["aparencia"] | undefined;
 }
@@ -150,6 +150,16 @@ export interface Componentes {
   evento: Evento;
   chefe: Chefe;
   cuspe: Cuspe;
+  /** Quem não vem direto: gira em volta do jogador, a esta distância em casas. */
+  orbita: { distancia: number };
+  /** Quem cospe bolotas que caem em arco: segundos até a próxima e entre uma e outra. */
+  semeia: { falta: number; intervalo: number };
+  /** Uma bolota no ar, a caminho do chão: de onde saiu, quanto falta e quanto dura o voo. A posição é onde vai cair. */
+  bolota: { x: number; z: number; falta: number; total: number };
+  /** Uma poça de matéria vermelha no chão: fere quem pisa, enquanto durar. */
+  poca: { raio: number; resta: number };
+  /** Corpo sólido: não deixa o jogador passar por dentro. */
+  solido: true;
   rajada: Rajada;
   espiral: Espiral;
   /** Segundos que faltam para o chefe terminar de chegar. Enquanto existir, o jogo fica parado. */
@@ -162,5 +172,5 @@ export interface Componentes {
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao";
+  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao" | "semeador";
 }

@@ -21,3 +21,12 @@ test("separa até os que estão exatamente no mesmo ponto", () => {
 test("não mexe em quem está longe", () => {
   expect(separar({ x: 0, z: 0 }, { x: 5, z: 0 })).toBe(5);
 });
+
+test("o corpo sólido não deixa o jogador passar por dentro", () => {
+  const mundo = criarMundo();
+  const solido = { x: 0.3, z: 0 };
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
+  mundo.add({ persegue: 5, raio: 0.85, posicao: solido, solido: true });
+  sistemaSepararInimigos(mundo);
+  expect(Math.hypot(solido.x, solido.z)).toBeGreaterThanOrEqual(0.85 + 0.4);
+});

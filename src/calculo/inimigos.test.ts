@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { FICHAS, resistenciaDe, sortearTipo } from "./inimigos";
+import { FICHAS, resistenciaDe, SEMEADOR, sortearTipo } from "./inimigos";
 
 test("no começo só vem o comum", () => {
   expect([0, 0.2, 0.5, 0.99].map((s) => sortearTipo(0, s))).toEqual(["comum", "comum", "comum", "comum"]);
@@ -20,4 +20,18 @@ test("o bruto aguenta mais, e o corredor sempre morre com um tiro", () => {
   expect(resistenciaDe("bruto", 0)).toBeGreaterThan(resistenciaDe("comum", 0));
   expect(resistenciaDe("corredor", 1000)).toBe(1);
   expect(resistenciaDe("bruto", 1000)).toBeGreaterThan(resistenciaDe("bruto", 0));
+});
+
+test("antes do primeiro chefe cair, o semeador nunca aparece", () => {
+  expect([0, 0.5, 0.95, 0.999].map((s) => sortearTipo(500, s, 0))).not.toContain("semeador");
+});
+
+test("depois da primeira queda do chefe, aparece o semeador, raro", () => {
+  expect(sortearTipo(500, 1 - SEMEADOR.chance / 2, 1)).toBe("semeador");
+  expect(sortearTipo(500, 0.5, 1)).not.toBe("semeador");
+});
+
+test("o semeador é rápido e aguenta bem mais que o comum", () => {
+  expect(FICHAS.semeador.rapidez).toBeGreaterThan(FICHAS.corredor.rapidez);
+  expect(resistenciaDe("semeador", 0)).toBeGreaterThanOrEqual(4 * resistenciaDe("comum", 0));
 });
