@@ -27,7 +27,6 @@ interface Corpo {
 /** Devolve a função que mantém um cubo na cena para cada entidade que tem aparência, menos as que têm modelo próprio. */
 export function criarCorpos(cena: Scene): (mundo: MundoLeitura, dt: number) => void {
   const modelos = {
-    heroi: criarModelo("heroi"),
     tiro: criarModelo("tiro"),
     gema: criarModelo("gema"),
     bala: criarModelo("bala"),
@@ -39,8 +38,8 @@ export function criarCorpos(cena: Scene): (mundo: MundoLeitura, dt: number) => v
     const sumidos = new Set(corpos.keys());
     for (const entidade of mundo.with("posicao", "aparencia")) {
       const { aparencia } = entidade;
-      // O chefe e o comum têm modelo próprio, em guardiao/, penitente/, querubim/ e sino/.
-      if (aparencia === "chefe" || aparencia === "comum" || aparencia === "corredor" || aparencia === "bruto") continue;
+      // O herói e os inimigos têm modelo próprio, em arcanista/, guardiao/, penitente/, querubim/ e sino/.
+      if (aparencia === "heroi" || aparencia === "chefe" || aparencia === "comum" || aparencia === "corredor" || aparencia === "bruto") continue;
       sumidos.delete(entidade);
       const vida = entidade.vida?.resta ?? 0;
       let corpo = corpos.get(entidade);

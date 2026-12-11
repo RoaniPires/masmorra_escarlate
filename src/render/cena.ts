@@ -1,6 +1,7 @@
 import { DirectionalLight, HemisphereLight, MathUtils, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { criarAmbiente } from "./ambiente";
+import { criarArcanista } from "./arcanista/arcanista";
 import { montarArena } from "./arena";
 import { criarCorpos } from "./corpos";
 import { criarEstilhacos } from "./estilhacos";
@@ -42,6 +43,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharPenitentes = criarPenitentes(cena, ambiente);
   const desenharQuerubins = criarQuerubins(cena);
   const desenharSinos = criarSinos(cena, ambiente);
+  const desenharArcanista = criarArcanista(cena);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
@@ -77,6 +79,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     desenharPenitentes(mundo, dt);
     desenharQuerubins(mundo, dt);
     desenharSinos(mundo, dt);
+    desenharArcanista(mundo, dt);
     desenharGuardiao(mundo, dt);
     for (const { posicao } of mundo.with("jogador", "posicao")) {
       heroi.x = posicao.x;
