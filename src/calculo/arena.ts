@@ -7,6 +7,9 @@ export const LIMITE = METADE - 0.5;
 /** Do centro até onde o chefe aparece: longe da parede, para a cratera caber inteira. */
 export const ENTRADA_DO_CHEFE = METADE - 5;
 
+/** A quantas casas do jogador o chefe sai do chão: perto, para a luta começar na tela. */
+export const DISTANCIA_DO_CHEFE = 10;
+
 /** Onde os inimigos nascem perto: logo fora do que o jogador enxerga, em casas a partir dele. */
 export const NASCE_PERTO = { de: 13, ate: 16 };
 
