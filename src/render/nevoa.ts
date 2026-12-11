@@ -1,6 +1,6 @@
 import {
-  type Camera, DataTexture, DepthTexture, HalfFloatType, LinearFilter, Matrix4, Mesh, OrthographicCamera,
-  PlaneGeometry, RedFormat, type Scene, ShaderMaterial, Vector2, type WebGLRenderer, WebGLRenderTarget,
+  type Camera, CustomBlending, DepthTexture, HalfFloatType, LinearFilter, Matrix4, MaxEquation, Mesh, OneFactor,
+  OrthographicCamera, PlaneGeometry, type Scene, ShaderMaterial, Vector2, type WebGLRenderer, WebGLRenderTarget,
 } from "three";
 import { METADE } from "../calculo/arena";
 
@@ -8,8 +8,8 @@ import { METADE } from "../calculo/arena";
 export const AURA = 11;
 /** Largura, em casas, da passagem do escuro para o visto. */
 const BORDA = 2.5;
-/** Quantos pontos do mapa da névoa cabem em cada casa. */
-const POR_CASA = 4;
+/** Quantos pontos do mapa da névoa cabem em cada casa: a borda é suave, dois bastam. */
+const POR_CASA = 2;
 /** Do centro até a borda do mapa da névoa, em casas: a arena e as paredes, com folga. */
 const MEIA = METADE + 2;
 const LADO = MEIA * 2 * POR_CASA;
@@ -27,16 +27,36 @@ export interface Nevoa {
 }
 
 /**
- * O mapa no escuro. Uma textura do tamanho da arena guarda por onde o jogador já passou;
+ * O mapa no escuro. Uma imagem do tamanho da arena, guardada na placa de vídeo, marca por onde o
+ * jogador já passou; a própria placa carimba nela um círculo a cada passo, sem nada vir do processador.
  * a cena é desenhada numa imagem e um último passo escurece cada ponto que ainda não foi visto,
  * com uma névoa vermelha bem fraca se mexendo no escuro.
  */
 export function criarNevoa(tela: WebGLRenderer): Nevoa {
-  const dados = new Uint8Array(LADO * LADO);
-  const mapa = new DataTexture(dados, LADO, LADO, RedFormat);
-  mapa.magFilter = LinearFilter;
-  mapa.minFilter = LinearFilter;
-  mapa.needsUpdate = true;
+  const mapa = new WebGLRenderTarget(LADO, LADO, { depthBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter });
+  // O carimbo: um quadrado que vira um círculo de borda suave. Somar com "máximo" faz o que acendeu nunca apagar.
+  const carimbo = { centro: new Vector2(), raio: { value: 0 } };
+  const pincel = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({
+    uniforms: { uCentro: { value: carimbo.centro }, uRaio: carimbo.raio, uBorda: { value: BORDA }, uMeia: { value: MEIA } },
+    blending: CustomBlending,
+    blendEquation: MaxEquation,
+    blendSrc: OneFactor,
+    blendDst: OneFactor,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: `
+      uniform vec2 uCentro; uniform float uRaio, uMeia;
+      varying vec2 vCasas;
+      void main() {
+        vCasas = position.xy * 2. * uRaio;
+        gl_Position = vec4((uCentro + vCasas) / uMeia, 0., 1.);
+      }`,
+    fragmentShader: `
+      uniform float uRaio, uBorda;
+      varying vec2 vCasas;
+      void main() { gl_FragColor = vec4(clamp((uRaio - length(vCasas)) / uBorda, 0., 1.)); }`,
+  }));
+  pincel.frustumCulled = false;
 
   // A cena vai para esta imagem, com a profundidade de cada ponto, para saber onde ele fica no chão.
   const imagem = new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType, depthTexture: new DepthTexture(1, 1) });
@@ -46,7 +66,7 @@ export function criarNevoa(tela: WebGLRenderer): Nevoa {
     uniforms: {
       tCor: { value: imagem.texture },
       tProfundidade: { value: imagem.depthTexture },
-      tMapa: { value: mapa },
+      tMapa: { value: mapa.texture },
       uInversa: { value: inversa },
       uMeia: { value: MEIA },
       uT: relogio,
@@ -95,26 +115,19 @@ export function criarNevoa(tela: WebGLRenderer): Nevoa {
 
   return {
     revelar(x, z, raio) {
-      const cx = (x + MEIA) * POR_CASA;
-      const cz = (z + MEIA) * POR_CASA;
-      const alcance = Math.ceil(raio * POR_CASA);
-      let mudou = false;
-      for (let j = Math.max(0, Math.floor(cz - alcance)); j < Math.min(LADO, Math.ceil(cz + alcance)); j++) {
-        for (let i = Math.max(0, Math.floor(cx - alcance)); i < Math.min(LADO, Math.ceil(cx + alcance)); i++) {
-          const distancia = Math.hypot(i + 0.5 - cx, j + 0.5 - cz) / POR_CASA;
-          const valor = Math.round(255 * Math.min(1, Math.max(0, (raio - distancia) / BORDA)));
-          const k = j * LADO + i;
-          if (valor > (dados[k] ?? 0)) {
-            dados[k] = valor;
-            mudou = true;
-          }
-        }
-      }
-      if (mudou) mapa.needsUpdate = true;
+      carimbo.centro.set(x, z);
+      carimbo.raio.value = raio;
+      const limpar = tela.autoClear;
+      tela.autoClear = false;
+      tela.setRenderTarget(mapa);
+      tela.render(pincel, final);
+      tela.setRenderTarget(null);
+      tela.autoClear = limpar;
     },
     apagar() {
-      dados.fill(0);
-      mapa.needsUpdate = true;
+      tela.setRenderTarget(mapa);
+      tela.clear(true, false, false);
+      tela.setRenderTarget(null);
     },
     desenhar(cena, camera, dt) {
       relogio.value += dt;
@@ -125,6 +138,7 @@ export function criarNevoa(tela: WebGLRenderer): Nevoa {
       tela.compile(cena, camera);
       tela.setRenderTarget(null);
       tela.compile(passo, final);
+      tela.compile(pincel, final);
     },
     ajustar() {
       const tamanho = tela.getDrawingBufferSize(new Vector2());
