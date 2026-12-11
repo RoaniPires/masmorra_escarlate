@@ -11,6 +11,8 @@ import { criarEstilhacos } from "./estilhacos";
 import { criarGuardiao } from "./guardiao/guardiao";
 import { criarPenitentes } from "./penitente/penitentes";
 import { criarQuerubins } from "./querubim/querubins";
+import { criarBolotas } from "./semeador/bolotas";
+import { criarSemeadores } from "./semeador/semeadores";
 import { criarSinos } from "./sino/sinos";
 import { criarTremor } from "./tremor";
 
@@ -46,6 +48,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharPenitentes = criarPenitentes(cena, ambiente);
   const desenharQuerubins = criarQuerubins(cena);
   const desenharSinos = criarSinos(cena, ambiente);
+  const desenharSemeadores = criarSemeadores(cena, ambiente);
   const desenharArcanista = criarArcanista(cena, tela);
   // Partículas divididas por disparos e gemas: um lote que brilha e um de fumaça e sangue.
   const brilho = criarParticulas(cena, 3000, true);
@@ -53,6 +56,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharDisparos = criarDisparos(cena, ambiente, brilho, fumaca);
   const desenharCentelhas = criarCentelhas(cena, ambiente, brilho);
   const desenharCoracao = criarCoracaoCaido(cena, ambiente, brilho);
+  const desenharBolotas = criarBolotas(cena, brilho, fumaca);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
@@ -120,10 +124,12 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     desenharPenitentes(mundo, dt);
     desenharQuerubins(mundo, dt);
     desenharSinos(mundo, dt);
+    desenharSemeadores(mundo, dt);
     desenharArcanista(mundo, dt);
     desenharDisparos(mundo, dt);
     desenharCentelhas(mundo, dt);
     desenharCoracao(mundo, dt);
+    desenharBolotas(mundo, dt);
     brilho.desenhar(dt);
     fumaca.desenhar(dt);
     desenharGuardiao(mundo, dt);
