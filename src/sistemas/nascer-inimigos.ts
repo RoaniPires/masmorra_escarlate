@@ -1,6 +1,6 @@
 import type { Posicao } from "../componentes/componentes";
 import { CHANCE_DE_LONGE, LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
-import { sortearTipo } from "../calculo/inimigos";
+import { CORREDOR_NO_DUELO, sortearTipo } from "../calculo/inimigos";
 import { criarInimigo } from "../entidades/inimigo";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
@@ -12,18 +12,26 @@ const ACELERACAO = 0.985;
 
 /** Faz os inimigos nascerem em volta do jogador, cada vez mais rápido e mais fortes. */
 export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): void {
-  // O duelo com o chefe é só com quem já estava na arena.
-  if (mundo.with("chefe").size > 0) return;
+  // No duelo com o chefe ficam os que já estavam e nascem só corredores, num ritmo fixo.
+  const duelo = mundo.with("chefe").size > 0;
+  const jogador = mundo.with("jogador", "posicao").first?.posicao ?? { x: 0, z: 0 };
 
   for (const { ninho } of mundo.with("ninho")) {
     ninho.falta -= dt;
     if (ninho.falta > 0) continue;
 
+    if (duelo) {
+      // A dificuldade fica congelada até o chefe cair.
+      ninho.falta = CORREDOR_NO_DUELO;
+      if (mundo.with("persegue").size < MAXIMO) criarInimigo(mundo, sortearLugar(sortear, jogador), "corredor", ninho.chamados);
+      continue;
+    }
+
     ninho.intervalo = Math.max(INTERVALO_MINIMO, ninho.intervalo * ACELERACAO);
     ninho.falta = ninho.intervalo;
 
     if (mundo.with("persegue").size < MAXIMO) {
-      const lugar = sortearLugar(sortear, mundo.with("jogador", "posicao").first?.posicao ?? { x: 0, z: 0 });
+      const lugar = sortearLugar(sortear, jogador);
       criarInimigo(mundo, lugar, sortearTipo(ninho.chamados, sortear()), ninho.chamados);
     }
     // Conta mesmo com a arena cheia, senão bastaria fugir para o jogo parar de ficar difícil.

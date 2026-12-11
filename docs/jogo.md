@@ -10,7 +10,7 @@
 | Nível | Inimigo morto deixa uma gema; juntando o bastante, o jogo para e o jogador escolhe 1 de 3 melhorias |
 | Melhorias | Atirar mais rápido, andar mais rápido, mais vida, mais tiros por vez, puxar gemas de mais longe |
 | Inimigos | Comum; corredor, rápido e morto com um tiro; bruto, lento, resistente e que deixa 3 gemas |
-| Chefe | Chega aos 2 minutos, com o jogo parado enquanto ele sai do chão, e solta rodas de balas; enquanto ele vive, ninguém mais nasce. Vem para cima sem parar; quando ele e o jogador se encostam, o jogador é jogado para longe e ferido. Quando cai, volta 2 minutos depois, com mais vida a cada vez |
+| Chefe | Chega aos 2 minutos, com o jogo parado enquanto ele sai do chão, e solta rodas de balas; enquanto ele vive, só nascem corredores, num ritmo fixo. Vem para cima sem parar; quando ele e o jogador se encostam, o jogador é jogado para longe e ferido. Quando cai, volta 2 minutos depois, com mais vida a cada vez |
 | Fim | A partida não tem fim: só acaba quando o jogador fica sem vida. A pontuação é quantos inimigos morreram e quantos chefes caíram |
 
 Os números, como velocidade e vida, são ajustados jogando.

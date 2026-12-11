@@ -24,3 +24,4 @@ As regras do jogo estão em `docs/jogo.md`.
 2. [x] Inimigos nascem em volta do jogador: perto, logo fora da visão, e longe
 3. [x] Depois do chefe: a partida segue sem fim, e o chefe volta 2 minutos depois de cair, mais forte
 4. [x] O chefe vem para cima sem parar e, quando encosta no jogador, joga-o para longe, ferido
+5. [x] Durante o duelo com o chefe nascem corredores, um a cada 0,6 s
