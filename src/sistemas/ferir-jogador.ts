@@ -1,4 +1,5 @@
 import { EMPURRAO } from "../calculo/chefe";
+import { ESCARAVELHO } from "../calculo/inimigos";
 import type { Posicao } from "../componentes/componentes";
 import { avisar } from "../entidades/evento";
 import type { Mundo } from "../mundo/mundo";
@@ -32,16 +33,18 @@ export function sistemaFerirJogador(mundo: Mundo, { dt }: Quadro): void {
   }
 }
 
-/** Se o jogador encostou no chefe, joga-o para longe do centro dele. */
+/** Se o jogador encostou no chefe ou na pá de um escaravelho, joga-o para longe do centro dele. */
 function repelir(mundo: Mundo, lugar: Posicao, empurrao: { x: number; z: number }): void {
-  for (const { posicao, raio } of mundo.with("chefe", "posicao", "raio")) {
+  for (const { posicao, raio, chefe, pa } of mundo.with("posicao", "raio")) {
+    const forca = chefe ? EMPURRAO : pa ? ESCARAVELHO.empurrao : 0;
+    if (forca === 0) continue;
     const x = lugar.x - posicao.x;
     const z = lugar.z - posicao.z;
     const distancia = Math.hypot(x, z);
     if (distancia > FOLGA + raio) continue;
     // Bem no centro não há "para longe": joga para baixo na tela.
-    empurrao.x = distancia > 0 ? (x / distancia) * EMPURRAO : 0;
-    empurrao.z = distancia > 0 ? (z / distancia) * EMPURRAO : EMPURRAO;
+    empurrao.x = distancia > 0 ? (x / distancia) * forca : 0;
+    empurrao.z = distancia > 0 ? (z / distancia) * forca : forca;
     avisar(mundo, { tipo: "repulsa" }, lugar);
   }
 }
@@ -66,9 +69,9 @@ function pisouNumaPoca(mundo: Mundo, lugar: Posicao): boolean {
 }
 
 function temInimigoEncostado(mundo: Mundo, lugar: Posicao): boolean {
-  for (const { posicao, raio, aguaViva } of mundo.with("persegue", "posicao", "raio")) {
-    // A água-viva não fere no toque: o perigo dela é o veneno.
-    if (aguaViva) continue;
+  for (const { posicao, raio, aguaViva, pa } of mundo.with("persegue", "posicao", "raio")) {
+    // A água-viva não fere no toque: o perigo dela é o veneno. O escaravelho com a pá só empurra.
+    if (aguaViva || pa) continue;
     if (Math.hypot(posicao.x - lugar.x, posicao.z - lugar.z) <= FOLGA + raio) return true;
   }
   return false;

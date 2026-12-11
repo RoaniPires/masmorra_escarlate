@@ -1,4 +1,5 @@
-import { FICHAS, resistenciaDe, SEMEADOR, tamanhoDaViva, type TipoInimigo } from "../calculo/inimigos";
+import { resistencia } from "../calculo/dificuldade";
+import { ESCARAVELHO, FICHAS, resistenciaDe, SEMEADOR, tamanhoDaViva, type TipoInimigo } from "../calculo/inimigos";
 import type { Posicao } from "../componentes/componentes";
 import type { Mundo } from "../mundo/mundo";
 
@@ -18,6 +19,13 @@ export function criarInimigo(mundo: Mundo, posicao: Posicao, tipo: TipoInimigo, 
     vida: { resta: resistenciaDe(tipo, chamados), protecao: 0 },
     aparencia: tipo,
   });
+  if (tipo === "escaravelho") {
+    // Anda para onde está virado e carrega a pá, que devolve os tiros de frente.
+    const pa = ESCARAVELHO.pa * resistencia(chamados);
+    mundo.addComponent(inimigo, "escaravelho", { rumo: 0 });
+    mundo.addComponent(inimigo, "pa", { resta: pa, total: pa });
+    return;
+  }
   if (tipo !== "semeador") return;
   // O semeador gira em volta do jogador, cospe bolotas e tem corpo sólido.
   mundo.addComponent(inimigo, "orbita", { distancia: SEMEADOR.distancia });
