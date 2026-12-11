@@ -162,8 +162,8 @@ export interface Componentes {
   aguaViva: { tamanho: number; forca: number };
   /** A água-viva que morreu e está se dividindo: segundos até virar duas. */
   mitose: { resta: number };
-  /** No jogador: segundos seguidos perto de uma água-viva, e segundos longe de todas. */
-  veneno: { tempo: number; fora: number };
+  /** No jogador: segundos seguidos perto de uma água-viva, segundos longe de todas e o aviso no coração (0 nada, 1 pisca, 2 pela metade). */
+  veneno: { tempo: number; fora: number; estagio: number };
   /** Corpo sólido: não deixa o jogador passar por dentro. */
   solido: true;
   rajada: Rajada;

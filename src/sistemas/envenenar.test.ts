@@ -8,7 +8,7 @@ const { golpe, demora } = AGUA_VIVA.veneno;
 function preparar(vivas: { x: number; tamanho?: number; mitose?: boolean }[]) {
   const mundo = criarMundo();
   const vida = { resta: 5, protecao: 0, maximo: 5 };
-  const veneno = { tempo: 0, fora: 0 };
+  const veneno = { tempo: 0, fora: 0, estagio: 0 };
   mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida, veneno });
   for (const { x, tamanho = 0, mitose } of vivas) {
     const viva = mundo.add({ persegue: 2, raio: 0.8, posicao: { x, z: 0 }, aguaViva: { tamanho, forca: 9 } });
@@ -72,4 +72,16 @@ test("o veneno que acaba com a vida tira o jogador do jogo", () => {
   vida.resta = 1;
   passar(golpe + 0.2);
   expect(mundo.with("jogador").size).toBe(0);
+});
+
+test("o coração avisa o veneno: pisca, depois fica pela metade, e volta ao normal ao perder", () => {
+  const { veneno, passar } = preparar([{ x: 1 }]);
+  passar(AGUA_VIVA.veneno.pisca - 0.2);
+  expect(veneno.estagio).toBe(0);
+  passar(0.3);
+  expect(veneno.estagio).toBe(1);
+  passar(AGUA_VIVA.veneno.meio - AGUA_VIVA.veneno.pisca);
+  expect(veneno.estagio).toBe(2);
+  passar(golpe - AGUA_VIVA.veneno.meio);
+  expect(veneno.estagio).toBe(0);
 });
