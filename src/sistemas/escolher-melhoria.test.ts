@@ -7,7 +7,7 @@ function escolher(escolha: Melhoria | undefined, opcoes: Melhoria[] = ["cadencia
   const mundo = criarMundo();
   const jogador = { rapidez: 6 };
   const arma = { falta: 0, intervalo: 0.4, tiros: 1 };
-  const vida = { resta: 2, protecao: 0 };
+  const vida = { resta: 2, protecao: 0, maximo: 5 };
   const coleta = { alcance: 2 };
   mundo.add({ jogador, arma, vida, coleta, escolha: { opcoes } });
   sistemaEscolherMelhoria(mundo, { dt: 0, entrada: { x: 0, z: 0 }, escolha, sortear: () => 0 });
@@ -17,6 +17,7 @@ function escolher(escolha: Melhoria | undefined, opcoes: Melhoria[] = ["cadencia
 test("cadência: atira mais rápido", () => expect(escolher("cadencia").arma.intervalo).toBeLessThan(0.4));
 test("rapidez: anda mais rápido", () => expect(escolher("rapidez").jogador.rapidez).toBeGreaterThan(6));
 test("vida: ganha um de vida", () => expect(escolher("vida").vida.resta).toBe(3));
+test("vida: o máximo de corações sobe de vez", () => expect(escolher("vida").vida.maximo).toBe(6));
 test("tiros: um tiro a mais de cada vez", () => expect(escolher("tiros").arma.tiros).toBe(2));
 test("ímã: puxa gemas de mais longe", () => expect(escolher("ima").coleta.alcance).toBeGreaterThan(2));
 

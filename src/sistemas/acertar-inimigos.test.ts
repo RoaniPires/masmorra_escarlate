@@ -1,12 +1,15 @@
 import { expect, test } from "vitest";
+import { CHANCE_DE_CORACAO } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaAcertarInimigos } from "./acertar-inimigos";
+
+const quadro = (sorteio = 0.99) => ({ dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => sorteio });
 
 function disparar(tiros: number, inimigos: { x: number; z: number }[]) {
   const mundo = criarMundo();
   for (let i = 0; i < tiros; i++) mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
   for (const posicao of inimigos) mundo.add({ persegue: 2, raio: 0.4, posicao });
-  sistemaAcertarInimigos(mundo);
+  sistemaAcertarInimigos(mundo, quadro());
   return { tiros: mundo.with("tiro").size, inimigos: mundo.with("persegue").size };
 }
 
@@ -32,7 +35,7 @@ test("cada inimigo morto conta um ponto", () => {
   mundo.add({ placar });
   mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
   mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 } });
-  sistemaAcertarInimigos(mundo);
+  sistemaAcertarInimigos(mundo, quadro());
   expect(placar.mortos).toBe(4);
 });
 
@@ -40,7 +43,7 @@ test("o inimigo morto deixa uma gema onde estava", () => {
   const mundo = criarMundo();
   mundo.add({ tiro: true, posicao: { x: 3, z: 2 } });
   mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 2 } });
-  sistemaAcertarInimigos(mundo);
+  sistemaAcertarInimigos(mundo, quadro());
   const gemas = mundo.with("gema", "posicao");
   expect(gemas.size).toBe(1);
   expect(gemas.first?.posicao).toEqual({ x: 3, z: 2 });
@@ -54,7 +57,7 @@ test("inimigo resistente aguenta mais de um tiro", () => {
   mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 }, vida });
   const atingir = () => {
     mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
-    sistemaAcertarInimigos(mundo);
+    sistemaAcertarInimigos(mundo, quadro());
   };
 
   atingir();
@@ -71,7 +74,7 @@ test("inimigo maior é atingido de mais longe", () => {
   const mundo = criarMundo();
   mundo.add({ tiro: true, posicao: { x: 0.9, z: 0 } });
   mundo.add({ persegue: 2, raio: 0.75, posicao: { x: 0, z: 0 } });
-  sistemaAcertarInimigos(mundo);
+  sistemaAcertarInimigos(mundo, quadro());
   expect(mundo.with("persegue").size).toBe(0);
 });
 
@@ -79,7 +82,7 @@ test("inimigo que vale mais deixa mais gemas", () => {
   const mundo = criarMundo();
   mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
   mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 }, recompensa: 3 });
-  sistemaAcertarInimigos(mundo);
+  sistemaAcertarInimigos(mundo, quadro());
   expect(mundo.with("gema").size).toBe(3);
 });
 
@@ -88,9 +91,35 @@ test("avisa quando fere e quando mata", () => {
     const mundo = criarMundo();
     mundo.add({ tiro: true, posicao: { x: 1, z: 0 } });
     mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 1, z: 0 }, vida: { resta, protecao: 0 }, aparencia: "bruto" });
-    sistemaAcertarInimigos(mundo);
+    sistemaAcertarInimigos(mundo, quadro());
     return [...mundo.with("evento", "posicao")].map(({ evento, posicao }) => ({ ...evento, x: posicao.x }));
   };
   expect(avisos(2)).toMatchObject([{ tipo: "acerto", x: 1 }]);
   expect(avisos(1)).toMatchObject([{ tipo: "morte", quem: "bruto", x: 1 }]);
+});
+
+function matar(sorteio: number, vida: { resta: number; maximo: number }, coracaoNoChao = false) {
+  const mundo = criarMundo();
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 9, z: 9 }, vida: { ...vida, protecao: 0 } });
+  if (coracaoNoChao) mundo.add({ coracao: true, posicao: { x: 5, z: 5 } });
+  mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0.4, z: 0 }, recompensa: 3 });
+  sistemaAcertarInimigos(mundo, quadro(sorteio));
+  return { gemas: mundo.with("gema").size, coracoes: mundo.with("coracao").size };
+}
+
+test("faltando vida, raramente o monstro deixa um coração no lugar das gemas", () => {
+  expect(matar(CHANCE_DE_CORACAO / 2, { resta: 3, maximo: 5 })).toEqual({ gemas: 0, coracoes: 1 });
+});
+
+test("quase sempre, deixa as gemas", () => {
+  expect(matar(CHANCE_DE_CORACAO * 2, { resta: 3, maximo: 5 })).toEqual({ gemas: 3, coracoes: 0 });
+});
+
+test("com a vida cheia, nunca deixa coração", () => {
+  expect(matar(0, { resta: 5, maximo: 5 })).toEqual({ gemas: 3, coracoes: 0 });
+});
+
+test("com um coração já no chão, não deixa outro", () => {
+  expect(matar(0, { resta: 3, maximo: 5 }, true)).toEqual({ gemas: 3, coracoes: 1 });
 });
