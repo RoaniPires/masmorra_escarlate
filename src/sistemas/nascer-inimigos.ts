@@ -1,5 +1,5 @@
 import type { Posicao } from "../componentes/componentes";
-import { LIMITE } from "../calculo/arena";
+import { CHANCE_DE_LONGE, LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
 import { sortearTipo } from "../calculo/inimigos";
 import { criarInimigo } from "../entidades/inimigo";
 import type { Mundo } from "../mundo/mundo";
@@ -9,9 +9,8 @@ const MAXIMO = 120;
 const INTERVALO_MINIMO = 0.15;
 /** A cada inimigo, a espera fica 1,5% menor. */
 const ACELERACAO = 0.985;
-const DISTANCIA_SEGURA = 5;
 
-/** Faz os inimigos nascerem nas paredes, cada vez mais rápido e mais fortes. */
+/** Faz os inimigos nascerem em volta do jogador, cada vez mais rápido e mais fortes. */
 export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): void {
   // O duelo com o chefe é só com quem já estava na arena.
   if (mundo.with("chefe").size > 0) return;
@@ -24,7 +23,7 @@ export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): vo
     ninho.falta = ninho.intervalo;
 
     if (mundo.with("persegue").size < MAXIMO) {
-      const lugar = longeDoJogador(mundo, sortearNaParede(sortear));
+      const lugar = sortearLugar(sortear, mundo.with("jogador", "posicao").first?.posicao ?? { x: 0, z: 0 });
       criarInimigo(mundo, lugar, sortearTipo(ninho.chamados, sortear()), ninho.chamados);
     }
     // Conta mesmo com a arena cheia, senão bastaria fugir para o jogo parar de ficar difícil.
@@ -32,19 +31,19 @@ export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): vo
   }
 }
 
-function sortearNaParede(sortear: () => number): Posicao {
-  const parede = Math.floor(sortear() * 4);
-  const aoLongo = (sortear() * 2 - 1) * LIMITE;
-  const lado = parede % 2 === 0 ? -LIMITE : LIMITE;
-  return parede < 2 ? { x: aoLongo, z: lado } : { x: lado, z: aoLongo };
-}
-
-/** Se o lugar for perto do jogador, troca pelo lugar oposto da arena. */
-function longeDoJogador(mundo: Mundo, lugar: Posicao): Posicao {
-  for (const { posicao } of mundo.with("jogador", "posicao")) {
-    if (Math.hypot(lugar.x - posicao.x, lugar.z - posicao.z) < DISTANCIA_SEGURA) {
-      return { x: -lugar.x, z: -lugar.z };
-    }
-  }
-  return lugar;
+/**
+ * Sorteia onde o inimigo nasce: quase sempre perto, logo fora da visão, às vezes longe, no escuro.
+ * Se o lugar cair fora da arena, tenta do outro lado do jogador; se ainda cair, encosta na parede.
+ */
+function sortearLugar(sortear: () => number, jogador: Posicao): Posicao {
+  const faixa = sortear() < CHANCE_DE_LONGE ? NASCE_LONGE : NASCE_PERTO;
+  const angulo = sortear() * Math.PI * 2;
+  const distancia = faixa.de + sortear() * (faixa.ate - faixa.de);
+  const em = (sentido: number): Posicao => ({
+    x: jogador.x + Math.cos(angulo) * distancia * sentido,
+    z: jogador.z + Math.sin(angulo) * distancia * sentido,
+  });
+  const dentro = ({ x, z }: Posicao) => Math.max(Math.abs(x), Math.abs(z)) <= LIMITE;
+  const lugar = [em(1), em(-1)].find(dentro) ?? em(-1);
+  return { x: Math.min(LIMITE, Math.max(-LIMITE, lugar.x)), z: Math.min(LIMITE, Math.max(-LIMITE, lugar.z)) };
 }
