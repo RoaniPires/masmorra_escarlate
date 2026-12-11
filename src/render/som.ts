@@ -53,6 +53,10 @@ const SONS: Record<Evento["tipo"], Nota[]> = {
     })),
   ],
   fim: [{ onda: "sawtooth", de: 300, ate: 40, segundos: 0.9, volume: 0.14 }],
+  // Um arroto molhado e grave: a bolsa cuspindo.
+  semear: [{ onda: "sawtooth", de: 140, ate: 60, segundos: 0.16, volume: 0.07 }],
+  // Um tapa no chão, encharcado.
+  respingo: [baque(0, 0.18), { onda: "triangle", de: 420, ate: 90, segundos: 0.2, volume: 0.06 }],
   // Duas notas que sobem, doces: vida de volta.
   cura: [
     { onda: "sine", de: 660, ate: 660, segundos: 0.12, volume: 0.1 },

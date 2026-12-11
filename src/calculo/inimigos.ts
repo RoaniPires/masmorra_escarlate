@@ -47,8 +47,10 @@ export const CHANCE_DE_CORACAO = 0.03;
 /** Durante a luta com o chefe, de quantos em quantos segundos nasce um corredor. */
 export const CORREDOR_NO_DUELO = 0.6;
 
-/** Escolhe o tipo do próximo inimigo. O sorteio vai de 0 a 1. */
-export function sortearTipo(chamados: number, sorteio: number): TipoInimigo {
+/** Escolhe o tipo do próximo inimigo. O sorteio vai de 0 a 1; "derrotados" é quantos chefes já caíram. */
+export function sortearTipo(chamados: number, sorteio: number, derrotados = 0): TipoInimigo {
+  // O semeador fica com o fim do sorteio, para não mudar a chance dos outros.
+  if (derrotados >= 1 && sorteio >= 1 - SEMEADOR.chance) return "semeador";
   if (chamados >= BRUTO.apartirDe && sorteio < BRUTO.chance) return "bruto";
   if (chamados >= CORREDOR.apartirDe && sorteio < BRUTO.chance + CORREDOR.chance) return "corredor";
   return "comum";
@@ -58,5 +60,6 @@ export function sortearTipo(chamados: number, sorteio: number): TipoInimigo {
 export function resistenciaDe(tipo: TipoInimigo, chamados: number): number {
   if (tipo === "corredor") return 1;
   const normal = resistencia(chamados);
+  if (tipo === "semeador") return normal * 4;
   return tipo === "bruto" ? 2 + normal * 2 : normal;
 }

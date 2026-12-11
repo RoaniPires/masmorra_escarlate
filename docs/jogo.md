@@ -11,6 +11,7 @@
 | Vida | Começa com 5 corações; os perdidos ficam ocos no painel. Faltando vida, um monstro morto pode deixar, bem raramente, um coração no lugar das gemas, que devolve 1; nunca há dois no chão |
 | Melhorias | Atirar mais rápido, andar mais rápido, mais um coração (para sempre), mais tiros por vez, puxar gemas de mais longe |
 | Inimigos | Comum; corredor, rápido e morto com um tiro; bruto, lento, resistente e que deixa 3 gemas |
+| Semeador | Depois da primeira queda do chefe, às vezes nasce o Semeador (no máximo 3 vivos): rápido e resistente, gira em volta do jogador a 7 casas e cospe uma bolota por segundo, mirando onde ele vai estar; a bolota deixa uma poça que fere por 4 segundos. Tem corpo sólido e fere ao encostar |
 | Chefe | Chega aos 2 minutos, com o jogo parado enquanto ele sai do chão, e ataca: na primeira volta só com rodas de balas; a partir da segunda, revezando roda e redemoinho (braços de balas girando para fora), e cada volta ataca mais vezes; enquanto ele vive, só nascem corredores, num ritmo fixo. Vem para cima sem parar; quando ele e o jogador se encostam, o jogador é jogado para longe e ferido. Quando cai, volta 2 minutos depois, com mais vida a cada vez |
 | Fim | A partida não tem fim: só acaba quando o jogador fica sem vida. A pontuação é quantos inimigos morreram e quantos chefes caíram |
 

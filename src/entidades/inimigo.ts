@@ -1,11 +1,11 @@
-import { FICHAS, resistenciaDe, type TipoInimigo } from "../calculo/inimigos";
+import { FICHAS, resistenciaDe, SEMEADOR, type TipoInimigo } from "../calculo/inimigos";
 import type { Posicao } from "../componentes/componentes";
 import type { Mundo } from "../mundo/mundo";
 
 /** O quanto o inimigo aguenta depende de quantos já foram chamados na partida. */
 export function criarInimigo(mundo: Mundo, posicao: Posicao, tipo: TipoInimigo, chamados: number): void {
   const { rapidez, raio, recompensa } = FICHAS[tipo];
-  mundo.add({
+  const inimigo = mundo.add({
     posicao,
     velocidade: { x: 0, z: 0 },
     persegue: rapidez,
@@ -14,4 +14,9 @@ export function criarInimigo(mundo: Mundo, posicao: Posicao, tipo: TipoInimigo, 
     vida: { resta: resistenciaDe(tipo, chamados), protecao: 0 },
     aparencia: tipo,
   });
+  if (tipo !== "semeador") return;
+  // O semeador gira em volta do jogador, cospe bolotas e tem corpo sólido.
+  mundo.addComponent(inimigo, "orbita", { distancia: SEMEADOR.distancia });
+  mundo.addComponent(inimigo, "semeia", { falta: SEMEADOR.intervalo * 1.5, intervalo: SEMEADOR.intervalo });
+  mundo.addComponent(inimigo, "solido", true);
 }

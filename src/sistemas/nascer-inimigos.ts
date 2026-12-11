@@ -1,6 +1,6 @@
 import type { Posicao } from "../componentes/componentes";
 import { CHANCE_DE_LONGE, LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
-import { CORREDOR_NO_DUELO, sortearTipo } from "../calculo/inimigos";
+import { CORREDOR_NO_DUELO, SEMEADOR, sortearTipo, type TipoInimigo } from "../calculo/inimigos";
 import { criarInimigo } from "../entidades/inimigo";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
@@ -32,7 +32,7 @@ export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): vo
 
     if (mundo.with("persegue").size < MAXIMO) {
       const lugar = sortearLugar(sortear, jogador);
-      criarInimigo(mundo, lugar, sortearTipo(ninho.chamados, sortear()), ninho.chamados);
+      criarInimigo(mundo, lugar, escolherTipo(mundo, ninho.chamados, sortear()), ninho.chamados);
     }
     // Conta mesmo com a arena cheia, senão bastaria fugir para o jogo parar de ficar difícil.
     ninho.chamados += 1;
@@ -54,4 +54,13 @@ function sortearLugar(sortear: () => number, jogador: Posicao): Posicao {
   const dentro = ({ x, z }: Posicao) => Math.max(Math.abs(x), Math.abs(z)) <= LIMITE;
   const lugar = [em(1), em(-1)].find(dentro) ?? em(-1);
   return { x: Math.min(LIMITE, Math.max(-LIMITE, lugar.x)), z: Math.min(LIMITE, Math.max(-LIMITE, lugar.z)) };
+}
+
+/** Sorteia o tipo; o semeador só vem depois da primeira queda do chefe, e nunca passa do máximo. */
+function escolherTipo(mundo: Mundo, chamados: number, sorteio: number): TipoInimigo {
+  const derrotados = mundo.with("relogio").first?.relogio.derrotados ?? 0;
+  const tipo = sortearTipo(chamados, sorteio, derrotados);
+  if (tipo !== "semeador") return tipo;
+  const vivos = [...mundo.with("aparencia", "persegue")].filter((i) => i.aparencia === "semeador").length;
+  return vivos < SEMEADOR.maximo ? tipo : "comum";
 }

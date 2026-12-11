@@ -11,7 +11,7 @@ const ALCANCE_DA_BALA = 0.6;
 const SEGUNDOS_DE_PROTECAO = 1;
 
 /**
- * Tira vida do jogador tocado por um inimigo ou por uma bala e, sem vida, tira o jogador do jogo.
+ * Tira vida do jogador tocado por um inimigo, por uma bala ou por uma poça e, sem vida, tira o jogador do jogo.
  * Quem encosta no chefe é jogado para trás, mesmo protegido.
  */
 export function sistemaFerirJogador(mundo: Mundo, { dt }: Quadro): void {
@@ -20,7 +20,7 @@ export function sistemaFerirJogador(mundo: Mundo, { dt }: Quadro): void {
     vida.protecao = Math.max(0, vida.protecao - dt);
     if (jogador.empurrao) repelir(mundo, posicao, jogador.empurrao);
     const levouBala = gastarBalas(mundo, posicao);
-    if (vida.protecao > 0 || !(levouBala || temInimigoEncostado(mundo, posicao))) continue;
+    if (vida.protecao > 0 || !(levouBala || pisouNumaPoca(mundo, posicao) || temInimigoEncostado(mundo, posicao))) continue;
 
     vida.resta -= 1;
     vida.protecao = SEGUNDOS_DE_PROTECAO;
@@ -55,6 +55,14 @@ function gastarBalas(mundo: Mundo, lugar: Posicao): boolean {
     atingiu = true;
   }
   return atingiu;
+}
+
+/** Diz se o jogador está dentro de alguma poça de matéria vermelha. */
+function pisouNumaPoca(mundo: Mundo, lugar: Posicao): boolean {
+  for (const { poca, posicao } of mundo.with("poca", "posicao")) {
+    if (Math.hypot(posicao.x - lugar.x, posicao.z - lugar.z) <= poca.raio) return true;
+  }
+  return false;
 }
 
 function temInimigoEncostado(mundo: Mundo, lugar: Posicao): boolean {
