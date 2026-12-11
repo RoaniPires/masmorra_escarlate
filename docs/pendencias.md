@@ -17,3 +17,9 @@ As regras do jogo estão em `docs/jogo.md`.
 3. [x] Impacto: sons, inimigo estourando, tela tremendo
 4. [x] Chefe aos 2 minutos
 5. [x] Modelos 3D no lugar dos cubos: o Guardião (chefe), o Penitente (comum), o Querubim (corredor), o Sino (bruto), o Arcanista (jogador), a Estrela Arcana (tiro), o Olho Arrancado (bala do chefe) e a Centelha (gema)
+
+## Terceira versão
+
+1. [ ] Arena maior: o dobro, 48×48 casas, para começar (vai crescer mais)
+2. [ ] Inimigos nascem em volta do jogador: perto, logo fora da visão, e longe, no escuro
+3. [ ] Mapa no escuro: o jogador enxerga uma área quase do tamanho da tela, e o que ele já viu fica visível
