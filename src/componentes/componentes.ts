@@ -76,9 +76,35 @@ export interface Chefe {
 }
 
 /** Quem cospe solta uma roda de balas de tempos em tempos. Os dois tempos são em segundos. */
+export type Ataque = "roda" | "redemoinho";
+
 export interface Cuspe {
   falta: number;
   intervalo: number;
+  /** Os ataques que o chefe usa, em revezamento. Sem lista, só a roda. */
+  ataques?: readonly Ataque[];
+  /** Quantos ataques já fez: diz qual vem agora. */
+  vez?: number;
+}
+
+/** Um ataque em andamento, que solta balas aos poucos. */
+export interface Rajada {
+  /** Quantas levas faltam. */
+  resta: number;
+  /** Segundos até a próxima leva. */
+  falta: number;
+  /** Para onde aponta o primeiro braço agora. */
+  angulo: number;
+}
+
+/** A bala do redemoinho: se afasta do centro e gira em volta dele. */
+export interface Espiral {
+  x: number;
+  z: number;
+  /** Casas por segundo para fora. */
+  afasta: number;
+  /** Casas por segundo de lado, girando. */
+  gira: number;
 }
 
 export interface Relogio {
@@ -124,6 +150,8 @@ export interface Componentes {
   evento: Evento;
   chefe: Chefe;
   cuspe: Cuspe;
+  rajada: Rajada;
+  espiral: Espiral;
   /** Segundos que faltam para o chefe terminar de chegar. Enquanto existir, o jogo fica parado. */
   chegando: { falta: number };
   /** Marca o que fere o jogador ao encostar e some. */
