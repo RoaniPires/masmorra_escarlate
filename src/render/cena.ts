@@ -4,6 +4,7 @@ import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
 import { montarArena } from "./arena";
 import { criarCentelhas } from "./centelha/centelhas";
+import { criarCoracaoCaido } from "./coracao/caido";
 import { criarDisparos } from "./disparos/disparos";
 import { criarParticulas } from "./disparos/particulas";
 import { criarEstilhacos } from "./estilhacos";
@@ -51,6 +52,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const fumaca = criarParticulas(cena, 1200, false);
   const desenharDisparos = criarDisparos(cena, ambiente, brilho, fumaca);
   const desenharCentelhas = criarCentelhas(cena, ambiente, brilho);
+  const desenharCoracao = criarCoracaoCaido(cena, ambiente, brilho);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
@@ -121,6 +123,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     desenharArcanista(mundo, dt);
     desenharDisparos(mundo, dt);
     desenharCentelhas(mundo, dt);
+    desenharCoracao(mundo, dt);
     brilho.desenhar(dt);
     fumaca.desenhar(dt);
     desenharGuardiao(mundo, dt);
