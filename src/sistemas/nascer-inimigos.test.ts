@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { LIMITE } from "../calculo/arena";
+import { LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaNascerInimigos } from "./nascer-inimigos";
 
@@ -26,21 +26,34 @@ test("na hora certa nasce um", () => {
   expect(inimigos.size).toBe(1);
 });
 
-test.each([0, 0.3, 0.6, 0.99])("nasce encostado numa parede (sorteio %d)", (sorteio) => {
+function distancia(inimigos: ReturnType<typeof preparar>["inimigos"], jogador = { x: 0, z: 0 }) {
+  const [inimigo] = inimigos;
+  const { x, z } = inimigo?.posicao ?? jogador;
+  return Math.hypot(x - jogador.x, z - jogador.z);
+}
+
+test.each([0.3, 0.5, 0.99])("a maioria nasce perto, logo fora da visão (sorteio %d)", (sorteio) => {
   const { passar, inimigos } = preparar(0);
   passar(0.1, sorteio);
-  const [inimigo] = inimigos;
-  const { x, z } = inimigo?.posicao ?? { x: 0, z: 0 };
-  expect(Math.max(Math.abs(x), Math.abs(z))).toBe(LIMITE);
+  expect(distancia(inimigos)).toBeGreaterThanOrEqual(NASCE_PERTO.de);
+  expect(distancia(inimigos)).toBeLessThanOrEqual(NASCE_PERTO.ate);
 });
 
-test("não nasce em cima do jogador", () => {
-  // Com sorteio 0 o lugar seria este canto, onde o jogador está.
-  const canto = { x: -LIMITE, z: -LIMITE };
+test.each([0, 0.15, 0.29])("alguns nascem longe, no escuro (sorteio %d)", (sorteio) => {
+  const { passar, inimigos } = preparar(0);
+  passar(0.1, sorteio);
+  expect(distancia(inimigos)).toBeGreaterThanOrEqual(NASCE_LONGE.de);
+  expect(distancia(inimigos)).toBeLessThanOrEqual(NASCE_LONGE.ate);
+});
+
+test.each([0, 0.3, 0.6, 0.99])("com o jogador num canto, nasce dentro da arena e fora da visão (sorteio %d)", (sorteio) => {
+  const canto = { x: LIMITE, z: LIMITE };
   const { passar, inimigos } = preparar(0, canto);
-  passar(0.1, 0);
+  passar(0.1, sorteio);
   const [inimigo] = inimigos;
-  expect(inimigo?.posicao).toEqual({ x: LIMITE, z: LIMITE });
+  const { x, z } = inimigo?.posicao ?? canto;
+  expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThanOrEqual(LIMITE);
+  expect(distancia(inimigos, canto)).toBeGreaterThanOrEqual(NASCE_PERTO.de);
 });
 
 test("nasce cada vez mais rápido, até um mínimo", () => {
