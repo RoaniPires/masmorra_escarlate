@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { LORDE } from "../calculo/chefe";
 import { CHANCE_DE_CORACAO, ESCARAVELHO } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaAcertarInimigos } from "./acertar-inimigos";
@@ -187,4 +188,16 @@ test("quando a pá quebra, o escaravelho fica lento e sem pá", () => {
   const { besouro } = atirarNoEscaravelho({ x: 0, z: 1.2 }, { x: 0, z: -12 }, 1);
   expect(besouro.pa).toBeUndefined();
   expect(besouro.persegue).toBe(ESCARAVELHO.ferido);
+});
+
+test("o Lorde que cai deixa o Coração da Tormenta no lugar, que também é chefe", () => {
+  const mundo = criarMundo();
+  mundo.add({ tiro: true, posicao: { x: 2, z: 2 } });
+  mundo.add({ persegue: 1.6, raio: 1.4, posicao: { x: 2, z: 2 }, vida: { resta: 1, protecao: 0 }, chefe: { total: 300 }, lorde: { volta: 1 }, aparencia: "lorde" });
+  sistemaAcertarInimigos(mundo, quadro());
+  expect(mundo.with("lorde").size).toBe(0);
+  const coracao = mundo.with("coracaoTormenta", "chefe", "vida", "posicao").first;
+  expect(coracao?.coracaoTormenta).toEqual({ resta: LORDE.coracao.dura, total: 300, volta: 1 });
+  expect(coracao?.vida.resta).toBe(Math.round(300 * LORDE.coracao.fracao));
+  expect(coracao?.posicao).toEqual({ x: 2, z: 2 });
 });

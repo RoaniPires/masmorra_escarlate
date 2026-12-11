@@ -9,6 +9,9 @@ import { sistemaControlarJogador } from "./sistemas/controlar-jogador";
 import { sistemaDividir } from "./sistemas/dividir";
 import { sistemaEnvenenar } from "./sistemas/envenenar";
 import { sistemaInvestir } from "./sistemas/investir";
+import { sistemaBater } from "./sistemas/bater";
+import { sistemaCortar } from "./sistemas/cortar";
+import { sistemaGolpear } from "./sistemas/golpear";
 import { sistemaCuspirBalas } from "./sistemas/cuspir-balas";
 import { sistemaEscolherMelhoria } from "./sistemas/escolher-melhoria";
 import { sistemaFerirJogador } from "./sistemas/ferir-jogador";
@@ -37,6 +40,7 @@ export const agenda: readonly Sistema[] = [
   sistemaInvestir,
   sistemaAtirar,
   sistemaCuspirBalas,
+  sistemaGolpear,
   sistemaGirarBalas,
   sistemaSemear,
   sistemaColetarGemas,
@@ -49,6 +53,8 @@ export const agenda: readonly Sistema[] = [
   sistemaSepararInimigos,
   sistemaSegurarNasParedes,
   sistemaFerirJogador,
+  sistemaCortar,
+  sistemaBater,
   sistemaEnvenenar,
   sistemaVencer,
   sistemaSubirNivel,

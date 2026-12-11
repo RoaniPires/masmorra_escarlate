@@ -119,7 +119,7 @@ export interface Relogio {
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
 export interface Evento {
-  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura" | "semear" | "respingo" | "mitose" | "reflexo";
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura" | "semear" | "respingo" | "mitose" | "reflexo" | "corte" | "renascer";
   /** Com que cara era quem morreu. */
   quem?: Componentes["aparencia"] | undefined;
 }
@@ -170,6 +170,14 @@ export interface Componentes {
   pa: { resta: number; total: number };
   /** O tiro que bateu na pá e voltou: não acerta mais escaravelho nenhum. */
   refletido: true;
+  /** O Lorde do Instante: em que volta dos chefes ele veio. */
+  lorde: { volta: number };
+  /** Quem golpeia de tempos em tempos: segundos até o próximo golpe e entre um e outro. */
+  golpe: { falta: number; intervalo: number };
+  /** Um corte das foices descendo: para onde aponta, segundos até acertar e se é o eco. A posição é de onde sai. */
+  corte: { angulo: number; falta: number; eco: boolean };
+  /** O Coração da Tormenta: segundos até o Lorde voltar, a vida cheia do Lorde e a volta dele. */
+  coracaoTormenta: { resta: number; total: number; volta: number };
   /** Corpo sólido: não deixa o jogador passar por dentro. */
   solido: true;
   rajada: Rajada;
@@ -184,5 +192,5 @@ export interface Componentes {
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao" | "semeador" | "viva" | "escaravelho";
+  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao" | "semeador" | "viva" | "escaravelho" | "lorde" | "coracaoTormenta";
 }

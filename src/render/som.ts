@@ -64,6 +64,10 @@ const SONS: Record<Evento["tipo"], Nota[]> = {
   ],
   // Um tinido seco: o tiro bate na pá e volta.
   reflexo: [{ onda: "square", de: 1400, ate: 900, segundos: 0.08, volume: 0.05 }],
+  // O assobio das foices cortando o ar.
+  corte: [{ onda: "sawtooth", de: 900, ate: 120, segundos: 0.22, volume: 0.06 }],
+  // Um grave que sobe: o Lorde voltou.
+  renascer: [{ onda: "sawtooth", de: 60, ate: 220, segundos: 0.8, volume: 0.09 }],
   // Duas notas que sobem, doces: vida de volta.
   cura: [
     { onda: "sine", de: 660, ate: 660, segundos: 0.12, volume: 0.1 },

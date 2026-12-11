@@ -23,6 +23,11 @@ export function criarChefe(mundo: Mundo, posicao: Posicao, volta = 0): void {
   });
 }
 
+/** O Lorde do Instante. "volta" é o número do chefe (o mesmo que conta as voltas do Guardião). */
+export function criarLorde(mundo: Mundo, posicao: Posicao, volta: number, resta?: number): void {
+  mundo.add({ posicao, lorde: { volta }, vida: { resta: resta ?? 0, protecao: 0 } });
+}
+
 export function criarBala(mundo: Mundo, { x, z }: Posicao, angulo: number): void {
   const rapidez = 5;
   mundo.add({

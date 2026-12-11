@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { criarMundo } from "../mundo/mundo";
-import { criarChefe } from "./chefe";
+import { CHEGADA, LORDE } from "../calculo/chefe";
+import { criarChefe, criarLorde } from "./chefe";
 
 function chefe(volta: number) {
   const mundo = criarMundo();
@@ -21,4 +22,23 @@ test("a cada volta ataca mais vezes, até um limite", () => {
   expect(chefe(1)?.intervalo ?? 0).toBeLessThan(chefe(0)?.intervalo ?? 0);
   expect(chefe(2)?.intervalo ?? 0).toBeLessThan(chefe(1)?.intervalo ?? 0);
   expect(chefe(20)?.intervalo).toBeCloseTo(1.2);
+});
+
+test("o Lorde chega como chefe, sem cuspir, e golpeia", () => {
+  const mundo = criarMundo();
+  criarLorde(mundo, { x: 0, z: 0 }, 1);
+  const lorde = mundo.with("lorde", "chefe", "vida", "golpe", "chegando", "persegue").first;
+  expect(lorde?.chegando.falta).toBe(CHEGADA);
+  expect(lorde?.vida.resta).toBe(lorde?.chefe.total);
+  expect(lorde?.cuspe).toBeUndefined();
+  expect(lorde?.aparencia).toBe("lorde");
+  expect(LORDE.eco).toBeGreaterThan(0);
+});
+
+test("o Lorde que volta do coração chega com a vida que lhe deram, sem cerimônia", () => {
+  const mundo = criarMundo();
+  criarLorde(mundo, { x: 0, z: 0 }, 1, 50);
+  const lorde = mundo.with("lorde", "vida").first;
+  expect(lorde?.vida.resta).toBe(50);
+  expect(lorde?.chegando).toBeUndefined();
 });

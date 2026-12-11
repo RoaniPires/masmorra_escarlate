@@ -24,3 +24,27 @@ export function ataquesDaVolta(volta: number): readonly Ataque[] {
 export function intervaloDoCuspe(volta: number): number {
   return Math.max(1.2, 2.2 * 0.85 ** volta);
 }
+
+/**
+ * O Lorde do Instante, o segundo chefe: vem nas voltas ímpares, revezando com o Guardião.
+ * Golpeia com as foices num leque à frente, e um eco repete o mesmo golpe, do mesmo lugar, um
+ * instante depois. Quando cai, fica o Coração da Tormenta: se não for destruído a tempo, ele volta.
+ */
+export const LORDE = {
+  /** O corte: alcance em casas, meia abertura do leque em radianos e quanto ele demora a descer. */
+  corte: { alcance: 4, abertura: 0.9, preparo: 0.45 },
+  /** Segundos entre o golpe e o eco dele. */
+  eco: 1,
+  /** O coração: quantos segundos ele dá ao jogador e quanto aguenta, em fração da vida do Lorde. */
+  coracao: { dura: 12, fracao: 0.4 },
+};
+
+/** Diz se o chefe de número "chamados" (0 é o primeiro) é o Lorde. */
+export function vezDoLorde(chamados: number): boolean {
+  return chamados < 0;
+}
+
+/** Segundos entre um golpe do Lorde e outro, conforme a volta. */
+export function intervaloDoGolpe(volta: number): number {
+  return volta * 0;
+}

@@ -76,3 +76,15 @@ test("o chefe que volta é mais forte", () => {
   expect(terceiro.chefes.first?.chefe.total ?? 0).toBeGreaterThan(primeiro.chefes.first?.chefe.total ?? 0);
   expect(terceiro.relogio.chefes).toBe(3);
 });
+
+test("o segundo chefe é o Lorde do Instante; o terceiro, o Guardião de novo", () => {
+  const segundo = preparar(120);
+  segundo.relogio.chefes = 1;
+  segundo.passar(0.1);
+  expect(segundo.mundo.with("lorde").size).toBe(1);
+  const terceiro = preparar(120);
+  terceiro.relogio.chefes = 2;
+  terceiro.passar(0.1);
+  expect(terceiro.mundo.with("lorde").size).toBe(0);
+  expect(terceiro.mundo.with("cuspe").size).toBe(1);
+});
