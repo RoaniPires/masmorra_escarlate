@@ -7,6 +7,7 @@ import { criarEstilhacos } from "./estilhacos";
 import { criarGuardiao } from "./guardiao/guardiao";
 import { criarPenitentes } from "./penitente/penitentes";
 import { criarQuerubins } from "./querubim/querubins";
+import { criarSinos } from "./sino/sinos";
 import { criarTremor } from "./tremor";
 
 /** Onde a câmera fica em relação ao jogador: acima e um pouco para trás. */
@@ -40,6 +41,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const ambiente = criarAmbiente(tela);
   const desenharPenitentes = criarPenitentes(cena, ambiente);
   const desenharQuerubins = criarQuerubins(cena);
+  const desenharSinos = criarSinos(cena, ambiente);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
@@ -74,6 +76,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     estilhacos.desenhar(mundo, dt);
     desenharPenitentes(mundo, dt);
     desenharQuerubins(mundo, dt);
+    desenharSinos(mundo, dt);
     desenharGuardiao(mundo, dt);
     for (const { posicao } of mundo.with("jogador", "posicao")) {
       heroi.x = posicao.x;
