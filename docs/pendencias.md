@@ -26,3 +26,4 @@ As regras do jogo estão em `docs/jogo.md`.
 4. [x] O chefe vem para cima sem parar e, quando encosta no jogador, joga-o para longe, ferido
 5. [x] Durante o duelo com o chefe nascem corredores, um a cada 0,6 s
 6. [x] Corações: os perdidos ficam ocos no painel, a melhoria aumenta o máximo e, raramente, um monstro deixa um coração
+7. [x] O chefe anda sempre no ritmo dele, sem acelerar com a partida (issue #1)
