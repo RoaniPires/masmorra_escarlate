@@ -1,9 +1,10 @@
-import { DirectionalLight, HemisphereLight, InstancedMesh, MathUtils, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { DirectionalLight, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
 import { montarArena } from "./arena";
 import { criarCorpos } from "./corpos";
+import { criarDisparos } from "./disparos/disparos";
 import { criarEstilhacos } from "./estilhacos";
 import { criarGuardiao } from "./guardiao/guardiao";
 import { criarPenitentes } from "./penitente/penitentes";
@@ -44,6 +45,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharQuerubins = criarQuerubins(cena);
   const desenharSinos = criarSinos(cena, ambiente);
   const desenharArcanista = criarArcanista(cena, tela);
+  const desenharDisparos = criarDisparos(cena, ambiente);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
@@ -94,6 +96,13 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
           objeto.count = 0;
         });
       }
+      const { geometry } = objeto instanceof Mesh ? objeto : { geometry: null };
+      if (geometry instanceof InstancedBufferGeometry && geometry.instanceCount === 0) {
+        geometry.instanceCount = 1;
+        devolver.push(() => {
+          geometry.instanceCount = 0;
+        });
+      }
     });
     tela.render(cena, camera);
     for (const voltar of devolver) voltar();
@@ -106,6 +115,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     desenharQuerubins(mundo, dt);
     desenharSinos(mundo, dt);
     desenharArcanista(mundo, dt);
+    desenharDisparos(mundo, dt);
     desenharGuardiao(mundo, dt);
     for (const { posicao } of mundo.with("jogador", "posicao")) {
       heroi.x = posicao.x;
