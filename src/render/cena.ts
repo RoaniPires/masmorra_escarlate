@@ -3,6 +3,7 @@ import type { MundoLeitura } from "../mundo/mundo";
 import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
 import { montarArena } from "./arena";
+import { criarAr } from "./ar";
 import { criarParedes } from "./paredes/paredes";
 import { luzesDasTochas, planejarParedes } from "./paredes/plano";
 import { criarChao } from "./chao";
@@ -54,7 +55,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const paredes = criarParedes(plano, limpeza, ambiente);
   const limpar = criarLimpeza(limpeza, ceu, sol);
   // A arena é maior que a área da sombra: o sol acompanha a câmera (veja o fim de "desenhar").
-  cena.add(ceu, sol, sol.target, montarArena(chao, paredes.grupo), ...criarRestos(METADE * 2, limpeza, ambiente));
+  cena.add(ceu, sol, sol.target, montarArena(chao, paredes.grupo), ...criarRestos(METADE * 2, limpeza, ambiente), criarAr(limpeza, paredes.foco));
 
   const estilhacos = criarEstilhacos(cena);
   const tremor = criarTremor(camera);
