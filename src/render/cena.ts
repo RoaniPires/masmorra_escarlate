@@ -1,8 +1,10 @@
-import { DirectionalLight, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { DirectionalLight, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
 import { montarArena } from "./arena";
+import { criarParedes } from "./paredes/paredes";
+import { luzesDasTochas, planejarParedes } from "./paredes/plano";
 import { criarChao } from "./chao";
 import { criarLimpeza } from "./limpeza";
 import { criarRestos } from "./restos";
@@ -47,11 +49,12 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   sol.shadow.mapSize.set(SOMBRA, SOMBRA);
   const ceu = new HemisphereLight("#c9b0c9", "#3a2026", 1.5);
   const ambiente = criarAmbiente(tela);
-  const { chao, limpeza } = criarChao(METADE * 2, ambiente);
-  const pedra = new MeshStandardMaterial({ roughness: 0.9 });
-  const limpar = criarLimpeza(limpeza, pedra, ceu, sol);
+  const plano = planejarParedes(METADE);
+  const { chao, limpeza } = criarChao(METADE * 2, ambiente, luzesDasTochas(plano));
+  const paredes = criarParedes(plano, limpeza, ambiente);
+  const limpar = criarLimpeza(limpeza, ceu, sol);
   // A arena é maior que a área da sombra: o sol acompanha a câmera (veja o fim de "desenhar").
-  cena.add(ceu, sol, sol.target, montarArena(chao, pedra), ...criarRestos(METADE * 2, limpeza, ambiente));
+  cena.add(ceu, sol, sol.target, montarArena(chao, paredes.grupo), ...criarRestos(METADE * 2, limpeza, ambiente));
 
   const estilhacos = criarEstilhacos(cena);
   const tremor = criarTremor(camera);
@@ -166,6 +169,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     foco.x = MathUtils.lerp(heroi.x, palco.x, desvio);
     foco.z = MathUtils.lerp(heroi.z, palco.z, desvio);
     camera.position.set(foco.x, CAMERA.y, foco.z + CAMERA.z);
+    paredes.foco.set(heroi.x, 0, heroi.z);
     camera.lookAt(foco.x, 0.5, foco.z);
     sol.position.set(foco.x + 6, 14, foco.z + 4);
     sol.target.position.set(foco.x, 0, foco.z);

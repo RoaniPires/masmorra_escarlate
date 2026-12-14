@@ -1,26 +1,13 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PointLight } from "three";
 import { METADE } from "../calculo/arena";
+import { ALTURA } from "./paredes/plano";
 
-/** Chão, quatro paredes e uma tocha em cada canto. A pedra das paredes muda de cor com a limpeza. */
-export function montarArena(chao: Mesh, pedra: MeshStandardMaterial): Group {
+/** Chão, paredes e uma tocha no alto de cada canto: as únicas luzes de verdade da arena. */
+export function montarArena(chao: Mesh, paredes: Group): Group {
   const arena = new Group();
-  arena.add(chao);
-
-  const comprimento = METADE * 2 + 2;
+  arena.add(chao, paredes);
   const borda = METADE + 0.5;
-  for (const lado of [-1, 1]) {
-    // A parede de baixo é mais baixa para não tampar o jogador.
-    const altura = lado === 1 ? 0.6 : 2;
-    const horizontal = new Mesh(new BoxGeometry(comprimento, altura, 1), pedra);
-    horizontal.position.set(0, altura / 2, lado * borda);
-    const vertical = new Mesh(new BoxGeometry(1, 1.2, comprimento), pedra);
-    vertical.position.set(lado * borda, 0.6, 0);
-    for (const parede of [horizontal, vertical]) {
-      parede.receiveShadow = true;
-      arena.add(parede);
-    }
-    arena.add(montarTocha(-borda, altura, lado * borda), montarTocha(borda, altura, lado * borda));
-  }
+  for (const x of [-borda, borda]) for (const z of [-borda, borda]) arena.add(montarTocha(x, ALTURA, z));
   return arena;
 }
 

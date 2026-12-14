@@ -2,7 +2,7 @@
 
 | Assunto | Regra |
 | --- | --- |
-| Arena | Fechada e quadrada, com paredes, de 96×96 casas: bem maior que a tela, uns 16 s para cruzar de ponta a ponta |
+| Arena | Fechada e quadrada, de 96×96 casas: bem maior que a tela, uns 16 s para cruzar de ponta a ponta. As quatro paredes têm a mesma altura, com pilares, trechos desabados, tochas, correntes, estandartes e cristais da Tormenta; onde a parede da frente esconderia o herói, ela se abre em pontilhado |
 | Tormenta na arena | A arena começa tomada pela Tormenta: lajes rachadas e lascadas, algumas faltando, limo rubro nas juntas, sangue seco e poças de sangue. A cada chefe derrotado a Tormenta recua um passo, numa onda que sai de onde ele caiu; com 4 chefes derrotados a arena vira uma masmorra limpa, de pedra cinza, musgo e água. Só muda o desenho: as regras são as mesmas |
 | Nascimento | Os inimigos nascem em volta do jogador: a maioria perto, logo fora da visão, e alguns longe, para quem anda pelo mapa ir topando com eles |
 | Câmera | Inclinada, seguindo o jogador |

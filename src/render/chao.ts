@@ -94,8 +94,10 @@ export interface Limpeza {
   uOnda: { value: Vector3 };
 }
 
-/** O chão de lajes numa peça só, do tamanho da arena. */
-export function criarChao(lado: number, ambiente: Texture): { chao: Mesh; limpeza: Limpeza } {
+/** O chão de lajes numa peça só, do tamanho da arena. "luzes" são onde as tochas pintam o chão. */
+export function criarChao(lado: number, ambiente: Texture, luzes: { x: number; z: number }[]): { chao: Mesh; limpeza: Limpeza } {
+  const n = Math.max(1, luzes.length);
+  const lista = (luzes.length > 0 ? luzes : [{ x: 999, z: 999 }]).map((l) => `vec2(${l.x.toFixed(2)}, ${l.z.toFixed(2)})`).join(", ");
   const forma = new PlaneGeometry(lado, lado).rotateX(-Math.PI / 2);
   const material = new MeshStandardMaterial({ color: "#ffffff", roughness: 0.92, envMap: ambiente, envMapIntensity: 0.8 });
   const limpeza: Limpeza = { uT: { value: 0 }, uDe: { value: 0 }, uPara: { value: 0 }, uEstilo: { value: 0 }, uOnda: { value: new Vector3() } };
@@ -109,7 +111,7 @@ export function criarChao(lado: number, ambiente: Texture): { chao: Mesh; limpez
       .replace("#include <common>", "#include <common>\nvarying vec2 vLaje;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLaje = (modelMatrix * vec4(position, 1.)).xz;");
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\n" + FRAG_TOPO)
+      .replace("#include <common>", "#include <common>\n" + FRAG_TOPO + `\nconst vec2 TOCHAS_[${n}] = vec2[](${lista});`)
       .replace("#include <color_fragment>", "#include <color_fragment>\n" + FRAG_COR)
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + FRAG_NORMAL)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
@@ -117,7 +119,14 @@ export function criarChao(lado: number, ambiente: Texture): { chao: Mesh; limpez
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         // O limo da Tormenta brilha fraco; a frente da onda de limpeza acende ao passar.
         totalEmissiveRadiance += vec3(.35, .01, .01) * faixa_ * cresce_ * (1. - L_) * (.25 + .15 * sin(uT * 2. + vLaje.x));
-        totalEmissiveRadiance += mix(vec3(1., .8, .5), vec3(.7, 1., .6), uEstilo) * borda_ * .6;`);
+        totalEmissiveRadiance += mix(vec3(1., .8, .5), vec3(.7, 1., .6), uEstilo) * borda_ * .6;
+        // A luz das tochas da parede, pintada no chão: uma mancha quente que tremula embaixo de cada uma.
+        float tocha_ = 0.;
+        for (int k = 0; k < ${n}; k++) {
+          vec2 d_ = vLaje - TOCHAS_[k];
+          tocha_ += exp(-dot(d_, d_) / 3.5) * (.85 + .15 * sin(uT * 13. + float(k) * 7.) * sin(uT * 7.3 + float(k)));
+        }
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .5, .2) * tocha_ * 2.2;`);
   };
   material.customProgramCacheKey = () => "chao-tormenta";
   const chao = new Mesh(forma, material);

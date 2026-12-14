@@ -37,3 +37,4 @@ As regras do jogo estão em `docs/jogo.md`.
 15. [x] Arena maior de novo: 96×96 casas
 16. [x] A Tormenta recua da arena a cada chefe derrotado, com lajes rachadas, limo e poças (issue #3)
 17. [x] Restos pelo chão: ossos, crânios, pedras, espadas e escudos quebrados, sujos de sangue até a arena ser limpa (issue #3)
+18. [x] Paredes vivas: todas da mesma altura, pedra por pedra, pilares (alguns tombados), trechos desabados, tochas, correntes, estandartes e cristais da Tormenta; a parede da frente se abre onde esconderia o herói (issue #3)
