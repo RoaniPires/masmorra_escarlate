@@ -8,7 +8,7 @@
 | Dano | O inimigo tira vida ao encostar; depois disso o jogador fica 1 segundo sem levar dano |
 | Dificuldade | Com o tempo, os inimigos nascem em maior número, correm mais e aguentam mais tiros |
 | Nível | Inimigo morto deixa uma gema; juntando o bastante, o jogo para e o jogador escolhe 1 de 3 melhorias |
-| Vida | Começa com 5 corações; os perdidos ficam ocos no painel. Faltando vida, um monstro morto pode deixar, bem raramente, um coração no lugar das gemas, que devolve 1; nunca há dois no chão |
+| Vida | Começa com 5 corações; os perdidos ficam ocos no painel. Faltando vida, um monstro morto pode deixar, bem raramente, um coração no lugar das gemas, que devolve 1 (3 em cada 100 mortes); nunca há dois no chão, e entre um e outro passam pelo menos 20 segundos de partida |
 | Melhorias | Atirar mais rápido, andar mais rápido, mais um coração (para sempre), mais tiros por vez, puxar gemas de mais longe |
 | Inimigos | Comum; corredor, rápido e morto com um tiro; bruto, lento, resistente e que deixa 3 gemas |
 | Semeador | Depois que o primeiro chefe cai, às vezes nasce o Semeador (no máximo 3 vivos): rápido e resistente, gira em volta do jogador a 7 casas e cospe uma bolota por segundo, mirando onde ele vai estar; a bolota deixa uma poça que fere por 4 segundos. Tem corpo sólido e fere ao encostar |

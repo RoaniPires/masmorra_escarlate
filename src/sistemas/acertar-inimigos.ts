@@ -1,5 +1,5 @@
 import { LORDE } from "../calculo/chefe";
-import { AGUA_VIVA, CHANCE_DE_CORACAO, ESCARAVELHO, ULTIMO_TAMANHO } from "../calculo/inimigos";
+import { AGUA_VIVA, CHANCE_DE_CORACAO, ESCARAVELHO, ESPERA_DO_CORACAO, ULTIMO_TAMANHO } from "../calculo/inimigos";
 import type { Componentes } from "../componentes/componentes";
 import { criarCoracao } from "../entidades/coracao";
 import { criarGema } from "../entidades/gema";
@@ -35,7 +35,11 @@ export function sistemaAcertarInimigos(mundo: Mundo, { sortear }: Quadro): void 
         break;
       }
       const { x: gemaX, z: gemaZ } = inimigo.posicao;
-      if (podeCair(mundo) && sortear() < CHANCE_DE_CORACAO) criarCoracao(mundo, { x: gemaX, z: gemaZ });
+      if (podeCair(mundo) && sortear() < CHANCE_DE_CORACAO) {
+        criarCoracao(mundo, { x: gemaX, z: gemaZ });
+        const relogio = mundo.with("relogio").first?.relogio;
+        if (relogio) relogio.ultimoCoracao = relogio.segundos;
+      }
       else for (let i = 0; i < (inimigo.recompensa ?? 1); i++) criarGema(mundo, { x: gemaX + i * 0.3, z: gemaZ });
       avisar(mundo, { tipo: "morte", quem: inimigo.aparencia }, inimigo.posicao);
       // O Lorde que cai deixa no lugar o Coração da Tormenta, que segura a luta até ser destruído.
@@ -97,9 +101,11 @@ function gastarPa(mundo: Mundo, inimigo: Partial<Componentes>): void {
   inimigo.persegue = ESCARAVELHO.ferido;
 }
 
-/** Só cai coração se falta vida ao jogador e não há outro no chão. */
+/** Só cai coração se falta vida ao jogador, não há outro no chão e já passou a espera desde o último. */
 function podeCair(mundo: Mundo): boolean {
   const vida = mundo.with("jogador", "vida").first?.vida;
   if (vida?.maximo === undefined || vida.resta >= vida.maximo) return false;
+  const relogio = mundo.with("relogio").first?.relogio;
+  if (relogio?.ultimoCoracao !== undefined && relogio.segundos - relogio.ultimoCoracao < ESPERA_DO_CORACAO) return false;
   return mundo.with("coracao").size === 0;
 }
