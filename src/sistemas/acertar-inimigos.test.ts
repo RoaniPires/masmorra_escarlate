@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { LORDE } from "../calculo/chefe";
-import { CHANCE_DE_CORACAO, ESCARAVELHO } from "../calculo/inimigos";
+import { CHANCE_DE_CORACAO, ESCARAVELHO, ESPERA_DO_CORACAO } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaAcertarInimigos } from "./acertar-inimigos";
 
@@ -200,4 +200,29 @@ test("o Lorde que cai deixa o Coração da Tormenta no lugar, que também é che
   expect(coracao?.coracaoTormenta).toEqual({ resta: LORDE.coracao.dura, total: 300, volta: 1 });
   expect(coracao?.vida.resta).toBe(Math.round(300 * LORDE.coracao.fracao));
   expect(coracao?.posicao).toEqual({ x: 2, z: 2 });
+});
+
+function matarComRelogio(ultimoCoracao?: number) {
+  const mundo = criarMundo();
+  const relogio = { segundos: 100, chefes: 0, derrotados: 0, proximoChefe: 120, ...(ultimoCoracao === undefined ? {} : { ultimoCoracao }) };
+  mundo.add({ relogio });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 9, z: 9 }, vida: { resta: 3, maximo: 5, protecao: 0 } });
+  mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0.4, z: 0 }, recompensa: 3 });
+  sistemaAcertarInimigos(mundo, quadro(0));
+  return { relogio, coracoes: mundo.with("coracao").size };
+}
+
+test("um coração não cai antes de passar a espera desde o último", () => {
+  expect(matarComRelogio(100 - ESPERA_DO_CORACAO + 1).coracoes).toBe(0);
+});
+
+test("passada a espera, pode cair de novo, e o relógio anota quando", () => {
+  const { relogio, coracoes } = matarComRelogio(100 - ESPERA_DO_CORACAO - 1);
+  expect(coracoes).toBe(1);
+  expect(relogio.ultimoCoracao).toBe(100);
+});
+
+test("o primeiro coração da partida não espera nada", () => {
+  expect(matarComRelogio().coracoes).toBe(1);
 });

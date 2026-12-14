@@ -101,6 +101,9 @@ export const ESCARAVELHO = {
 /** Chance de um monstro morto deixar um coração no lugar das gemas, se faltar vida ao jogador. */
 export const CHANCE_DE_CORACAO = 0.03;
 
+/** Segundos de partida entre um coração e outro: nunca caem em sequência. */
+export const ESPERA_DO_CORACAO = 20;
+
 /** Durante a luta com o chefe, de quantos em quantos segundos nasce um corredor. */
 export const CORREDOR_NO_DUELO = 0.6;
 

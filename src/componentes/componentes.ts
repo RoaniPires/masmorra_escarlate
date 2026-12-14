@@ -115,6 +115,8 @@ export interface Relogio {
   derrotados: number;
   /** Em que segundo vem o próximo chefe. Infinito enquanto o atual não cair. */
   proximoChefe: number;
+  /** Em que segundo caiu o último coração, se já caiu algum. */
+  ultimoCoracao?: number;
 }
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
