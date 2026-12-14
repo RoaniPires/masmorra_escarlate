@@ -1,8 +1,11 @@
-import { DirectionalLight, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { DirectionalLight, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
 import { montarArena } from "./arena";
+import { criarChao } from "./chao";
+import { criarLimpeza } from "./limpeza";
+import { METADE } from "../calculo/arena";
 import { criarCentelhas } from "./centelha/centelhas";
 import { criarCoracaoCaido } from "./coracao/caido";
 import { criarDisparos } from "./disparos/disparos";
@@ -42,12 +45,15 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   for (const lado of ["right", "top"] as const) sol.shadow.camera[lado] = 18;
   sol.shadow.mapSize.set(SOMBRA, SOMBRA);
   const ceu = new HemisphereLight("#c9b0c9", "#3a2026", 1.5);
+  const ambiente = criarAmbiente(tela);
+  const { chao, limpeza } = criarChao(METADE * 2, ambiente);
+  const pedra = new MeshStandardMaterial({ roughness: 0.9 });
+  const limpar = criarLimpeza(limpeza, pedra, ceu, sol);
   // A arena é maior que a área da sombra: o sol acompanha a câmera (veja o fim de "desenhar").
-  cena.add(ceu, sol, sol.target, montarArena());
+  cena.add(ceu, sol, sol.target, montarArena(chao, pedra));
 
   const estilhacos = criarEstilhacos(cena);
   const tremor = criarTremor(camera);
-  const ambiente = criarAmbiente(tela);
   const desenharPenitentes = criarPenitentes(cena, ambiente);
   const desenharQuerubins = criarQuerubins(cena);
   const desenharSinos = criarSinos(cena, ambiente);
@@ -126,6 +132,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   }
 
   return (mundo, dt) => {
+    limpar(mundo, dt);
     estilhacos.desenhar(mundo, dt);
     desenharPenitentes(mundo, dt);
     desenharQuerubins(mundo, dt);

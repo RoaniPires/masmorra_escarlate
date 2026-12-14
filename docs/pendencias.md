@@ -35,3 +35,4 @@ As regras do jogo estão em `docs/jogo.md`.
 13. [x] O Escaravelho tomba de costas e vira cinza ao morrer
 14. [x] Corações: pelo menos 20 s de partida entre um e outro
 15. [x] Arena maior de novo: 96×96 casas
+16. [x] A Tormenta recua da arena a cada chefe derrotado, com lajes rachadas, limo e poças (issue #3)
