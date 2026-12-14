@@ -2,7 +2,7 @@
 
 | Assunto | Regra |
 | --- | --- |
-| Arena | Fechada e quadrada, com paredes, bem maior que a tela |
+| Arena | Fechada e quadrada, com paredes, de 96×96 casas: bem maior que a tela, uns 16 s para cruzar de ponta a ponta |
 | Nascimento | Os inimigos nascem em volta do jogador: a maioria perto, logo fora da visão, e alguns longe, para quem anda pelo mapa ir topando com eles |
 | Câmera | Inclinada, seguindo o jogador |
 | Dano | O inimigo tira vida ao encostar; depois disso o jogador fica 1 segundo sem levar dano |

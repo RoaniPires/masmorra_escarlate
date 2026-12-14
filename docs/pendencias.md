@@ -32,3 +32,6 @@ As regras do jogo estão em `docs/jogo.md`.
 10. [x] A Água-Viva Rubra, segundo monstro novo: veneno por perto e divisão ao morrer (issue #2)
 11. [x] O Escaravelho Rubro, terceiro monstro novo: empurra e devolve os tiros com a pá (issue #2)
 12. [x] O Lorde do Instante, chefe novo: golpe com eco e Coração da Tormenta (issue #2)
+13. [x] O Escaravelho tomba de costas e vira cinza ao morrer
+14. [x] Corações: pelo menos 20 s de partida entre um e outro
+15. [x] Arena maior de novo: 96×96 casas
