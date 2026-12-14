@@ -224,8 +224,8 @@ export function esculpirEscudo() {
 }
 
 const DOBRAR = `
-attribute vec2 aPeca, aLado; attribute float aRegiao; attribute vec4 aEstado, aEscudo; uniform float uT;
-varying float vBrilho, vPeca, vFerido, vClarao, vQuebra, vAbre; varying vec3 vLocal; varying vec2 vImpacto;
+attribute vec2 aPeca, aLado; attribute float aRegiao, aMorte; attribute vec4 aEstado, aEscudo; uniform float uT;
+varying float vBrilho, vPeca, vFerido, vClarao, vQuebra, vAbre, vMorte; varying vec3 vLocal; varying vec2 vImpacto;
 void dobrar(inout vec3 p, inout vec3 n) {
   float reg = floor(aRegiao + .5), t = uT + aEstado.x * 20., anda = aEstado.y, empurra = aEstado.z, ferido = aEstado.w;
   vPeca = floor(aPeca.x + .5); vLocal = p; vFerido = ferido; vClarao = aEscudo.x; vQuebra = aEscudo.y; vImpacto = aEscudo.zw;
@@ -263,11 +263,28 @@ void dobrar(inout vec3 p, inout vec3 n) {
   #ifdef ESCUDO_
     float q = vQuebra; p.y -= q * q * 1.2; p.z += q * .8; p.x *= 1. + q * .2;
   #endif
+  // Morrer: as pernas se encolhem tremendo, as antenas caem e ele tomba de costas.
+  float m = aMorte; vMorte = m;
+  if (m > 0.) {
+    float encolhe = smoothstep(0., .45, m), treme = 1. - smoothstep(.35, .7, m);
+    if (reg == 1.) {
+      p = mix(p, vec3(sign(p.x) * .55, .5, p.z * .6), encolhe * aLado.y * .8);
+      p.y += encolhe * .3 * aLado.y;
+      p.x += sin(t * 45. + aLado.x * 3. + p.z * 9.) * .04 * aLado.y * treme;
+    }
+    if (reg == 4.) p.y -= encolhe * .3 * aLado.y;
+    float tomba = smoothstep(.25, .65, m);
+    float a = tomba * 2.7, c = cos(a), s = sin(a);
+    vec3 q = p - vec3(0., .45, 0.);
+    q.xy = mat2(c, s, -s, c) * q.xy;
+    p = q + vec3(0., .45 + tomba * .4, 0.);
+    n.xy = mat2(c, s, -s, c) * n.xy;
+  }
 }
 `;
 
 const ACABAMENTO = `
-varying float vBrilho, vPeca, vFerido, vClarao, vQuebra, vAbre; varying vec3 vLocal; varying vec2 vImpacto;
+varying float vBrilho, vPeca, vFerido, vClarao, vQuebra, vAbre, vMorte; varying vec3 vLocal; varying vec2 vImpacto;
 uniform float uT;
 float s3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float grao3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -294,6 +311,9 @@ function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string, 
     s.fragmentShader = def + ACABAMENTO + s.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
       // A peça vem interpolada: arredonda antes de comparar.
       float pc_ = floor(vPeca + .5);
+      // Depois de tombar, vira brasa e cinza.
+      float cinza_ = grao3(vLocal * 10.), some_ = clamp((vMorte - .6) / .4, 0., 1.);
+      if (cinza_ < some_) discard;
       #ifdef ESCUDO_
         if (s3(floor(vLocal * 9.)) < (vQuebra - .25) * 1.5) discard;
       #endif`);
@@ -314,6 +334,7 @@ function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string, 
         metalnessFactor = brilhante_ > .5 ? .25 : pc_ == 2. || pc_ == 6. ? .3 : 0.;`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         totalEmissiveRadiance += vec3(1., .25, .1) * vBrilho;
+        totalEmissiveRadiance += vec3(1., .3, .08) * 3. * some_ * step(cinza_, some_ + .08);
         if (brilhante_ > .5) {
           float borda_ = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.);
           totalEmissiveRadiance += vec3(.4, .03, .06) * borda_ * .3;
@@ -339,8 +360,9 @@ function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string, 
 export function criarEscaravelhos(quantos: number, relogio: Relogio, ambiente: T.Texture) {
   const estado = new T.InstancedBufferAttribute(new Float32Array(quantos * 4), 4);
   const escudo = new T.InstancedBufferAttribute(new Float32Array(quantos * 4), 4);
+  const morte = new T.InstancedBufferAttribute(new Float32Array(quantos), 1);
   const malhas = [esculpirCorpo(), esculpirEscudo()].map((g, i) => {
-    g.setAttribute("aEstado", estado); g.setAttribute("aEscudo", escudo);
+    g.setAttribute("aEstado", estado); g.setAttribute("aEscudo", escudo); g.setAttribute("aMorte", morte);
     const mat = new T.MeshStandardMaterial({ vertexColors: true, envMap: ambiente, envMapIntensity: 1.1, side: T.DoubleSide });
     const som = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
     ligar(mat, relogio, false, "escaravelho" + i, i === 1); ligar(som, relogio, true, "escaravelho-sombra" + i, i === 1);
@@ -348,5 +370,5 @@ export function criarEscaravelhos(quantos: number, relogio: Relogio, ambiente: T
     malha.customDepthMaterial = som; malha.castShadow = true; malha.receiveShadow = i === 0; malha.frustumCulled = false;
     return malha;
   });
-  return { malhas, estado, escudo };
+  return { malhas, estado, escudo, morte };
 }

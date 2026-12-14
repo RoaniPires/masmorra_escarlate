@@ -9,14 +9,17 @@ const MAXIMO = 4;
 /** Segundos do empurrão e da pá caindo. */
 const EMPURRAO = 0.55;
 const QUEDA = 1.4;
+/** Segundos para encolher as pernas, tombar de costas e virar cinza. */
+const MORTE = 1.8;
 const VIRADA = 10;
 
-interface Besouro { giro: number; sorte: number; anda: number; empurra: number; recarga: number; ferido: number; quebra: number; clarao: number; ix: number; iy: number; tinhaPa: boolean }
+interface Besouro { x: number; z: number; morte: number; giro: number; sorte: number; anda: number; empurra: number; recarga: number; ferido: number; quebra: number; clarao: number; ix: number; iy: number; tinhaPa: boolean }
 
 /** Desenha os escaravelhos. Devolve a função que os atualiza a cada quadro. */
 export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Particulas): (mundo: MundoLeitura, dt: number) => void {
   const relogio = { value: 0 };
-  const { malhas, estado, escudo } = montar(MAXIMO, relogio, ambiente);
+  const { malhas, estado, escudo, morte } = montar(MAXIMO, relogio, ambiente);
+  let morrendo: Besouro[] = [];
   for (const malha of malhas) {
     malha.count = 0;
     cena.add(malha);
@@ -42,6 +45,14 @@ export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Partic
     }
   }
 
+  function pintar(i: number, b: Besouro): void {
+    matriz.compose(lugar.set(b.x, 0, b.z), rotacao.setFromAxisAngle(eixo, b.giro), um);
+    for (const malha of malhas) malha.setMatrixAt(i, matriz);
+    estado.setXYZW(i, b.sorte, b.anda, Math.max(0, b.empurra), b.ferido);
+    escudo.setXYZW(i, b.clarao, b.quebra, b.ix, b.iy);
+    morte.setX(i, b.morte);
+  }
+
   return (mundo, dt) => {
     relogio.value += dt;
     const [jogador] = mundo.with("jogador", "posicao");
@@ -55,9 +66,11 @@ export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Partic
       const { escaravelho, posicao, velocidade, pa } = entidade;
       let b = vivos.get(entidade);
       if (!b) {
-        b = { giro: escaravelho.rumo, sorte: Math.random(), anda: 0, empurra: -1, recarga: 0, ferido: pa ? 0 : 1, quebra: pa ? 0 : 1, clarao: 0, ix: 0, iy: 0.75, tinhaPa: pa !== undefined };
+        b = { x: posicao.x, z: posicao.z, morte: 0, giro: escaravelho.rumo, sorte: Math.random(), anda: 0, empurra: -1, recarga: 0, ferido: pa ? 0 : 1, quebra: pa ? 0 : 1, clarao: 0, ix: 0, iy: 0.75, tinhaPa: pa !== undefined };
         vivos.set(entidade, b);
       }
+      b.x = posicao.x;
+      b.z = posicao.z;
       b.giro += Math.atan2(Math.sin(escaravelho.rumo - b.giro), Math.cos(escaravelho.rumo - b.giro)) * Math.min(1, dt * VIRADA);
       const fx = Math.sin(b.giro), fz = Math.cos(b.giro);
       const mexe = velocidade !== undefined && Math.hypot(velocidade.x, velocidade.z) > 0.3 ? 1 : 0;
@@ -95,13 +108,25 @@ export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Partic
         b.ferido = Math.min(1, b.ferido + dt / 0.8);
       }
 
-      matriz.compose(lugar.set(posicao.x, 0, posicao.z), rotacao.setFromAxisAngle(eixo, b.giro), um);
-      for (const malha of malhas) malha.setMatrixAt(i, matriz);
-      estado.setXYZW(i, b.sorte, b.anda, Math.max(0, b.empurra), b.ferido);
-      escudo.setXYZW(i, b.clarao, b.quebra, b.ix, b.iy);
+      pintar(i, b);
       i += 1;
     }
-    for (const entidade of sumidos) vivos.delete(entidade);
+
+    // Quem morreu de fato tomba e vira cinza; quem sumiu porque a partida recomeçou, some.
+    const morreu = eventos.some(({ evento }) => evento.tipo === "morte" && evento.quem === "escaravelho");
+    for (const entidade of sumidos) {
+      const b = vivos.get(entidade);
+      vivos.delete(entidade);
+      if (b && morreu) morrendo.push({ ...b, anda: 0, empurra: -1, clarao: 0, morte: 0.001 });
+    }
+    if (jogador === undefined || (sumidos.size > 0 && !morreu)) morrendo = [];
+    for (const b of morrendo) b.morte = Math.min(1, b.morte + dt / MORTE);
+    morrendo = morrendo.filter((b) => b.morte < 1);
+    for (const b of morrendo) {
+      if (i >= MAXIMO) break;
+      pintar(i, b);
+      i += 1;
+    }
 
     for (const malha of malhas) {
       malha.count = i;
@@ -109,6 +134,7 @@ export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Partic
     }
     estado.needsUpdate = true;
     escudo.needsUpdate = true;
+    morte.needsUpdate = true;
   };
 }
 
