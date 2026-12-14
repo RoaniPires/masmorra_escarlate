@@ -5,6 +5,7 @@ import { criarArcanista } from "./arcanista/arcanista";
 import { montarArena } from "./arena";
 import { criarChao } from "./chao";
 import { criarLimpeza } from "./limpeza";
+import { criarRestos } from "./restos";
 import { METADE } from "../calculo/arena";
 import { criarCentelhas } from "./centelha/centelhas";
 import { criarCoracaoCaido } from "./coracao/caido";
@@ -50,7 +51,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const pedra = new MeshStandardMaterial({ roughness: 0.9 });
   const limpar = criarLimpeza(limpeza, pedra, ceu, sol);
   // A arena é maior que a área da sombra: o sol acompanha a câmera (veja o fim de "desenhar").
-  cena.add(ceu, sol, sol.target, montarArena(chao, pedra));
+  cena.add(ceu, sol, sol.target, montarArena(chao, pedra), ...criarRestos(METADE * 2, limpeza, ambiente));
 
   const estilhacos = criarEstilhacos(cena);
   const tremor = criarTremor(camera);
