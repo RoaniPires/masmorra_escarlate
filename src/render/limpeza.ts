@@ -1,4 +1,4 @@
-import type { DirectionalLight, HemisphereLight } from "three";
+import type { Color as Cor, DirectionalLight, HemisphereLight } from "three";
 import { Color } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import type { Limpeza } from "./chao";
@@ -9,15 +9,15 @@ const PASSOS = 4;
 const ONDA = 22;
 const ALCANCE = 150;
 
-/** As cores da Tormenta e da masmorra limpa: céu, chão (luz de baixo) e sol. */
-const TORMENTA = { ceu: "#c9b0c9", chao: "#3a2026", sol: "#ffd9c9" };
-const LIMPA = { ceu: "#c8ccd8", chao: "#3a3634", sol: "#fff2e0" };
+/** As cores da Tormenta e da ruína limpa: fundo, céu, chão (luz de baixo) e sol. */
+const TORMENTA = { fundo: "#1a070b", ceu: "#c9b0c9", chao: "#3a2026", sol: "#ffd9c9" };
+const LIMPA = { fundo: "#7aa6d8", ceu: "#dfefff", chao: "#5a5040", sol: "#fff4dc" };
 
 /**
- * A Tormenta recua a cada chefe derrotado: o chão, as paredes e a luz vão da Tormenta à masmorra
+ * A Tormenta recua a cada chefe derrotado: o chão, as paredes e a luz vão da Tormenta à ruína
  * limpa em quatro passos. Cada passo chega numa onda que sai de onde o chefe caiu.
  */
-export function criarLimpeza(limpeza: Limpeza, ceu: HemisphereLight, sol: DirectionalLight): (mundo: MundoLeitura, dt: number) => void {
+export function criarLimpeza(limpeza: Limpeza, ceu: HemisphereLight, sol: DirectionalLight, fundo: Cor): (mundo: MundoLeitura, dt: number) => void {
   let passo = 0;
   let onda = -1;
   const queda = { x: 0, z: 0 };
@@ -25,6 +25,7 @@ export function criarLimpeza(limpeza: Limpeza, ceu: HemisphereLight, sol: Direct
   const para = new Color();
 
   function pintar(quanto: number): void {
+    fundo.set(de.set(TORMENTA.fundo).lerp(para.set(LIMPA.fundo), quanto));
     ceu.color.set(de.set(TORMENTA.ceu).lerp(para.set(LIMPA.ceu), quanto));
     ceu.groundColor.set(de.set(TORMENTA.chao).lerp(para.set(LIMPA.chao), quanto));
     sol.color.set(de.set(TORMENTA.sol).lerp(para.set(LIMPA.sol), quanto));

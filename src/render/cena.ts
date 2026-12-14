@@ -1,4 +1,4 @@
-import { DirectionalLight, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { Color, DirectionalLight, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
@@ -53,7 +53,9 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const plano = planejarParedes(METADE);
   const { chao, limpeza } = criarChao(METADE * 2, ambiente, luzesDasTochas(plano));
   const paredes = criarParedes(plano, limpeza, ambiente);
-  const limpar = criarLimpeza(limpeza, ceu, sol);
+  const fundo = new Color();
+  cena.background = fundo;
+  const limpar = criarLimpeza(limpeza, ceu, sol, fundo);
   // A arena é maior que a área da sombra: o sol acompanha a câmera (veja o fim de "desenhar").
   cena.add(ceu, sol, sol.target, montarArena(chao, paredes.grupo), ...criarRestos(METADE * 2, limpeza, ambiente), criarAr(limpeza, paredes.foco));
 

@@ -14,7 +14,7 @@ export const ALTURA = 2.6;
 export type Peca = { m: Matrix4; tom: number };
 export type Plano = {
   blocos: Peca[]; tochas: { pos: Vector3; rumo: number; acesa: boolean }[];
-  correntes: Matrix4[]; panos: Matrix4[]; cristais: Matrix4[];
+  correntes: Matrix4[]; panos: Matrix4[]; cristais: Matrix4[]; tufos: Matrix4[];
 };
 
 function sorteio(semente: number) {
@@ -34,7 +34,7 @@ function faces(M: number) {
 
 /** Monta, com sorteio fixo, tudo o que vai nas paredes. A mesma semente dá sempre a mesma arena. */
 export function planejarParedes(M: number, semente = 7): Plano {
-  const r = sorteio(semente), plano: Plano = { blocos: [], tochas: [], correntes: [], panos: [], cristais: [] };
+  const r = sorteio(semente), plano: Plano = { blocos: [], tochas: [], correntes: [], panos: [], cristais: [], tufos: [] };
   const q = new Quaternion(), e = new Euler(), um = new Vector3(1, 1, 1);
   const por = (pos: Vector3, rumo: number, tam: Vector3, rx = 0, rz = 0) => new Matrix4().compose(pos, q.setFromEuler(e.set(rx, rumo, rz, "YXZ")), tam);
 
@@ -79,6 +79,15 @@ export function planejarParedes(M: number, semente = 7): Plano {
       y += h;
     }
     for (const d of desabes) entulho(d.a, d.meia * 2, 14 + Math.floor(r() * 10));
+
+    // Tufos de capim ao pé da parede (crescem quando a arena limpa), mais cerrados onde ela desabou.
+    for (let a = -M; a < M; a += 0.35 + r() * 0.9) {
+      const perto = desabes.some((d) => Math.abs(a - d.a) < d.meia + 1) ? 2 : 1;
+      for (let k = 0; k < perto; k++) {
+        const t = 0.5 + r() * 0.9;
+        plano.tufos.push(por(f.ponto(a + (r() - 0.5) * 0.4, 0.25 + r() * 0.9 * r() * perto), r() * 6, new Vector3(t, t * (0.7 + r() * 0.6), t)));
+      }
+    }
 
     // Os pilares: base larga, tambores e capitel. Os quebrados terminam num toco irregular, com o resto no chão.
     for (const p of pilares) {

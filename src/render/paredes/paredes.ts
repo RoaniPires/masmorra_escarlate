@@ -2,12 +2,13 @@ import { AdditiveBlending, BoxGeometry, BufferAttribute, type BufferGeometry, Co
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Limpeza } from "../chao";
-import type { Plano } from "./plano";
+import { ALTURA, type Plano } from "./plano";
 
 /*
  * As paredes vivas, desenhadas a partir do plano. Na Tormenta, a pedra é rubra, com veias que pulsam
  * e sangue escorrido, e cristais brotam da base; a cada chefe derrotado a onda de limpeza passa, os
- * cristais encolhem até sumir e o musgo aparece. A luz das tochas acesas é pintada no chão (chao.ts).
+ * cristais encolhem até sumir e a arena vira uma ruína ao ar livre: pedra clara, hera descendo do
+ * alto e capim ao pé das paredes. A luz das tochas acesas é pintada no chão (chao.ts).
  */
 
 const PARTILHADO = `
@@ -66,7 +67,7 @@ function materialDePedra(u: Uniformes, ambiente: Texture) {
         // Tom do bloco, granulado e manchas grandes que atravessam várias pedras.
         float g_ = nP(q_ * 11.) * .6 + nP(q_ * 31.) * .4, mancha_ = nP(q_ * .7 + 3.);
         vec3 tor_ = mix(vec3(.3, .13, .15), vec3(.46, .25, .24), vTom) * (.75 + .5 * mancha_);
-        vec3 lim_ = mix(vec3(.3, .29, .28), vec3(.5, .47, .43), vTom) * (.8 + .4 * mancha_);
+        vec3 lim_ = mix(vec3(.5, .44, .34), vec3(.72, .64, .5), vTom) * (.8 + .4 * mancha_);
         vec3 cor_ = mix(tor_, lim_, L_) * (.8 + .35 * g_);
         // Quinas gastas e lascadas: escuras perto das bordas do bloco.
         vec3 b_ = .5 - abs(vLocal);
@@ -79,10 +80,15 @@ function materialDePedra(u: Uniformes, ambiente: Texture) {
         cor_ = mix(cor_, vec3(.35, .02, .04), veia_ * (1. - L_));
         // Depois de limpa: musgo nas fiadas de baixo e no alto das pedras.
         float musgo_ = smoothstep(.55, .75, nP(q_ * 3.)) * (smoothstep(1.2, .1, vMundo.y) + step(.7, vNM.y)) * L_;
-        cor_ = mix(cor_, vec3(.17, .26, .09) * (.7 + .5 * g_), clamp(musgo_, 0., 1.) * .85);
+        cor_ = mix(cor_, vec3(.24, .38, .1) * (.7 + .5 * g_), clamp(musgo_, 0., 1.) * .85);
+        // Limpa, a hera desce do alto da parede em cortinas de comprimentos diferentes.
+        float cortina_ = smoothstep(.35, .8, nP(vec2(q_.x * .7, 5.)));
+        float folha_ = smoothstep(.42, .6, nP(q_ * 9.) * .7 + nP(q_ * 23.) * .3);
+        float hera_ = step(${ALTURA.toFixed(2)} - cortina_ * 2.2 - nP(q_ * vec2(3., 1.)) * .4, vMundo.y) * folha_ * L_;
+        cor_ = mix(cor_, mix(vec3(.1, .22, .06), vec3(.3, .48, .12), nP(q_ * 31.)), hera_);
         diffuseColor.rgb = pow(cor_, vec3(2.2));`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-        float rel_ = g_ * .5 - quina_ * .6;
+        float rel_ = g_ * .5 - quina_ * .6 + hera_ * nP(q_ * 40.) * 1.2;
         normal = normalize(normal + (dFdx(rel_) * cross(normal, dFdy(-vViewPosition)) + dFdy(rel_) * cross(dFdx(-vViewPosition), normal)) * 3.);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         totalEmissiveRadiance += vec3(.9, .05, .05) * veia_ * (1. - L_) * (.25 + .2 * sin(uT * 2. + vMundo.x * .5));`);
@@ -115,7 +121,7 @@ function instanciar(g: BufferGeometry, mat: MeshStandardMaterial | ShaderMateria
   return im;
 }
 
-/** As paredes, as tochas, as correntes, os cristais e os estandartes. "foco" é onde está o herói: a parede se abre entre ele e a câmera. */
+/** As paredes, as tochas, as correntes, os cristais, o capim e os estandartes. "foco" é onde está o herói: a parede se abre entre ele e a câmera. */
 export function criarParedes(plano: Plano, limpeza: Limpeza, ambiente: Texture): { grupo: Group; foco: Vector3 } {
   const u: Uniformes = { ...limpeza, uFoco: { value: new Vector3() } };
   const grupo = new Group();
@@ -182,6 +188,36 @@ export function criarParedes(plano: Plano, limpeza: Limpeza, ambiente: Texture):
   const cristais = instanciar(new OctahedronGeometry(0.5, 0).scale(1, 1, 1).translate(0, 0.5, 0), cristal, plano.cristais);
   cristais.castShadow = true;
   grupo.add(cristais);
+
+  // Capim ao pé das paredes: cresce onde a onda de limpeza passou.
+  const capim = new ShaderMaterial({
+    side: DoubleSide, alphaTest: 0.5,
+    uniforms: { uT: u.uT, uDe: u.uDe, uPara: u.uPara, uOnda: u.uOnda, uFoco: u.uFoco },
+    vertexShader: PARTILHADO.replace(/void furar[\s\S]*$/, "") + `
+      varying vec2 vUv; varying float vSorte;
+      void main() {
+        vUv = uv; vSorte = fract(instanceMatrix[3].x * .41 + instanceMatrix[3].z * .23);
+        float cresce = smoothstep(.3, .9, limpoEm(instanceMatrix[3].xz));
+        vec3 p = position * vec3(1., cresce, 1.);
+        p.x += sin(uT * 1.8 + vSorte * 20.) * .06 * uv.y * cresce;
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.);
+      }`,
+    fragmentShader: `
+      varying vec2 vUv; varying float vSorte;
+      float h(float x) { return fract(sin(x * 91.7) * 43758.5); }
+      void main() {
+        // Folhas finas: cada coluna da textura é uma lâmina de altura própria.
+        float col = floor(vUv.x * 9.), dentro = abs(fract(vUv.x * 9.) - .5);
+        float alto = .45 + .55 * h(col + vSorte * 13.);
+        if (vUv.y > alto || dentro > .45 * (1. - vUv.y / alto)) discard;
+        vec3 cor = mix(vec3(.12, .2, .05), mix(vec3(.4, .55, .16), vec3(.55, .6, .25), h(col * 3.)), vUv.y / alto);
+        // Uma florzinha em algumas pontas.
+        if (h(col + vSorte * 7.) > .88 && vUv.y > alto - .07) cor = mix(vec3(.95, .85, .3), vec3(.85, .4, .6), step(.5, h(col * 5. + vSorte)));
+        gl_FragColor = vec4(cor * 1.25, 1.);
+      }`,
+  });
+  const tufo = mergeGeometries([0, 1, 2].map((k) => new PlaneGeometry(0.5, 0.5).translate(0, 0.25, 0).rotateY((k * Math.PI) / 3)));
+  grupo.add(instanciar(tufo, capim, plano.tufos));
 
   // Estandartes: cada um de um tamanho, rasgado do seu jeito, balançando devagar.
   const pano = new MeshStandardMaterial({ side: DoubleSide, roughness: 0.95, color: "#ffffff" });

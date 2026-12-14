@@ -3,9 +3,9 @@ import { METADE } from "../calculo/arena";
 import type { Limpeza } from "./chao";
 
 /*
- * O ar da Tormenta: cinzas que caem rodopiando, brasas que sobem piscando e uma névoa rubra rasteira,
+ * O ar da arena. Na Tormenta: cinzas finas que caem, brasas que sobem piscando e uma névoa rubra rasteira,
  * em camadas, que escorre devagar pelo chão. Tudo vive numa caixa em volta do herói (as partículas
- * dão a volta quando saem dela) e some onde a onda de limpeza já passou.
+ * dão a volta quando saem dela) e some onde a onda de limpeza já passou; ali, flutua pólen dourado.
  */
 
 /** A caixa em volta do herói onde há partículas: largura, altura e fundo, em casas. */
@@ -26,16 +26,18 @@ function sementes(n: number) {
   return g;
 }
 
-function particulas(n: number, u: Limpeza & { uFoco: { value: Vector3 } }, brasa: boolean) {
+function particulas(n: number, u: Limpeza & { uFoco: { value: Vector3 } }, brasa: boolean, polen = false) {
   const m = new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: brasa ? AdditiveBlending : NormalBlending,
+    transparent: true, depthWrite: false, blending: brasa || polen ? AdditiveBlending : NormalBlending,
     uniforms: { uT: u.uT, uDe: u.uDe, uPara: u.uPara, uOnda: u.uOnda, uFoco: u.uFoco },
     vertexShader: COMUM + `
       attribute vec4 aSemente; varying float vForca; varying float vPisca;
       const vec3 CAIXA = vec3(${CAIXA.x.toFixed(1)}, ${CAIXA.y.toFixed(1)}, ${CAIXA.z.toFixed(1)});
       void main() {
         vec4 s = aSemente; float t = uT * (.6 + .8 * s.w);
-        ${brasa
+        ${polen
+          ? "vec3 anda = vec3(sin(t * .4 + s.x * 30.) * 1.5 + t * .2, sin(t * .6 + s.y * 9.) * .6, cos(t * .35 + s.z * 20.) * 1.5);"
+          : brasa
           ? "vec3 anda = vec3(sin(t * 1.7 + s.x * 30.) * .6 + t * .3, t * (.7 + s.y), cos(t * 1.3 + s.z * 20.) * .6);"
           : "vec3 anda = vec3(sin(t * .7 + s.x * 30.) * 1.4 + t * .55, -t * (.25 + .3 * s.y), cos(t * .5 + s.z * 20.) * 1.2 + t * .15);"}
         // Cada partícula dá a volta na caixa em volta do herói, então nunca acaba.
@@ -46,16 +48,18 @@ function particulas(n: number, u: Limpeza & { uFoco: { value: Vector3 } }, brasa
         // Somem perto das bordas da caixa, para a volta não aparecer, e onde a arena já foi limpa.
         vec3 b = abs(p - uFoco - vec3(0., CAIXA.y * .5, 0.)) / (CAIXA * .5);
         vForca = (1. - smoothstep(.75, 1., max(b.x, b.z))) * smoothstep(0., .1, p.y / CAIXA.y) * (1. - smoothstep(.85, 1., p.y / CAIXA.y));
-        vForca *= (1. - limpoEm(p.xz)) * step(max(abs(p.x), abs(p.z)), ${(METADE + 0.5).toFixed(1)});
+        vForca *= ${polen ? "limpoEm(p.xz) * smoothstep(3.5, 0., p.y)" : "(1. - limpoEm(p.xz))"} * step(max(abs(p.x), abs(p.z)), ${(METADE + 0.5).toFixed(1)});
         vPisca = .5 + .5 * sin(uT * (6. + s.w * 10.) + s.x * 50.);
-        gl_PointSize = ${brasa ? "(.5 + .8 * s.w) * (.6 + vPisca * .6)" : "(.4 + .6 * s.w)"} * 140. / -vista.z;
+        gl_PointSize = ${polen ? "(.4 + .6 * s.w) * (.7 + vPisca * .5)" : brasa ? "(.5 + .8 * s.w) * (.6 + vPisca * .6)" : "(.4 + .6 * s.w)"} * 140. / -vista.z;
       }`,
     fragmentShader: `
       varying float vForca; varying float vPisca;
       void main() {
         vec2 c = gl_PointCoord - .5; float d = length(c);
         if (d > .5 || vForca < .01) discard;
-        ${brasa
+        ${polen
+          ? "float a = smoothstep(.5, 0., d); gl_FragColor = vec4(vec3(1., .9, .55) * a * (.4 + .6 * vPisca) * vForca * .9, 1.);"
+          : brasa
           ? "float a = smoothstep(.5, 0., d); gl_FragColor = vec4(mix(vec3(1., .25, .05), vec3(1., .75, .35), a) * a * (.5 + vPisca) * vForca * 1.4, 1.);"
           : "float a = smoothstep(.5, .1, d) * .45; gl_FragColor = vec4(vec3(.62, .55, .55), a * vForca);"}
       }`,
@@ -107,6 +111,6 @@ function nevoa(altura: number, forca: number, u: Limpeza & { uFoco: { value: Vec
 export function criarAr(limpeza: Limpeza, foco: Vector3): Group {
   const u = { ...limpeza, uFoco: { value: foco } };
   const grupo = new Group();
-  grupo.add(nevoa(0.08, 0.55, u), particulas(700, u, false), particulas(160, u, true));
+  grupo.add(nevoa(0.08, 0.55, u), particulas(700, u, false), particulas(160, u, true), particulas(260, u, false, true));
   return grupo;
 }

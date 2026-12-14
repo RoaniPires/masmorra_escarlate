@@ -8,7 +8,7 @@ import { Mesh, MeshStandardMaterial, PlaneGeometry, type Texture, Vector3 } from
  */
 
 const FRAG_TOPO = `
-uniform float uT, uDe, uPara, uEstilo; uniform vec3 uOnda;
+uniform float uT, uDe, uPara; uniform vec3 uOnda;
 varying vec2 vLaje;
 float h1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec2 h2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
@@ -36,8 +36,8 @@ const FRAG_COR = `
 
   float tom_ = h1(casa_);
   float falta_ = step(.975, h1(casa_ + 17.3));
-  vec3 tormenta_ = vec3(.36, .16, .17), pedra_ = vec3(.42, .41, .4), ruina_ = vec3(.56, .5, .42);
-  vec3 base_ = mix(tormenta_, mix(pedra_, ruina_, uEstilo), L_) * (.78 + tom_ * .36);
+  vec3 tormenta_ = vec3(.36, .16, .17), ruina_ = vec3(.56, .5, .42);
+  vec3 base_ = mix(tormenta_, ruina_, L_) * (.78 + tom_ * .36);
   // Manchas grandes: sangue seco na Tormenta; sujeira e umidade depois.
   float mancha_ = smoothstep(.55, .75, fbm(vLaje * .18 + 3.));
   base_ = mix(base_, mix(vec3(.2, .03, .04), vec3(.25, .24, .22), L_), mancha_ * .55);
@@ -52,14 +52,14 @@ const FRAG_COR = `
   float junta_ = 1. - min(smoothstep(.015 - fino_.x, .015 + fino_.x, b_.x), smoothstep(.015 - fino_.y, .015 + fino_.y, b_.y));
   float cresce_ = smoothstep(.45, .7, ruido(vLaje * 1.3 + 5.));
   float faixa_ = 1. - smoothstep(.0, .03 + .06 * cresce_ * ruido(vLaje * 12.), min(b_.x, b_.y));
-  vec3 limo_ = mix(vec3(.5, .03, .05), mix(vec3(.16, .3, .1), vec3(.28, .5, .16), uEstilo), L_);
+  vec3 limo_ = mix(vec3(.5, .03, .05), vec3(.28, .5, .16), L_);
   base_ = mix(base_, vec3(.05, .03, .03), junta_ * .85);
   base_ = mix(base_, limo_ * (.7 + .5 * ruido(vLaje * 20.)), faixa_ * cresce_);
   // Na ruína limpa, florzinhas brancas e amarelas nas frestas.
-  float flor_ = uEstilo * L_ * faixa_ * cresce_ * step(.93, h1(floor(vLaje * 14.)));
+  float flor_ = L_ * faixa_ * cresce_ * step(.93, h1(floor(vLaje * 14.)));
   base_ = mix(base_, mix(vec3(.95, .9, .8), vec3(.95, .8, .2), h1(floor(vLaje * 14.) + 1.)), flor_);
   // A laje que falta: terra no buraco.
-  base_ = mix(base_, mix(vec3(.12, .03, .03), mix(vec3(.18, .14, .1), vec3(.22, .3, .12), uEstilo), L_) * (.7 + .5 * ruido(vLaje * 10.)), falta_);
+  base_ = mix(base_, mix(vec3(.12, .03, .03), vec3(.22, .3, .12), L_) * (.7 + .5 * ruido(vLaje * 10.)), falta_);
   // As poças: sangue na Tormenta, água depois.
   float poca_ = smoothstep(.665, .69, fbm(vLaje * .3 + 11.));
   vec3 liquido_ = mix(vec3(.22, .01, .02), vec3(.08, .1, .12), L_);
@@ -90,7 +90,6 @@ export interface Limpeza {
   uT: { value: number };
   uDe: { value: number };
   uPara: { value: number };
-  uEstilo: { value: number };
   uOnda: { value: Vector3 };
 }
 
@@ -100,12 +99,11 @@ export function criarChao(lado: number, ambiente: Texture, luzes: { x: number; z
   const lista = (luzes.length > 0 ? luzes : [{ x: 999, z: 999 }]).map((l) => `vec2(${l.x.toFixed(2)}, ${l.z.toFixed(2)})`).join(", ");
   const forma = new PlaneGeometry(lado, lado).rotateX(-Math.PI / 2);
   const material = new MeshStandardMaterial({ color: "#ffffff", roughness: 0.92, envMap: ambiente, envMapIntensity: 0.8 });
-  const limpeza: Limpeza = { uT: { value: 0 }, uDe: { value: 0 }, uPara: { value: 0 }, uEstilo: { value: 0 }, uOnda: { value: new Vector3() } };
+  const limpeza: Limpeza = { uT: { value: 0 }, uDe: { value: 0 }, uPara: { value: 0 }, uOnda: { value: new Vector3() } };
   material.onBeforeCompile = (s) => {
     s.uniforms["uT"] = limpeza.uT;
     s.uniforms["uDe"] = limpeza.uDe;
     s.uniforms["uPara"] = limpeza.uPara;
-    s.uniforms["uEstilo"] = limpeza.uEstilo;
     s.uniforms["uOnda"] = limpeza.uOnda;
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vLaje;")
@@ -119,7 +117,7 @@ export function criarChao(lado: number, ambiente: Texture, luzes: { x: number; z
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         // O limo da Tormenta brilha fraco; a frente da onda de limpeza acende ao passar.
         totalEmissiveRadiance += vec3(.35, .01, .01) * faixa_ * cresce_ * (1. - L_) * (.25 + .15 * sin(uT * 2. + vLaje.x));
-        totalEmissiveRadiance += mix(vec3(1., .8, .5), vec3(.7, 1., .6), uEstilo) * borda_ * .6;
+        totalEmissiveRadiance += vec3(.7, 1., .6) * borda_ * .6;
         // A luz das tochas da parede, pintada no chão: uma mancha quente que tremula embaixo de cada uma.
         float tocha_ = 0.;
         for (int k = 0; k < ${n}; k++) {
