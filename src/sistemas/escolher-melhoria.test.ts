@@ -20,6 +20,7 @@ test("vida: ganha um de vida", () => expect(escolher("vida").vida.resta).toBe(3)
 test("vida: o máximo de corações sobe de vez", () => expect(escolher("vida").vida.maximo).toBe(6));
 test("tiros: um tiro a mais de cada vez", () => expect(escolher("tiros").arma.tiros).toBe(2));
 test("ímã: puxa gemas de mais longe", () => expect(escolher("ima").coleta.alcance).toBeGreaterThan(2));
+test("adaga mental: a arma passa a atirar adagas", () => expect(escolher("adaga", ["adaga", "vida", "ima"]).arma.adaga).toBe(true));
 
 test("escolher libera o jogo", () => expect(escolher("vida").pendente).toBe(false));
 
