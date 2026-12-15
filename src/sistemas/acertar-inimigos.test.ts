@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
+import { ADAGA } from "../calculo/adaga";
 import { LORDE } from "../calculo/chefe";
+import type { Componentes } from "../componentes/componentes";
 import { CHANCE_DE_CORACAO, ESCARAVELHO, ESPERA_DO_CORACAO } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaAcertarInimigos } from "./acertar-inimigos";
@@ -225,4 +227,62 @@ test("passada a espera, pode cair de novo, e o relógio anota quando", () => {
 
 test("o primeiro coração da partida não espera nada", () => {
   expect(matarComRelogio().coracoes).toBe(1);
+});
+
+function adagar(inimigo: Partial<Componentes>, sorteio = 0.5) {
+  const mundo = criarMundo();
+  const alvo = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 }, velocidade: { x: 2, z: 1 }, vida: { resta: 1, protecao: 0 }, ...inimigo });
+  const acertar = () => {
+    mundo.add({ tiro: true, adaga: true, posicao: { x: 0, z: 0 } });
+    sistemaAcertarInimigos(mundo, quadro(sorteio));
+  };
+  return { mundo, alvo, acertar };
+}
+
+test("a adaga tira um terço da vida: o inimigo de 1 de vida cai na terceira", () => {
+  const { mundo, acertar } = adagar({});
+  acertar();
+  acertar();
+  expect(mundo.with("persegue").size).toBe(1);
+  acertar();
+  expect(mundo.with("persegue").size).toBe(0);
+});
+
+test("o bruto de 4 de vida aguenta 11 adagas e cai na 12ª", () => {
+  const { mundo, acertar } = adagar({ vida: { resta: 4, protecao: 0 } });
+  for (let i = 0; i < 11; i++) acertar();
+  expect(mundo.with("persegue").size).toBe(1);
+  acertar();
+  expect(mundo.with("persegue").size).toBe(0);
+});
+
+test("a adaga paralisa quem acerta por 0,5 s, e ele para na hora", () => {
+  const { alvo, acertar } = adagar({ vida: { resta: 2, protecao: 0 } });
+  acertar();
+  expect(alvo.paralisado).toEqual({ resta: ADAGA.paralisia });
+  expect(alvo.velocidade).toEqual({ x: 0, z: 0 });
+});
+
+test("a paralisia não renova: a adaga em quem já está paralisado só fere", () => {
+  const { alvo, acertar } = adagar({ vida: { resta: 2, protecao: 0 }, paralisado: { resta: 0.1 } });
+  acertar();
+  expect(alvo.paralisado).toEqual({ resta: 0.1 });
+  expect(alvo.vida?.resta).toBeCloseTo(2 - ADAGA.dano);
+});
+
+test("a estrela não paralisa", () => {
+  const mundo = criarMundo();
+  const alvo = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 }, vida: { resta: 2, protecao: 0 } });
+  mundo.add({ tiro: true, posicao: { x: 0, z: 0 } });
+  sistemaAcertarInimigos(mundo, quadro(0.99));
+  expect(alvo.paralisado).toBeUndefined();
+});
+
+test.each([
+  [0.95, true],
+  [0.94, false],
+])("no chefe, a adaga só paralisa num 20 no d20 (sorteio %d)", (sorteio, paralisa) => {
+  const { alvo, acertar } = adagar({ vida: { resta: 30, protecao: 0 }, chefe: { total: 30 } }, sorteio);
+  acertar();
+  expect(alvo.paralisado !== undefined).toBe(paralisa);
 });
