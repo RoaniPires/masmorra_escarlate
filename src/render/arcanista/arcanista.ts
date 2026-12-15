@@ -59,7 +59,7 @@ export function criarArcanista(cena: Scene, tela: WebGLRenderer): (mundo: MundoL
       // Parado, ele se vira para onde o tiro foi.
       if (!andando) {
         for (const tiro of mundo.with("aparencia", "posicao", "velocidade")) {
-          if (tiro.aparencia !== "tiro" || Math.hypot(tiro.posicao.x - posicao.x, tiro.posicao.z - posicao.z) > 1) continue;
+          if ((tiro.aparencia !== "tiro" && tiro.aparencia !== "adaga") || Math.hypot(tiro.posicao.x - posicao.x, tiro.posicao.z - posicao.z) > 1) continue;
           alvo = Math.atan2(tiro.velocidade.x, tiro.velocidade.z);
         }
       }

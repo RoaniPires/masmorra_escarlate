@@ -1,21 +1,25 @@
 import type { Scene, Texture } from "three";
 import type { MundoLeitura } from "../../mundo/mundo";
+import { criarAdagas } from "./adagas";
 import { criarEstrelas } from "./estrelas";
 import { criarOlhos } from "./olhos";
 import type { Disparo, Particulas } from "./particulas";
 
 /**
- * Desenha os tiros do arcanista como a Estrela Arcana e as balas do Guardião como o Olho Arrancado.
+ * Desenha os tiros do arcanista como a Estrela Arcana (ou a Adaga Mental, com o card) e as balas do
+ * Guardião como o Olho Arrancado.
  * Devolve a função que os atualiza a cada quadro.
  */
 export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (mundo: MundoLeitura, dt: number) => void {
   const desenharEstrelas = criarEstrelas(cena, brilho);
+  const desenharAdagas = criarAdagas(cena, brilho);
   const desenharOlhos = criarOlhos(cena, ambiente, brilho, fumaca);
   let quem: object | undefined;
 
   return (mundo, dt) => {
     const [jogador] = mundo.with("jogador", "posicao");
     const estrelas: Disparo[] = [];
+    const adagas: Disparo[] = [];
     const olhos: Disparo[] = [];
     // Partida nova: os disparos da anterior somem sem estourar.
     const recomecou = jogador !== quem;
@@ -25,6 +29,7 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
         const { aparencia, posicao, velocidade } = entidade;
         const disparo = { id: entidade, x: posicao.x, z: posicao.z, vx: velocidade.x, vz: velocidade.z };
         if (aparencia === "tiro") estrelas.push(disparo);
+        else if (aparencia === "adaga") adagas.push(disparo);
         else if (aparencia === "bala") olhos.push(disparo);
       }
     }
@@ -35,6 +40,7 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
       brilho.soltar({ x: posicao.x, y: 0.6, z: posicao.z, vida: 0.15, tam: [1.6, 0.6], cor: ["#ffd0a0", "#ff2a2a"], alfa: [0.8, 0] });
     }
     desenharEstrelas(estrelas, dt, recomecou);
+    desenharAdagas(adagas, dt, recomecou);
     desenharOlhos(olhos, jogador?.posicao ?? null, dt, recomecou);
   };
 }
