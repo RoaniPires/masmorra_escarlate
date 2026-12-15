@@ -16,12 +16,14 @@ export function sistemaSubirNivel(mundo: Mundo, { sortear }: Quadro): void {
     experiencia.nivel += 1;
     experiencia.meta = metaDoNivel(experiencia.nivel);
     avisar(mundo, { tipo: "nivel" }, entidade.posicao ?? { x: 0, z: 0 });
-    mundo.addComponent(entidade, "escolha", { opcoes: sortearMelhorias(sortear) });
+    // A Adaga Mental vale uma vez só: quem já a tem não a vê de novo.
+    const ofertas = MELHORIAS.filter((m) => m !== "adaga" || !entidade.arma?.adaga);
+    mundo.addComponent(entidade, "escolha", { opcoes: sortearMelhorias(ofertas, sortear) });
   }
 }
 
-function sortearMelhorias(sortear: () => number): Melhoria[] {
-  const restantes = [...MELHORIAS];
+function sortearMelhorias(ofertas: readonly Melhoria[], sortear: () => number): Melhoria[] {
+  const restantes = [...ofertas];
   const opcoes: Melhoria[] = [];
   while (opcoes.length < OPCOES) {
     opcoes.push(...restantes.splice(Math.floor(sortear() * restantes.length), 1));

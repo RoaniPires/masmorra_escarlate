@@ -8,6 +8,7 @@ const TEXTOS: Record<Melhoria, { titulo: string; efeito: string }> = {
   vida: { titulo: "Coração extra", efeito: "Mais um coração, para sempre, já cheio" },
   tiros: { titulo: "Leque", efeito: "Mais 1 tiro por vez" },
   ima: { titulo: "Ímã", efeito: "Puxa gemas de mais longe" },
+  adaga: { titulo: "Adaga Mental", efeito: "Troca o tiro por adagas que paralisam, mas ferem bem menos" },
 };
 
 /** Mostra as melhorias quando o jogador sobe de nível. */

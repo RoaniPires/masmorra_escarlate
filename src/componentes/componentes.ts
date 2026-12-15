@@ -33,6 +33,8 @@ export interface Arma {
   intervalo: number;
   /** Quantos tiros saem de uma vez, em leque. */
   tiros: number;
+  /** Atira adagas mentais em vez de estrelas. */
+  adaga?: boolean;
 }
 
 export interface Vida {
@@ -63,7 +65,7 @@ export interface Experiencia {
   meta: number;
 }
 
-export type Melhoria = "cadencia" | "rapidez" | "vida" | "tiros" | "ima";
+export type Melhoria = "cadencia" | "rapidez" | "vida" | "tiros" | "ima" | "adaga";
 
 /** Quem tem isto subiu de nível e ainda não escolheu. Enquanto existir, o jogo fica parado. */
 export interface Escolha {

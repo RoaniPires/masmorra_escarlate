@@ -1,6 +1,6 @@
 import type { Melhoria } from "../componentes/componentes";
 
-export const MELHORIAS: readonly Melhoria[] = ["cadencia", "rapidez", "vida", "tiros", "ima"];
+export const MELHORIAS: readonly Melhoria[] = ["cadencia", "rapidez", "vida", "tiros", "ima", "adaga"];
 
 /** Quantas gemas é preciso juntar para sair deste nível. */
 export function metaDoNivel(nivel: number): number {

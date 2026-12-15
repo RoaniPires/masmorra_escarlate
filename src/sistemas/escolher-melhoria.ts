@@ -26,6 +26,9 @@ export function sistemaEscolherMelhoria(mundo: Mundo, { escolha: melhoria }: Qua
       case "ima":
         coleta.alcance *= 1.4;
         break;
+      case "adaga":
+        arma.adaga = true;
+        break;
     }
     mundo.removeComponent(entidade, "escolha");
   }

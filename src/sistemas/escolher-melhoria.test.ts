@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
-import type { Melhoria } from "../componentes/componentes";
+import type { Arma, Melhoria } from "../componentes/componentes";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaEscolherMelhoria } from "./escolher-melhoria";
 
 function escolher(escolha: Melhoria | undefined, opcoes: Melhoria[] = ["cadencia", "rapidez", "vida", "tiros", "ima"]) {
   const mundo = criarMundo();
   const jogador = { rapidez: 6 };
-  const arma = { falta: 0, intervalo: 0.4, tiros: 1 };
+  const arma: Arma = { falta: 0, intervalo: 0.4, tiros: 1 };
   const vida = { resta: 2, protecao: 0, maximo: 5 };
   const coleta = { alcance: 2 };
   mundo.add({ jogador, arma, vida, coleta, escolha: { opcoes } });
