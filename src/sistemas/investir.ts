@@ -12,7 +12,7 @@ const FOLGA = 0.5;
 export function sistemaInvestir(mundo: Mundo, { dt }: Quadro): void {
   const alvo = mundo.with("jogador", "posicao").first?.posicao;
   if (!alvo) return;
-  for (const { escaravelho, posicao, velocidade, persegue, raio } of mundo.with("escaravelho", "posicao", "velocidade", "persegue", "raio")) {
+  for (const { escaravelho, posicao, velocidade, persegue, raio } of mundo.with("escaravelho", "posicao", "velocidade", "persegue", "raio").without("paralisado")) {
     const x = alvo.x - posicao.x;
     const z = alvo.z - posicao.z;
     const falta = Math.atan2(Math.sin(Math.atan2(x, z) - escaravelho.rumo), Math.cos(Math.atan2(x, z) - escaravelho.rumo));

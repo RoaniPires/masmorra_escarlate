@@ -6,7 +6,7 @@ import type { Quadro } from "../mundo/quadro";
 export function sistemaGolpear(mundo: Mundo, { dt }: Quadro): void {
   const alvo = mundo.with("jogador", "posicao").first?.posicao;
   if (!alvo) return;
-  for (const { golpe, posicao } of mundo.with("golpe", "posicao")) {
+  for (const { golpe, posicao } of mundo.with("golpe", "posicao").without("paralisado")) {
     golpe.falta -= dt;
     if (golpe.falta > 0) continue;
     golpe.falta += golpe.intervalo;

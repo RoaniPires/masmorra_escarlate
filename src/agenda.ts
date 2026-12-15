@@ -23,6 +23,7 @@ import { sistemaPerseguirJogador } from "./sistemas/perseguir-jogador";
 import { sistemaSegurarNasParedes } from "./sistemas/segurar-nas-paredes";
 import { sistemaSemear } from "./sistemas/semear";
 import { sistemaSepararInimigos } from "./sistemas/separar-inimigos";
+import { sistemaSoltarParalisados } from "./sistemas/soltar-paralisados";
 import { sistemaSubirNivel } from "./sistemas/subir-nivel";
 import { sistemaSumirTiros } from "./sistemas/sumir-tiros";
 import { sistemaTerminarChegada } from "./sistemas/terminar-chegada";
@@ -36,6 +37,7 @@ export const agenda: readonly Sistema[] = [
   sistemaChamarChefe,
   sistemaNascerInimigos,
   sistemaControlarJogador,
+  sistemaSoltarParalisados,
   sistemaPerseguirJogador,
   sistemaInvestir,
   sistemaAtirar,

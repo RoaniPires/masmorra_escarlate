@@ -9,7 +9,7 @@ export function sistemaSemear(mundo: Mundo, { dt }: Quadro): void {
   if (!jogador) return;
   const rumo = jogador.velocidade ?? { x: 0, z: 0 };
 
-  for (const { semeia, posicao } of mundo.with("semeia", "posicao")) {
+  for (const { semeia, posicao } of mundo.with("semeia", "posicao").without("paralisado")) {
     semeia.falta -= dt;
     if (semeia.falta > 0) continue;
     semeia.falta += semeia.intervalo;

@@ -8,7 +8,7 @@ const BALAS = 10;
 
 /** Faz o chefe atacar de tempos em tempos, revezando os ataques que ele tem. */
 export function sistemaCuspirBalas(mundo: Mundo, { dt, sortear }: Quadro): void {
-  for (const atirador of mundo.with("cuspe", "posicao")) {
+  for (const atirador of mundo.with("cuspe", "posicao").without("paralisado")) {
     const { cuspe, posicao } = atirador;
 
     cuspe.falta -= dt;

@@ -5,13 +5,13 @@ import type { Mundo } from "../mundo/mundo";
 /** A que distância da própria borda, em casas, o inimigo considera que encostou. */
 const FOLGA = 0.5;
 
-/** Aponta cada inimigo para o jogador. */
+/** Aponta cada inimigo para o jogador. Quem está paralisado fica parado. */
 export function sistemaPerseguirJogador(mundo: Mundo): void {
   const alvo = mundo.with("jogador", "posicao").first?.posicao;
 
   const extra = raiva(mundo.with("ninho").first?.ninho.chamados ?? 0);
 
-  for (const inimigo of mundo.with("persegue", "raio", "posicao", "velocidade")) {
+  for (const inimigo of mundo.with("persegue", "raio", "posicao", "velocidade").without("paralisado")) {
     const { persegue, raio, posicao, velocidade } = inimigo;
     const x = alvo ? alvo.x - posicao.x : 0;
     const z = alvo ? alvo.z - posicao.z : 0;
