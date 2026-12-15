@@ -66,3 +66,15 @@ test("cada disparo avisa uma vez só, mesmo em leque", () => {
   sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
   expect([...mundo.with("evento")].map((e) => e.evento.tipo)).toEqual(["tiro"]);
 });
+
+test("com a Adaga Mental, sai uma adaga a 7 casas por segundo no lugar da estrela", () => {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1, adaga: true } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  const adaga = mundo.with("tiro", "velocidade").first;
+  expect(adaga?.adaga).toBe(true);
+  expect(adaga?.aparencia).toBe("adaga");
+  expect(adaga?.velocidade.x).toBeCloseTo(7);
+  expect(adaga?.velocidade.z).toBeCloseTo(0);
+});
