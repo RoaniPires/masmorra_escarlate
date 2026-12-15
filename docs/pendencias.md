@@ -42,3 +42,4 @@ As regras do jogo estão em `docs/jogo.md`.
 20. [x] Arena limpa no estilo ruína ao ar livre (o estilo masmorra saiu do código) (issue #3)
 21. [x] Adaga Mental: card que troca o tiro por adagas que paralisam e ferem um terço (issue #4)
 22. [ ] Sinal visual do monstro paralisado pela Adaga Mental: hoje ele só para (issue #5)
+23. [ ] Desafios obrigatórios da masmorra, escolhidos em lápides; o visual está em `docs/visuais/lapides.html` (issue #6)
