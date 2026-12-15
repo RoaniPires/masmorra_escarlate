@@ -41,3 +41,4 @@ As regras do jogo estão em `docs/jogo.md`.
 19. [x] Ar da Tormenta: cinzas finas, brasas e névoa rasteira com clareira em volta do herói, que somem com a limpeza (issue #3)
 20. [x] Arena limpa no estilo ruína ao ar livre (o estilo masmorra saiu do código) (issue #3)
 21. [x] Adaga Mental: card que troca o tiro por adagas que paralisam e ferem um terço (issue #4)
+22. [ ] Sinal visual do monstro paralisado pela Adaga Mental: hoje ele só para (issue #5)
