@@ -1,3 +1,4 @@
+import { ADAGA } from "../calculo/adaga";
 import { LORDE } from "../calculo/chefe";
 import { AGUA_VIVA, CHANCE_DE_CORACAO, ESCARAVELHO, ESPERA_DO_CORACAO, ULTIMO_TAMANHO } from "../calculo/inimigos";
 import type { Componentes } from "../componentes/componentes";
@@ -29,8 +30,11 @@ export function sistemaAcertarInimigos(mundo: Mundo, { sortear }: Quadro): void 
       }
 
       mundo.remove(tiro);
-      if (inimigo.vida && inimigo.vida.resta > 1) {
-        inimigo.vida.resta -= 1;
+      // A estrela tira 1; a adaga, um terço. O arredondamento evita que três terços deixem um resto.
+      const sobra = inimigo.vida ? Math.round((inimigo.vida.resta - (tiro.adaga ? ADAGA.dano : 1)) * 1e6) / 1e6 : 0;
+      if (inimigo.vida && sobra > 0.001) {
+        inimigo.vida.resta = sobra;
+        if (tiro.adaga) paralisar(mundo, inimigo, sortear);
         avisar(mundo, { tipo: "acerto" }, inimigo.posicao);
         break;
       }
@@ -52,6 +56,20 @@ export function sistemaAcertarInimigos(mundo: Mundo, { sortear }: Quadro): void 
       for (const { placar } of mundo.with("placar")) placar.mortos += 1;
       break;
     }
+  }
+}
+
+/**
+ * A adaga paralisa quem não está paralisado; a paralisia não se renova. No chefe, só num 20 no d20.
+ * Paralisado, ele para na hora.
+ */
+function paralisar(mundo: Mundo, inimigo: Partial<Componentes>, sortear: () => number): void {
+  if (inimigo.paralisado) return;
+  if (inimigo.chefe && sortear() < 1 - ADAGA.chanceNoChefe) return;
+  mundo.addComponent(inimigo, "paralisado", { resta: ADAGA.paralisia });
+  if (inimigo.velocidade) {
+    inimigo.velocidade.x = 0;
+    inimigo.velocidade.z = 0;
   }
 }
 
