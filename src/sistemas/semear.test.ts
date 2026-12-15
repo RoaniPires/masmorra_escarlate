@@ -33,3 +33,12 @@ test("cospe uma vez por intervalo", () => {
   for (let i = 0; i < 30; i++) passar(0.1);
   expect(bolotas.size).toBe(3);
 });
+
+test("o semeador paralisado não cospe bolotas, e o tempo espera", () => {
+  const mundo = criarMundo();
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 5, z: 0 } });
+  const semeador = mundo.add({ semeia: { falta: 0.05, intervalo: 2 }, posicao: { x: 0, z: 0 }, paralisado: { resta: 0.5 } });
+  sistemaSemear(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect(mundo.with("bolota").size).toBe(0);
+  expect(semeador.semeia.falta).toBe(0.05);
+});

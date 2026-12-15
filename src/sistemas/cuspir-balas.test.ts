@@ -69,3 +69,11 @@ test("o chefe reveza os ataques na ordem da lista", () => {
   passar(0.1);
   expect(espirais.size).toBeGreaterThan(0);
 });
+
+test("o chefe paralisado não cospe, e o tempo do ataque espera", () => {
+  const mundo = criarMundo();
+  const chefe = mundo.add({ cuspe: { falta: 0.05, intervalo: 2 }, posicao: { x: 0, z: 0 }, paralisado: { resta: 0.5 } });
+  sistemaCuspirBalas(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect(mundo.with("bala").size).toBe(0);
+  expect(chefe.cuspe.falta).toBe(0.05);
+});

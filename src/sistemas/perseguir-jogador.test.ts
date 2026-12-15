@@ -80,3 +80,11 @@ test("quem gira, na distância dele, anda de lado em volta do jogador, sem parar
 test("quem gira, perto demais, se afasta", () => {
   expect(velocidadeDeQuemGira(2, 0).x).toBeGreaterThan(0);
 });
+
+test("o paralisado não corre atrás do jogador", () => {
+  const mundo = criarMundo();
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
+  const inimigo = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 }, velocidade: { x: 0, z: 0 }, paralisado: { resta: 0.5 } });
+  sistemaPerseguirJogador(mundo);
+  expect(inimigo.velocidade).toEqual({ x: 0, z: 0 });
+});

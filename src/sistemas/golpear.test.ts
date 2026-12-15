@@ -30,3 +30,12 @@ test("na hora, solta um corte para o jogador e o eco dele, um instante depois, d
   expect(eco?.posicao).toEqual({ x: 0, z: 0 });
   expect(golpe.falta).toBeCloseTo(2 - 0.05);
 });
+
+test("o Lorde paralisado não golpeia, e o tempo do golpe espera", () => {
+  const mundo = criarMundo();
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 5, z: 0 } });
+  const lorde = mundo.add({ golpe: { falta: 0.05, intervalo: 2 }, posicao: { x: 0, z: 0 }, paralisado: { resta: 0.5 } });
+  sistemaGolpear(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect(mundo.with("corte").size).toBe(0);
+  expect(lorde.golpe.falta).toBe(0.05);
+});

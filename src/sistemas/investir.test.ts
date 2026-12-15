@@ -35,3 +35,12 @@ test("encostado no jogador, para de andar", () => {
   passar(0.1);
   expect(Math.hypot(besouro.velocidade.x, besouro.velocidade.z)).toBe(0);
 });
+
+test("o escaravelho paralisado nem vira nem anda", () => {
+  const mundo = criarMundo();
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 5, z: 0 } });
+  const besta = mundo.add({ escaravelho: { rumo: 0 }, posicao: { x: 0, z: 0 }, velocidade: { x: 0, z: 0 }, persegue: 2, raio: 1, paralisado: { resta: 0.5 } });
+  sistemaInvestir(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect(besta.escaravelho.rumo).toBe(0);
+  expect(besta.velocidade).toEqual({ x: 0, z: 0 });
+});
