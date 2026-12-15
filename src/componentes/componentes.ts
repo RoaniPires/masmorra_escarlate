@@ -195,6 +195,10 @@ export interface Componentes {
   empurrao: { x: number; z: number };
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
+  /** O tiro é uma Adaga Mental: fere menos e paralisa. */
+  adaga: true;
+  /** Paralisado pela Adaga Mental: não anda nem ataca. Segundos que faltam. */
+  paralisado: { resta: number };
   /** Com que cara o render desenha a entidade. */
-  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "gema" | "chefe" | "bala" | "coracao" | "semeador" | "viva" | "escaravelho" | "lorde" | "coracaoTormenta";
+  aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "adaga" | "gema" | "chefe" | "bala" | "coracao" | "semeador" | "viva" | "escaravelho" | "lorde" | "coracaoTormenta";
 }

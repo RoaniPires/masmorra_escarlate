@@ -1,3 +1,4 @@
+import { ADAGA } from "../calculo/adaga";
 import type { Posicao } from "../componentes/componentes";
 import { criarTiro } from "../entidades/tiro";
 import { avisar } from "../entidades/evento";
@@ -20,13 +21,15 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
     if (!alvo) continue;
 
     const mira = Math.atan2(alvo.z - posicao.z, alvo.x - posicao.x);
+    const rapidez = arma.adaga ? ADAGA.rapidez : RAPIDEZ_DO_TIRO;
     for (let i = 0; i < arma.tiros; i++) {
       // O leque fica centrado no alvo: com 3 tiros, os desvios são -1, 0 e 1.
       const angulo = mira + (i - (arma.tiros - 1) / 2) * ABERTURA;
       criarTiro(
         mundo,
         { x: posicao.x, z: posicao.z },
-        { x: Math.cos(angulo) * RAPIDEZ_DO_TIRO, z: Math.sin(angulo) * RAPIDEZ_DO_TIRO },
+        { x: Math.cos(angulo) * rapidez, z: Math.sin(angulo) * rapidez },
+        arma.adaga,
       );
     }
     avisar(mundo, { tipo: "tiro" }, posicao);
