@@ -1,25 +1,93 @@
 import type { Melhoria } from "../componentes/componentes";
 import type { MundoLeitura } from "../mundo/mundo";
 import { achar } from "./elemento";
+import { ICONES } from "./icones";
 
-const TEXTOS: Record<Melhoria, { titulo: string; efeito: string }> = {
-  cadencia: { titulo: "Dedo leve", efeito: "Atira mais rápido" },
-  rapidez: { titulo: "Pés ligeiros", efeito: "Anda mais rápido" },
-  vida: { titulo: "Coração extra", efeito: "Mais um coração, para sempre, já cheio" },
-  tiros: { titulo: "Leque", efeito: "Mais 1 tiro por vez" },
-  ima: { titulo: "Ímã", efeito: "Puxa gemas de mais longe" },
-  adaga: { titulo: "Adaga Mental", efeito: "Troca o tiro por adagas que paralisam, mas ferem bem menos" },
+const TEXTOS: Record<Melhoria, { titulo: string; efeito: string; valor: string }> = {
+  cadencia: { titulo: "Dedo leve", efeito: "Atira mais rápido", valor: "−15% de espera" },
+  rapidez: { titulo: "Pés ligeiros", efeito: "Anda mais rápido", valor: "+10% de velocidade" },
+  vida: { titulo: "Coração extra", efeito: "Mais um coração, para sempre, já cheio", valor: "+1 coração" },
+  tiros: { titulo: "Leque", efeito: "Mais 1 tiro por vez", valor: "+1 tiro" },
+  ima: { titulo: "Ímã", efeito: "Puxa gemas de mais longe", valor: "+40% de alcance" },
+  adaga: { titulo: "Adaga Mental", efeito: "Troca o tiro por adagas que paralisam, mas ferem bem menos", valor: "Paralisa por 0,5 s" },
 };
 
+/** Quanto dura a animação da carta escolhida antes de o jogo voltar. */
+const ESPERA_ESCOLHA = 450;
+
+/**
+ * Pinta a arte própria de uma melhoria dentro da janela da carta e diz se pintou.
+ * Quem não tem arte própria fica com o símbolo padrão.
+ */
+export type PintarArte = (melhoria: Melhoria, janela: HTMLElement) => boolean;
+
+/** Uma carta montada uma vez só: a cada escolha, só o texto e a arte mudam. */
+interface Carta {
+  botao: HTMLButtonElement;
+  janela: HTMLElement;
+  nome: HTMLElement;
+  efeito: HTMLElement;
+  valor: HTMLElement;
+}
+
+const usar = (id: string, classe: string): string => `<svg class="${classe}"><use href="#${id}"/></svg>`;
+
+const MODELO = `
+  <div class="face verso">${usar("s-verso", "")}</div>
+  <div class="face frente">
+    ${usar("s-estrela", "marca")}
+    <div class="arte"></div>
+    ${usar("s-moldura", "moldura")}${usar("s-janela", "moldura janela")}
+    ${usar("s-fita", "fita")}<span class="nome"></span>${usar("s-divisor", "divisor")}
+    <span class="efeito"></span>
+    <span class="valor"><svg viewBox="0 0 16 16"><path d="M8 1 L9.5 6.5 L15 8 L9.5 9.5 L8 15 L6.5 9.5 L1 8 L6.5 6.5Z" fill="currentColor"/></svg><span></span></span>
+  </div>`;
+
+const FAISCAS = Array.from(
+  { length: 7 },
+  (_, k) => `<i class="faisca" style="left:${12 + k * 12}%;top:${62 + (k % 3) * 11}%;animation-delay:${(k * 0.47).toFixed(2)}s"></i>`,
+).join("");
+
+function montarCarta(indice: number, aoClicar: (indice: number) => void): Carta {
+  const botao = document.createElement("button");
+  botao.className = "carta";
+  botao.style.setProperty("--i", String(indice));
+  botao.innerHTML = MODELO;
+  botao.addEventListener("click", () => aoClicar(indice));
+  const parte = (seletor: string): HTMLElement => {
+    const el = botao.querySelector<HTMLElement>(seletor);
+    if (!el) throw new Error(`A carta não tem ${seletor}.`);
+    return el;
+  };
+  return { botao, janela: parte(".arte"), nome: parte(".nome"), efeito: parte(".efeito"), valor: parte(".valor span") };
+}
+
+function arteDoSimbolo(melhoria: Melhoria): string {
+  return `<div class="raios"></div>${usar("s-runas", "runas")}${usar("s-runas2", "runas dentro")}<div class="chao"></div>${FAISCAS}
+    <svg class="icone" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${ICONES[melhoria]}</svg>`;
+}
+
 /** Mostra as melhorias quando o jogador sobe de nível. */
-export function criarTelaDeEscolha(aoEscolher: (melhoria: Melhoria) => void): (mundo: MundoLeitura) => void {
+export function criarTelaDeEscolha(
+  aoEscolher: (melhoria: Melhoria) => void,
+  pintarArte: PintarArte = () => false,
+): (mundo: MundoLeitura) => void {
   const tela = achar("escolha");
   const lista = achar("opcoes");
   let mostradas: readonly Melhoria[] | null = null;
+  let escolhendo = false;
+
+  const escolher = (indice: number): void => {
+    const melhoria = mostradas?.[indice];
+    if (!melhoria || escolhendo) return;
+    escolhendo = true;
+    cartas.forEach((carta, k) => carta.botao.classList.add(k === indice ? "escolhida" : "recusada"));
+    setTimeout(() => aoEscolher(melhoria), ESPERA_ESCOLHA);
+  };
+  const cartas = [0, 1, 2].map((k) => montarCarta(k, escolher));
 
   addEventListener("keydown", (e) => {
-    const melhoria = /^(Digit|Numpad)[1-3]$/.test(e.code) ? mostradas?.[Number(e.code.at(-1)) - 1] : undefined;
-    if (melhoria) aoEscolher(melhoria);
+    if (/^(Digit|Numpad)[1-3]$/.test(e.code)) escolher(Number(e.code.at(-1)) - 1);
   });
 
   return (mundo) => {
@@ -27,18 +95,26 @@ export function criarTelaDeEscolha(aoEscolher: (melhoria: Melhoria) => void): (m
     const opcoes = jogador?.escolha.opcoes ?? null;
     if (opcoes === mostradas) return;
     mostradas = opcoes;
-
+    escolhendo = false;
     tela.hidden = !opcoes;
-    lista.replaceChildren(...(opcoes ?? []).map((melhoria) => criarBotao(melhoria, aoEscolher)));
-  };
-}
+    if (!opcoes) return;
 
-function criarBotao(melhoria: Melhoria, aoEscolher: (melhoria: Melhoria) => void): HTMLElement {
-  const { titulo, efeito } = TEXTOS[melhoria];
-  const botao = document.createElement("button");
-  const nome = document.createElement("strong");
-  nome.textContent = titulo;
-  botao.append(nome, efeito);
-  botao.addEventListener("click", () => aoEscolher(melhoria));
-  return botao;
+    lista.replaceChildren(
+      ...opcoes.flatMap((melhoria, k) => {
+        const carta = cartas[k];
+        if (!carta) return [];
+        const { titulo, efeito, valor } = TEXTOS[melhoria];
+        carta.nome.textContent = titulo;
+        carta.efeito.textContent = efeito;
+        carta.valor.textContent = valor;
+        carta.janela.replaceChildren();
+        if (!pintarArte(melhoria, carta.janela)) carta.janela.innerHTML = arteDoSimbolo(melhoria);
+        // reinicia a entrada: as cartas chegam viradas e giram
+        carta.botao.classList.remove("entra", "escolhida", "recusada");
+        void carta.botao.offsetWidth;
+        carta.botao.classList.add("entra");
+        return [carta.botao];
+      }),
+    );
+  };
 }

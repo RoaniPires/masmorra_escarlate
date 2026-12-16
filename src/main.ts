@@ -7,6 +7,7 @@ import { criarBarraDoChefe } from "./hud/chefe";
 import { criarTelaDeEscolha } from "./hud/escolha";
 import { criarPainel } from "./hud/painel";
 import { soLeitura } from "./mundo/mundo";
+import { criarArtesDasCartas } from "./render/cartas/artes";
 import { criarCena } from "./render/cena";
 import { criarSom } from "./render/som";
 
@@ -28,7 +29,7 @@ const desenharChefe = criarBarraDoChefe();
 let escolha: Melhoria | undefined;
 const desenharEscolha = criarTelaDeEscolha((melhoria) => {
   escolha = melhoria;
-});
+}, criarArtesDasCartas());
 
 let anterior = performance.now();
 

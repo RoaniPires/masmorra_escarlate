@@ -47,19 +47,106 @@
         background: #0c0709cc; color: #f3dcd4; font: 20px system-ui, sans-serif; text-align: center;
       }
       #fim[hidden], #escolha[hidden] { display: none; }
-      #escolha h1 { margin: 0; font-size: 32px; color: #bfeef7; }
-      #opcoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 16px; }
-      #opcoes button {
-        width: 220px; min-height: 84px; padding: 12px; border: 2px solid #5ad1e6; border-radius: 10px; cursor: pointer;
-        background: #2a1820; color: #f3dcd4; font: 16px system-ui, sans-serif;
-      }
-      #opcoes button:hover, #opcoes button:focus-visible { background: #47303a; }
-      #opcoes strong { display: block; margin-bottom: 4px; font-size: 20px; color: #fff; }
       #fim h1 { margin: 0; font-size: 44px; color: #ff4a5e; }
       #fim p { margin: 0; }
       #reiniciar {
         padding: 14px 28px; border: 0; border-radius: 8px; cursor: pointer;
         background: #d81e3a; color: #fff; font: 700 20px system-ui, sans-serif;
+      }
+      /* ---------- escolha de melhoria: cartas de grimório ---------- */
+      @font-face { font-family: "Cinzel"; src: url(fontes/cinzel.woff2) format("woff2"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Cormorant Garamond"; src: url(fontes/cormorant.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: block; }
+      #escolha { gap: 4px; background: radial-gradient(ellipse at center, #1a0a10cc 0%, #0c0709f0 72%); }
+      #escolha h1 { margin: 0; font: 700 34px "Cinzel", serif; letter-spacing: 3px; color: #f6e7c8; text-shadow: 0 0 18px #5ad1e655, 0 3px 6px #000; }
+      #escolha .ornato { width: 340px; height: 14px; color: #c9a15e; margin-top: -2px; }
+      #escolha .sub { margin: 2px 0 40px; font: italic 500 19px "Cormorant Garamond", serif; color: #cdb3a8; }
+      #opcoes { display: flex; justify-content: center; gap: 44px; padding: 0 16px; perspective: 1400px; }
+      .carta {
+        position: relative; width: 240px; height: 360px; padding: 0; border: 0; background: none; cursor: pointer; color: #f3dcd4;
+        font: inherit; transform-style: preserve-3d; transition: transform .3s cubic-bezier(.2,.8,.3,1.3);
+      }
+      .carta.entra { animation: entra .9s cubic-bezier(.25,.8,.3,1) backwards; animation-delay: calc(var(--i) * .14s); }
+      @keyframes entra { 0% { opacity: 0; transform: translateY(80px) rotateY(180deg) scale(.8); } 35% { opacity: 1; } 100% { transform: none; } }
+      .carta:hover, .carta:focus-visible { outline: none; transform: translateY(-12px) scale(1.04); }
+      .carta .face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; }
+      .carta .verso { transform: rotateY(180deg); background: radial-gradient(circle at 50% 50%, #6a1424 0%, #2a0810 55%, #12050a 100%); box-shadow: 0 18px 34px #000c; }
+      .carta .verso svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .carta .frente {
+        background: radial-gradient(ellipse at 50% 8%, #ffffff10 0%, transparent 45%), radial-gradient(ellipse at 50% 120%, #ff2a3d22 0%, transparent 55%),
+          url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.85%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%201%20%200%200%200%200%20.85%20%200%200%200%200%20.8%20%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"), linear-gradient(#2a141d, #120709);
+        box-shadow: 0 18px 34px #000c, 0 0 0 1px #000; transition: box-shadow .3s;
+      }
+      .carta:hover .frente, .carta:focus-visible .frente { box-shadow: 0 26px 44px #000d, 0 0 0 1px #000, 0 0 34px #5ad1e677; }
+      .carta .frente::after {
+        content: ""; position: absolute; inset: 0; border-radius: 14px; pointer-events: none; mix-blend-mode: screen;
+        background: linear-gradient(115deg, transparent 35%, #ffffff22 45%, #bff4ff33 50%, #ffffff22 55%, transparent 65%);
+        background-size: 300% 100%; background-position: 120% 0;
+      }
+      .carta:hover .frente::after { animation: folha 1.1s ease-out; }
+      @keyframes folha { to { background-position: -60% 0; } }
+      .carta .marca { position: absolute; left: 50%; top: 248px; width: 150px; height: 150px; margin-left: -75px; color: #c9a15e; opacity: .07; }
+      .carta .moldura { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+      .carta .moldura.janela { bottom: auto; height: 180px; }
+      .carta .arte {
+        position: absolute; top: 30px; left: 34px; width: 172px; height: 142px; overflow: hidden;
+        clip-path: polygon(50% 0, 100% 17%, 100% 100%, 0 100%, 0 17%);
+        background: radial-gradient(circle at 50% 58%, #1f6474 0%, #0f2e38 36%, #0a0f15 72%, #06080b 100%);
+      }
+      .arte .chao { position: absolute; left: 10%; right: 10%; bottom: 6px; height: 30px; border-radius: 50%; background: radial-gradient(#5ad1e655, transparent 70%); }
+      .arte .runas { position: absolute; left: 50%; top: 58%; width: 150px; height: 150px; margin: -75px 0 0 -75px; color: #5ad1e6; opacity: .38; animation: gira 30s linear infinite; }
+      .arte .runas.dentro { width: 96px; height: 96px; margin: -48px 0 0 -48px; opacity: .3; animation-direction: reverse; animation-duration: 22s; }
+      .carta:hover .runas { opacity: .75; animation-duration: 6s; }
+      @keyframes gira { to { transform: rotate(360deg); } }
+      .arte .raios {
+        position: absolute; left: 50%; top: 58%; width: 200px; height: 200px; margin: -100px 0 0 -100px; opacity: .18; border-radius: 50%;
+        background: repeating-conic-gradient(#5ad1e6 0 3deg, transparent 3deg 22deg); animation: gira 60s linear infinite;
+        -webkit-mask: radial-gradient(#000 10%, transparent 65%); mask: radial-gradient(#000 10%, transparent 65%);
+      }
+      .arte .icone {
+        position: absolute; left: 50%; top: 58%; width: 96px; height: 96px; margin: -48px 0 0 -48px; color: #e6fbff; overflow: visible;
+        filter: drop-shadow(0 0 2px #5ad1e6) drop-shadow(0 0 9px #5ad1e6aa); transition: transform .35s;
+      }
+      .carta:hover .icone { transform: scale(1.1); animation: respira 1.2s ease-in-out infinite; }
+      @keyframes respira { 50% { filter: drop-shadow(0 0 3px #bff4ff) drop-shadow(0 0 16px #5ad1e6); } }
+      .arte .faisca { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #bff4ff; box-shadow: 0 0 6px #5ad1e6; opacity: 0; animation: sobe 3.2s linear infinite; }
+      @keyframes sobe { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -80px); } }
+      .arte .ilustra, .arte canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      .arte canvas { mix-blend-mode: screen; }
+      .carta:hover .arte .ilustra { animation: aviva 1.2s ease-in-out infinite; }
+      @keyframes aviva { 50% { filter: brightness(1.18) saturate(1.15); } }
+      .af-nevoa { animation: af-nevoa 9s ease-in-out infinite alternate; }
+      .af-nevoa.dois { animation-duration: 12s; animation-direction: alternate-reverse; }
+      @keyframes af-nevoa { to { transform: translateX(14px); } }
+      .af-poeira { animation: af-poeira 4s ease-in-out infinite; }
+      @keyframes af-poeira { 50% { transform: translate(2px, -5px); opacity: .25; } }
+      .af-facho { animation: af-facho 5s ease-in-out infinite; }
+      @keyframes af-facho { 50% { opacity: .75; } }
+      .carta .fita { position: absolute; top: 178px; left: 50%; width: 236px; height: 42px; margin-left: -118px; overflow: visible; pointer-events: none; }
+      .carta .nome { position: absolute; top: 189px; left: 18px; right: 18px; font: 700 17.5px "Cinzel", serif; letter-spacing: .8px; color: #f6e7c8; text-shadow: 0 1px 0 #000, 0 2px 4px #000; white-space: nowrap; }
+      .carta:hover .nome { color: #fff; text-shadow: 0 0 10px #5ad1e6, 0 2px 4px #000; }
+      .carta .divisor { position: absolute; top: 226px; left: 50%; width: 160px; height: 12px; margin-left: -80px; color: #c9a15e; }
+      .carta .efeito { position: absolute; top: 242px; left: 26px; right: 26px; font: italic 500 16.5px/1.15 "Cormorant Garamond", serif; color: #e8d4ca; text-shadow: 0 1px 2px #000; }
+      .carta .valor {
+        position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); white-space: nowrap; display: flex; align-items: center; gap: 6px;
+        padding: 3px 12px 3px 8px; font: 700 10.5px "Cinzel", serif; letter-spacing: 1px; color: #bff4ff; border: 1px solid #5ad1e688; border-radius: 20px;
+        background: linear-gradient(#0f2a32, #07151a); box-shadow: 0 0 10px #5ad1e633, inset 0 1px #ffffff14;
+      }
+      .carta .valor svg { width: 10px; height: 10px; color: #5ad1e6; }
+      .carta.escolhida { animation: escolhe .45s ease-out forwards; }
+      @keyframes escolhe { 0% { transform: translateY(-12px) scale(1.04); } 45% { transform: translateY(-26px) scale(1.12); filter: brightness(1.6) drop-shadow(0 0 30px #5ad1e6); } 100% { transform: translateY(-50px) scale(1.18); opacity: 0; filter: brightness(3); } }
+      .carta.recusada { animation: some .4s ease-in forwards; }
+      @keyframes some { to { opacity: 0; transform: translateY(50px) rotateX(30deg) scale(.88); } }
+      @media (max-width: 760px) {
+        #opcoes { gap: 6px; padding: 0 4px; }
+        .carta { zoom: .5; height: 470px; }
+        .carta .nome { font-size: 24px; letter-spacing: 0; top: 186px; }
+        .carta .fita { width: 250px; margin-left: -125px; height: 48px; top: 176px; }
+        .carta .divisor { top: 232px; }
+        .carta .efeito { top: 252px; font-size: 27px; left: 16px; right: 16px; line-height: 1.08; }
+        .carta .valor { font-size: 17px; padding: 5px 14px 5px 10px; bottom: 42px; }
+        .carta .valor svg { width: 15px; height: 15px; }
+        .carta .marca { top: 300px; }
+        #escolha h1 { font-size: 24px; } #escolha .ornato { width: 240px; } #escolha .sub { font-size: 16px; margin-bottom: 22px; }
       }
     </style>
   </head>
@@ -73,8 +160,73 @@
     <button id="som"></button>
     <div id="escolha" hidden>
       <h1>Subiu de nível!</h1>
+      <svg class="ornato"><use href="#s-titulo"/></svg>
+      <p class="sub">Escolha um dom da Arcanista</p>
       <div id="opcoes"></div>
     </div>
+    <!-- desenhos das cartas, feitos uma vez só e reaproveitados com <use> -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+<linearGradient id="g-ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc94"></stop><stop offset=".25" stop-color="#9a6f2e"></stop><stop offset=".5" stop-color="#ecc979"></stop><stop offset=".75" stop-color="#6e4b1c"></stop><stop offset="1" stop-color="#e0b866"></stop></linearGradient>
+<linearGradient id="g-cristal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff4ff" stop-opacity=".55"></stop><stop offset="1" stop-color="#5ad1e6" stop-opacity=".08"></stop></linearGradient>
+<radialGradient id="g-gema" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e6fdff"></stop><stop offset=".35" stop-color="#5ad1e6"></stop><stop offset="1" stop-color="#0b3f4c"></stop></radialGradient>
+<symbol id="s-titulo" viewBox="0 0 340 14"><path d="M0 7 H140 M200 7 H340" stroke="currentColor" stroke-width="1"></path><path d="M120 7 Q130 1 140 7 Q130 13 120 7Z M220 7 Q210 1 200 7 Q210 13 220 7Z" fill="none" stroke="currentColor"></path><path d="M170 0 L176 7 L170 14 L164 7Z" fill="#5ad1e6" stroke="currentColor"></path><circle cx="152" cy="7" r="2" fill="currentColor"></circle><circle cx="188" cy="7" r="2" fill="currentColor"></circle></symbol>
+<symbol id="s-divisor" viewBox="0 0 160 12"><path d="M4 6 H62 M98 6 H156" stroke="currentColor" stroke-width="1"></path><path d="M62 6 Q70 0 76 6 Q70 12 62 6Z M98 6 Q90 0 84 6 Q90 12 98 6Z" fill="none" stroke="currentColor" stroke-width=".9"></path><path d="M80 1 L85 6 L80 11 L75 6Z" fill="currentColor"></path><circle cx="4" cy="6" r="1.6" fill="currentColor"></circle><circle cx="156" cy="6" r="1.6" fill="currentColor"></circle></symbol>
+<symbol id="s-estrela" viewBox="0 0 100 100"><path d="M50 4 L58 42 L96 50 L58 58 L50 96 L42 58 L4 50 L42 42Z" fill="currentColor"></path><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"></circle></symbol>
+<symbol id="s-runas" viewBox="0 0 150 150" fill="none" stroke="currentColor"><circle cx="75" cy="75" r="70" stroke-width="1"></circle><circle cx="75" cy="75" r="62" stroke-width=".7" stroke-dasharray="2 5"></circle><circle cx="75" cy="75" r="46" stroke-width=".6"></circle>
+   <g stroke-width="1.1"><path d="M75 6 v8 M75 136 v8 M6 75 h8 M136 75 h8"></path>
+   <path d="M118 28 l5 -4 l2 6z M32 28 l-5 -4 l-2 6z M118 122 l5 4 l2 -6z M32 122 l-5 4 l-2 -6z"></path>
+   <path d="M100 13 l3 6 l3 -6 M47 13 l3 6 l3 -6 M100 137 l3 -6 l3 6 M47 137 l3 -6 l3 6 M13 100 l6 3 l-6 3 M13 47 l6 3 l-6 3 M137 100 l-6 3 l6 3 M137 47 l-6 3 l6 3"></path></g></symbol>
+<symbol id="s-runas2" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1"><circle cx="50" cy="50" r="46"></circle><path d="M50 4 L90 73 H10Z" stroke-width=".8"></path><path d="M50 96 L10 27 H90Z" stroke-width=".8"></path><circle cx="50" cy="50" r="22" stroke-dasharray="1 3"></circle></symbol>
+<symbol id="s-moldura" viewBox="0 0 240 360" preserveAspectRatio="none" overflow="visible">
+    <rect x="1.5" y="1.5" width="237" height="357" rx="14" fill="none" stroke="#000" stroke-width="3"></rect>
+    <rect x="3" y="3" width="234" height="354" rx="13" fill="none" stroke="url(#g-ouro)" stroke-width="3.5"></rect>
+    <rect x="9" y="9" width="222" height="342" rx="9" fill="none" stroke="url(#g-ouro)" stroke-width="1" opacity=".8"></rect>
+    <rect x="12" y="12" width="216" height="336" rx="7" fill="none" stroke="url(#g-ouro)" stroke-width=".6" stroke-dasharray="1 4" opacity=".7"></rect>
+    <circle cx="8" cy="90" r="1.6" fill="url(#g-ouro)"></circle><circle cx="232" cy="90" r="1.6" fill="url(#g-ouro)"></circle><circle cx="8" cy="130" r="1.6" fill="url(#g-ouro)"></circle><circle cx="232" cy="130" r="1.6" fill="url(#g-ouro)"></circle><circle cx="8" cy="170" r="1.6" fill="url(#g-ouro)"></circle><circle cx="232" cy="170" r="1.6" fill="url(#g-ouro)"></circle><circle cx="8" cy="210" r="1.6" fill="url(#g-ouro)"></circle><circle cx="232" cy="210" r="1.6" fill="url(#g-ouro)"></circle><circle cx="8" cy="250" r="1.6" fill="url(#g-ouro)"></circle><circle cx="232" cy="250" r="1.6" fill="url(#g-ouro)"></circle><circle cx="8" cy="290" r="1.6" fill="url(#g-ouro)"></circle><circle cx="232" cy="290" r="1.6" fill="url(#g-ouro)"></circle>
+    <path d="M2 180 l6 -10 l6 10 l-6 10z M238 180 l-6 -10 l-6 10 l6 10z" fill="url(#g-ouro)" stroke="#000" stroke-width=".6"></path>
+    <g transform="">
+    <path d="M6 64 V22 Q6 6 22 6 H64" fill="none" stroke="url(#g-ouro)" stroke-width="3"></path>
+    <path d="M14 52 V26 Q14 14 26 14 H52" fill="none" stroke="url(#g-ouro)" stroke-width="1.2"></path>
+    <path d="M14 26 Q24 26 26 14 M22 36 Q30 30 28 22 Q36 22 36 30" fill="none" stroke="url(#g-ouro)" stroke-width="1.2"></path>
+    <path d="M30 36 q6 2 8 8 M36 30 q2 6 8 8" fill="none" stroke="url(#g-ouro)" stroke-width="1"></path>
+    <circle cx="12" cy="12" r="6.5" fill="url(#g-gema)" stroke="url(#g-ouro)" stroke-width="1.6"></circle>
+    <circle cx="10" cy="10" r="1.6" fill="#fff" opacity=".85"></circle></g><g transform="translate(240 0) scale(-1 1)">
+    <path d="M6 64 V22 Q6 6 22 6 H64" fill="none" stroke="url(#g-ouro)" stroke-width="3"></path>
+    <path d="M14 52 V26 Q14 14 26 14 H52" fill="none" stroke="url(#g-ouro)" stroke-width="1.2"></path>
+    <path d="M14 26 Q24 26 26 14 M22 36 Q30 30 28 22 Q36 22 36 30" fill="none" stroke="url(#g-ouro)" stroke-width="1.2"></path>
+    <path d="M30 36 q6 2 8 8 M36 30 q2 6 8 8" fill="none" stroke="url(#g-ouro)" stroke-width="1"></path>
+    <circle cx="12" cy="12" r="6.5" fill="url(#g-gema)" stroke="url(#g-ouro)" stroke-width="1.6"></circle>
+    <circle cx="10" cy="10" r="1.6" fill="#fff" opacity=".85"></circle></g><g transform="translate(0 360) scale(1 -1)">
+    <path d="M6 64 V22 Q6 6 22 6 H64" fill="none" stroke="url(#g-ouro)" stroke-width="3"></path>
+    <path d="M14 52 V26 Q14 14 26 14 H52" fill="none" stroke="url(#g-ouro)" stroke-width="1.2"></path>
+    <path d="M14 26 Q24 26 26 14 M22 36 Q30 30 28 22 Q36 22 36 30" fill="none" stroke="url(#g-ouro)" stroke-width="1.2"></path>
+    <path d="M30 36 q6 2 8 8 M36 30 q2 6 8 8" fill="none" stroke="url(#g-ouro)" stroke-width="1"></path>
+    <circle cx="12" cy="12" r="6.5" fill="url(#g-gema)" stroke="url(#g-ouro)" stroke-width="1.6"></circle>
+    <circle cx="10" cy="10" r="1.6" fill="#fff" opacity=".85"></circle></g><g transform="translate(240 360) scale(-1 -1)">
+    <path d="M6 64 V22 Q6 6 22 6 H64" fill="none" stroke="url(#g-ouro)" stroke-width="3"></path>
+    <path d="M14 52 V26 Q14 14 26 14 H52" fill="none" stroke="url(#g-ouro)" stroke-width="1.2"></path>
+    <path d="M14 26 Q24 26 26 14 M22 36 Q30 30 28 22 Q36 22 36 30" fill="none" stroke="url(#g-ouro)" stroke-width="1.2"></path>
+    <path d="M30 36 q6 2 8 8 M36 30 q2 6 8 8" fill="none" stroke="url(#g-ouro)" stroke-width="1"></path>
+    <circle cx="12" cy="12" r="6.5" fill="url(#g-gema)" stroke="url(#g-ouro)" stroke-width="1.6"></circle>
+    <circle cx="10" cy="10" r="1.6" fill="#fff" opacity=".85"></circle></g></symbol>
+<symbol id="s-janela" viewBox="0 0 240 180" overflow="visible">
+    <path d="M120 26 L210 50.5 V176 H30 V50.5Z" fill="none" stroke="#000" stroke-width="7" stroke-linejoin="round"></path>
+    <path d="M120 26 L210 50.5 V176 H30 V50.5Z" fill="none" stroke="url(#g-ouro)" stroke-width="4" stroke-linejoin="round"></path>
+    <path d="M120 31 L205 54 V171 H35 V54Z" fill="none" stroke="url(#g-ouro)" stroke-width=".8" opacity=".7"></path>
+    <circle cx="120" cy="22" r="5" fill="url(#g-gema)" stroke="url(#g-ouro)" stroke-width="1.5"></circle>
+    <circle cx="30" cy="176" r="3" fill="url(#g-ouro)"></circle><circle cx="210" cy="176" r="3" fill="url(#g-ouro)"></circle>
+    <circle cx="30" cy="51" r="3" fill="url(#g-ouro)"></circle><circle cx="210" cy="51" r="3" fill="url(#g-ouro)"></circle></symbol>
+<symbol id="s-fita" viewBox="0 0 236 42" overflow="visible">
+    <path d="M2 12 H26 L20 22 L26 32 H2 L8 22Z M234 12 H210 L216 22 L210 32 H234 L228 22Z" fill="#33101a" stroke="url(#g-ouro)" stroke-width="1"></path>
+    <path d="M22 8 H214 L222 21 L214 34 H22 L14 21Z" fill="#4a1622" stroke="#000" stroke-width="2.5"></path>
+    <path d="M22 8 H214 L222 21 L214 34 H22 L14 21Z" fill="#4a1622" stroke="url(#g-ouro)" stroke-width="1.4"></path>
+    <path d="M26 12 H210" stroke="#ffffff22" stroke-width="1"></path></symbol>
+<symbol id="s-verso" viewBox="0 0 240 360">
+    <rect x="3" y="3" width="234" height="354" rx="13" fill="none" stroke="url(#g-ouro)" stroke-width="3.5"></rect>
+    <rect x="14" y="14" width="212" height="332" rx="8" fill="none" stroke="url(#g-ouro)" stroke-width="1"></rect>
+    <g opacity=".22" stroke="url(#g-ouro)" fill="none"><path d="M-60 14 L120 346"></path><path d="M300 14 L120 346"></path><path d="M-20 14 L160 346"></path><path d="M260 14 L80 346"></path><path d="M20 14 L200 346"></path><path d="M220 14 L40 346"></path><path d="M60 14 L240 346"></path><path d="M180 14 L0 346"></path><path d="M100 14 L280 346"></path><path d="M140 14 L-40 346"></path><path d="M140 14 L320 346"></path><path d="M100 14 L-80 346"></path><path d="M180 14 L360 346"></path><path d="M60 14 L-120 346"></path><path d="M220 14 L400 346"></path><path d="M20 14 L-160 346"></path><path d="M260 14 L440 346"></path><path d="M-20 14 L-200 346"></path></g>
+    <use href="#s-estrela" x="60" y="120" width="120" height="120" style="color:#e0b866"></use></symbol>
+    </defs></svg>
     <div id="fim" hidden>
       <h1 id="titulo-fim"></h1>
       <p id="resultado"></p>
