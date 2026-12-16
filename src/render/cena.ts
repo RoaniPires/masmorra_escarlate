@@ -25,6 +25,7 @@ import { criarLorde } from "./lorde/lorde";
 import { criarSinos } from "./sino/sinos";
 import { criarVivas } from "./viva/vivas";
 import { criarTremor } from "./tremor";
+import { criarNevasca } from "./nevasca";
 
 /** Onde a câmera fica em relação ao jogador: acima e um pouco para trás. */
 const CAMERA = { y: 13, z: 9 };
@@ -76,6 +77,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharVivas = criarVivas(cena, ambiente, brilho, fumaca);
   const desenharEscaravelhos = criarEscaravelhos(cena, ambiente, brilho);
   const desenharLorde = criarLorde(cena, ambiente, brilho, fumaca);
+  const desenharNevasca = criarNevasca(cena, brilho, fumaca);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
@@ -153,6 +155,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     desenharVivas(mundo, dt);
     desenharEscaravelhos(mundo, dt);
     desenharLorde(mundo, dt);
+    desenharNevasca(mundo, dt);
     brilho.desenhar(dt);
     fumaca.desenhar(dt);
     desenharGuardiao(mundo, dt);

@@ -1,3 +1,4 @@
+import { congelar, haNevasca } from "../gelo-shader";
 import { InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, type Scene, type Texture, Vector3 } from "three";
 import type { MundoLeitura } from "../../mundo/mundo";
 import { esculpirSinoVivo } from "./escultura";
@@ -16,6 +17,8 @@ const DESCANSO = 0.5;
 const VIRADA = 2.5;
 
 interface Sino {
+  gelo?: number;
+  pausa?: number;
   x: number;
   z: number;
   giro: number;
@@ -42,6 +45,8 @@ export function criarSinos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura
   const clarao = new InstancedBufferAttribute(new Float32Array(MAXIMO), 1);
   forma.setAttribute("aEstado", estado);
   forma.setAttribute("aClarao", clarao);
+  const gelo = new InstancedBufferAttribute(new Float32Array(MAXIMO * 2), 2);
+  forma.setAttribute("aGelo", gelo);
   const malha = new InstancedMesh(forma, corpo, MAXIMO);
   malha.customDepthMaterial = sombra;
   malha.castShadow = true;
@@ -63,6 +68,7 @@ export function criarSinos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura
     malha.setMatrixAt(i, matriz);
     estado.setXYZW(i, s.sorte, Math.min(1, s.ataque / ATAQUE), s.morte, s.andando && s.ataque === 0 && s.morte === 0 ? 1 : 0);
     clarao.setX(i, s.clarao > 0 ? 1 : 0);
+    gelo.setXY(i, s.gelo ?? 0, s.pausa ?? 0);
   }
 
   return (mundo, dt) => {
@@ -71,6 +77,7 @@ export function criarSinos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
+    const gela = haNevasca(mundo);
     for (const entidade of mundo.with("posicao", "velocidade", "vida", "aparencia")) {
       if (entidade.aparencia !== "bruto" || i >= MAXIMO) continue;
       sumidos.delete(entidade);
@@ -87,6 +94,7 @@ export function criarSinos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura
       atacar(s, longe < PERTO, dt);
       s.clarao = vida.resta < s.vida ? CLARAO : Math.max(0, s.clarao - dt);
       s.vida = vida.resta;
+      congelar(s, gela && entidade.paralisado !== undefined, relogio.value, dt);
       pintar(i, s);
       i += 1;
     }
@@ -111,6 +119,7 @@ export function criarSinos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura
     malha.instanceMatrix.needsUpdate = true;
     estado.needsUpdate = true;
     clarao.needsUpdate = true;
+    gelo.needsUpdate = true;
   };
 }
 

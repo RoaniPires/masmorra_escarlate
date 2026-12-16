@@ -1,3 +1,4 @@
+import { congelavel } from "../gelo-shader";
 import { DoubleSide, type Material, MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking, type Texture } from "three";
 import { BASE } from "./escultura";
 
@@ -102,6 +103,8 @@ export function criarMateriais(relogio: Relogio, ambiente: Texture): { corpo: Me
   const corpo = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, envMap: ambiente, envMapIntensity: 0.45 });
   const sombra = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   ligar(corpo, relogio, false, "sino");
+  congelavel(corpo);
   ligar(sombra, relogio, true, "sino-sombra");
+  congelavel(sombra);
   return { corpo, sombra };
 }

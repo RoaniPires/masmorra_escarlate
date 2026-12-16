@@ -1,3 +1,4 @@
+import { congelavel } from "../gelo-shader";
 import { DoubleSide, type Material, MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking } from "three";
 import { BOCA } from "./escultura";
 
@@ -110,8 +111,12 @@ export function criarMateriais(relogio: Relogio): Materiais {
   const sombraDoCorpo = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   const sombraDasAsas = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   ligar(corpo, relogio, false, "querubim-corpo");
+  congelavel(corpo);
   ligar(asas, relogio, false, "querubim-asas");
+  congelavel(asas);
   ligar(sombraDoCorpo, relogio, true, "querubim-sombra-corpo");
+  congelavel(sombraDoCorpo);
   ligar(sombraDasAsas, relogio, true, "querubim-sombra-asas");
+  congelavel(sombraDasAsas);
   return { corpo, asas, sombraDoCorpo, sombraDasAsas };
 }

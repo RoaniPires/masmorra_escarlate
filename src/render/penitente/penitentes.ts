@@ -1,3 +1,4 @@
+import { congelar, haNevasca } from "../gelo-shader";
 import { InstancedBufferAttribute, InstancedMesh, MathUtils, Matrix4, Quaternion, type Scene, type Texture, Vector3 } from "three";
 import type { MundoLeitura } from "../../mundo/mundo";
 import { esculpirPenitente } from "./escultura";
@@ -17,6 +18,8 @@ const BOTE = 0.62;
 const DESCANSO = 0.45;
 
 interface Penitente {
+  gelo?: number;
+  pausa?: number;
   x: number;
   z: number;
   /** Para onde está virado, em radianos. */
@@ -40,6 +43,8 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLe
   const clarao = new InstancedBufferAttribute(new Float32Array(MAXIMO), 1);
   forma.setAttribute("aEstado", estado);
   forma.setAttribute("aClarao", clarao);
+  const gelo = new InstancedBufferAttribute(new Float32Array(MAXIMO * 2), 2);
+  forma.setAttribute("aGelo", gelo);
 
   const malha = new InstancedMesh(forma, corpo, MAXIMO);
   malha.customDepthMaterial = sombra;
@@ -63,6 +68,7 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLe
     malha.setMatrixAt(i, matriz);
     estado.setXYZW(i, p.sorte, aberta, Math.min(1, p.bote / BOTE), p.morte);
     clarao.setX(i, p.clarao > 0 ? 1 : 0);
+    gelo.setXY(i, p.gelo ?? 0, p.pausa ?? 0);
   }
 
   return (mundo, dt) => {
@@ -71,6 +77,7 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLe
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
+    const gela = haNevasca(mundo);
     for (const entidade of mundo.with("posicao", "velocidade", "vida", "aparencia")) {
       if (entidade.aparencia !== "comum" || i >= MAXIMO) continue;
       sumidos.delete(entidade);
@@ -85,6 +92,7 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLe
       darBote(p, longe < PERTO, dt);
       p.clarao = vida.resta < p.vida ? CLARAO : Math.max(0, p.clarao - dt);
       p.vida = vida.resta;
+      congelar(p, gela && entidade.paralisado !== undefined, relogio.value, dt);
       pintar(i, p, 1 - smoothstep(longe, 2, 4));
       i += 1;
     }
@@ -110,6 +118,7 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLe
     malha.instanceMatrix.needsUpdate = true;
     estado.needsUpdate = true;
     clarao.needsUpdate = true;
+    gelo.needsUpdate = true;
   };
 }
 

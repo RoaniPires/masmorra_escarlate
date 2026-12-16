@@ -1,3 +1,4 @@
+import { congelar, haNevasca } from "../gelo-shader";
 import { InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, type Scene, Vector3 } from "three";
 import type { MundoLeitura } from "../../mundo/mundo";
 import { esculpirQuerubim } from "./escultura";
@@ -17,6 +18,8 @@ const DESCANSO = 0.3;
 const VIRADA = 10;
 
 interface Querubim {
+  gelo?: number;
+  pausa?: number;
   x: number;
   z: number;
   giro: number;
@@ -41,9 +44,11 @@ export function criarQuerubins(cena: Scene): (mundo: MundoLeitura, dt: number) =
   const { corpo, asas } = esculpirQuerubim();
   const estado = new InstancedBufferAttribute(new Float32Array(MAXIMO * 4), 4);
   const clarao = new InstancedBufferAttribute(new Float32Array(MAXIMO), 1);
+  const gelo = new InstancedBufferAttribute(new Float32Array(MAXIMO * 2), 2);
   for (const forma of [corpo, asas]) {
     forma.setAttribute("aEstado", estado);
     forma.setAttribute("aClarao", clarao);
+    forma.setAttribute("aGelo", gelo);
   }
   const malhaDoCorpo = new InstancedMesh(corpo, materiais.corpo, MAXIMO);
   const malhaDasAsas = new InstancedMesh(asas, materiais.asas, MAXIMO);
@@ -71,6 +76,7 @@ export function criarQuerubins(cena: Scene): (mundo: MundoLeitura, dt: number) =
     malhaDasAsas.setMatrixAt(i, matriz);
     estado.setXYZW(i, q.sorte, Math.min(1, q.mergulho / MERGULHO), q.morte, 0);
     clarao.setX(i, q.clarao > 0 ? 1 : 0);
+    gelo.setXY(i, q.gelo ?? 0, q.pausa ?? 0);
   }
 
   return (mundo, dt) => {
@@ -79,6 +85,7 @@ export function criarQuerubins(cena: Scene): (mundo: MundoLeitura, dt: number) =
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
+    const gela = haNevasca(mundo);
     for (const entidade of mundo.with("posicao", "vida", "aparencia")) {
       if (entidade.aparencia !== "corredor" || i >= MAXIMO) continue;
       sumidos.delete(entidade);
@@ -94,6 +101,7 @@ export function criarQuerubins(cena: Scene): (mundo: MundoLeitura, dt: number) =
       mergulhar(q, longe < PERTO, dt);
       q.clarao = vida.resta < q.vida ? CLARAO : Math.max(0, q.clarao - dt);
       q.vida = vida.resta;
+      congelar(q, gela && entidade.paralisado !== undefined, relogio.value, dt);
       pintar(i, q);
       i += 1;
     }
@@ -120,6 +128,7 @@ export function criarQuerubins(cena: Scene): (mundo: MundoLeitura, dt: number) =
     malhaDasAsas.instanceMatrix.needsUpdate = true;
     estado.needsUpdate = true;
     clarao.needsUpdate = true;
+    gelo.needsUpdate = true;
   };
 }
 
