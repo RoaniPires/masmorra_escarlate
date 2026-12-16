@@ -1,3 +1,4 @@
+import { PULSO } from "../calculo/pulso";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
 
@@ -31,6 +32,12 @@ export function sistemaEscolherMelhoria(mundo: Mundo, { escolha: melhoria }: Qua
         break;
       case "pulso":
         arma.pulso = true;
+        break;
+      case "area":
+        arma.raioDoPulso = (arma.raioDoPulso ?? PULSO.raio) * PULSO.maior;
+        break;
+      case "frio":
+        arma.ateCongelar = (arma.ateCongelar ?? PULSO.ateCongelar) * PULSO.cortante;
         break;
     }
     mundo.removeComponent(entidade, "escolha");

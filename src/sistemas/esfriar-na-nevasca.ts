@@ -11,11 +11,13 @@ import type { Quadro } from "../mundo/quadro";
 export function sistemaEsfriarNaNevasca(mundo: Mundo, { dt, sortear }: Quadro): void {
   const [arcanista] = mundo.with("jogador", "arma", "posicao");
   const nevasca = arcanista?.arma.pulso ? arcanista : undefined;
+  const raioDaNevasca = nevasca?.arma.raioDoPulso ?? PULSO.raio;
+  const ateCongelar = nevasca?.arma.ateCongelar ?? PULSO.ateCongelar;
 
   for (const inimigo of [...mundo.with("persegue", "posicao", "raio")]) {
-    const dentro = nevasca !== undefined && naNevasca(nevasca.posicao, inimigo.posicao, inimigo.raio);
+    const dentro = nevasca !== undefined && naNevasca(nevasca.posicao, inimigo.posicao, inimigo.raio, raioDaNevasca);
     const antes = inimigo.frio?.nivel ?? 0;
-    const nivel = dentro ? Math.min(1, antes + dt / PULSO.ateCongelar + 1e-9) : Math.max(0, antes - dt / PULSO.degelo);
+    const nivel = dentro ? Math.min(1, antes + dt / ateCongelar + 1e-9) : Math.max(0, antes - dt / PULSO.degelo);
     // Ao começar a descongelar, solta na hora; a lentidão é que passa devagar.
     if (antes >= 1 && nivel < 1 && inimigo.paralisado) mundo.removeComponent(inimigo, "paralisado");
     if (nivel <= 0) {
@@ -33,12 +35,12 @@ export function sistemaEsfriarNaNevasca(mundo: Mundo, { dt, sortear }: Quadro): 
   if (nevasca.arma.falta > 1e-9) return;
   nevasca.arma.falta += PULSO.tique;
   for (const inimigo of [...mundo.with("persegue", "posicao", "raio")]) {
-    if (naNevasca(nevasca.posicao, inimigo.posicao, inimigo.raio)) ferirInimigo(mundo, inimigo, PULSO.dano * PULSO.tique, sortear);
+    if (naNevasca(nevasca.posicao, inimigo.posicao, inimigo.raio, raioDaNevasca)) ferirInimigo(mundo, inimigo, PULSO.dano * PULSO.tique, sortear);
   }
 }
 
-function naNevasca(centro: Posicao, posicao: Posicao, raio: number): boolean {
-  return Math.hypot(posicao.x - centro.x, posicao.z - centro.z) - raio <= PULSO.raio;
+function naNevasca(centro: Posicao, posicao: Posicao, raio: number, raioDaNevasca: number): boolean {
+  return Math.hypot(posicao.x - centro.x, posicao.z - centro.z) - raio <= raioDaNevasca;
 }
 
 /** Tira rapidez conforme o frio. Todo esfriado, congela; o chefe só chega à metade da rapidez. */

@@ -176,7 +176,10 @@ export function criarNevasca(cena: Scene, fumaca: Particulas): (mundo: MundoLeit
       return;
     }
     const { x: px, z: pz } = jogador.posicao;
-    const R = PULSO.raio;
+    const [arcanista] = mundo.with("jogador", "arma");
+    const R = arcanista?.arma.raioDoPulso ?? PULSO.raio;
+    // A geada cresce junto: o desenho dela é feito para o raio de 3 casas.
+    chao.scale.setScalar(R / PULSO.raio);
 
     // Neve solta o tempo todo, girando.
     for (let i = 0; i < 2; i++) {

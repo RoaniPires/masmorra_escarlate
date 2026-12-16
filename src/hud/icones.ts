@@ -44,4 +44,13 @@ export const ICONES: Record<Melhoria, string> = {
     <path d="M50 14 V86 M18.8 32 L81.2 68 M18.8 68 L81.2 32" stroke-width="4" stroke-linecap="round"/>
     <path d="M42 22 L50 30 L58 22 M42 78 L50 70 L58 78 M22 41 L33 44 L30 33 M78 59 L67 56 L70 67 M22 59 L33 56 L30 67 M78 41 L67 44 L70 33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="50" cy="50" r="7" fill="currentColor"/>`,
+  area:`<circle cx="50" cy="50" r="44" stroke-width="1.4" stroke-dasharray="3 4" opacity=".7"/>
+    <circle cx="50" cy="50" r="26" fill="url(#g-cristal)" opacity=".45"/>
+    <path d="M50 34 V66 M36 42 L64 58 M36 58 L64 42" stroke-width="3" stroke-linecap="round"/>
+    <path d="M50 2 L44 10 H56Z M50 98 L44 90 H56Z M2 50 L10 44 V56Z M98 50 L90 44 V56Z" fill="currentColor" stroke-width="1"/>
+    <path d="M50 12 V22 M50 78 V88 M12 50 H22 M78 50 H88" stroke-width="2" stroke-linecap="round"/>`,
+  frio:`<path d="M50 10 V90 M15.4 30 L84.6 70 M15.4 70 L84.6 30" stroke-width="4" stroke-linecap="round"/>
+    <path d="M42 18 L50 26 L58 18 M42 82 L50 74 L58 82 M20 40 L31 43 L28 32 M80 60 L69 57 L72 68 M20 60 L31 57 L28 68 M80 40 L69 43 L72 32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="50" cy="50" r="9" fill="url(#g-cristal)"/>
+    <path d="M4 22 H22 M0 34 H16 M6 78 H24" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>`,
 };

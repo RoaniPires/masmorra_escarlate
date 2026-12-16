@@ -23,12 +23,13 @@ export function sistemaSubirNivel(mundo: Mundo, { sortear }: Quadro): void {
 
 /**
  * A Adaga Mental e o Pulso Glacial trocam a estrela: valem uma vez, e um exclui o outro. Com o
- * Pulso, que não atira, tiros e cadência não servem para nada.
+ * Pulso, que não atira, tiros e cadência não servem para nada; sem ele, as cartas da nevasca também não.
  */
 function cabe(melhoria: Melhoria, arma: Arma | undefined): boolean {
   const trocou = arma?.adaga === true || arma?.pulso === true;
   if (melhoria === "adaga" || melhoria === "pulso") return !trocou;
   if (melhoria === "tiros" || melhoria === "cadencia") return arma?.pulso !== true;
+  if (melhoria === "area" || melhoria === "frio") return arma?.pulso === true;
   return true;
 }
 

@@ -37,6 +37,10 @@ export interface Arma {
   adaga?: boolean;
   /** Não atira: a nevasca do Pulso Glacial ataca. A espera conta o tique do dano dela. */
   pulso?: boolean;
+  /** Raio da nevasca, em casas, quando cresceu com a Nevasca maior. */
+  raioDoPulso?: number;
+  /** Segundos até congelar, quando encurtou com o Frio cortante. */
+  ateCongelar?: number;
 }
 
 export interface Vida {
@@ -67,7 +71,7 @@ export interface Experiencia {
   meta: number;
 }
 
-export type Melhoria = "cadencia" | "rapidez" | "vida" | "tiros" | "ima" | "adaga" | "pulso";
+export type Melhoria = "cadencia" | "rapidez" | "vida" | "tiros" | "ima" | "adaga" | "pulso" | "area" | "frio";
 
 /** Quem tem isto subiu de nível e ainda não escolheu. Enquanto existir, o jogo fica parado. */
 export interface Escolha {

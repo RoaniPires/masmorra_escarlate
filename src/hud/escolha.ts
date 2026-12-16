@@ -10,7 +10,9 @@ const TEXTOS: Record<Melhoria, { titulo: string; efeito: string; valor: string }
   tiros: { titulo: "Mira dividida", efeito: "Mais 1 tiro por vez, cada um num inimigo diferente", valor: "+1 tiro" },
   ima: { titulo: "Ímã", efeito: "Puxa gemas de mais longe", valor: "+40% de alcance" },
   adaga: { titulo: "Adaga Mental", efeito: "Troca o tiro por adagas que paralisam, mas ferem bem menos", valor: "Paralisa por 0,5 s" },
-  pulso: { titulo: "Pulso Glacial", efeito: "Troca o tiro por uma nevasca em volta de você, que fere e congela quem entra", valor: "Congela por 1 s" },
+  pulso: { titulo: "Pulso Glacial", efeito: "Troca o tiro por uma nevasca em volta de você: quem fica dentro esfria até congelar e perde vida", valor: "Congela em 2 s" },
+  area: { titulo: "Nevasca maior", efeito: "A nevasca alcança mais longe", valor: "+15% de raio" },
+  frio: { titulo: "Frio cortante", efeito: "Quem entra na nevasca congela mais rápido", valor: "−15% de tempo" },
 };
 
 /** Quanto dura a animação da carta escolhida antes de o jogo voltar. */
