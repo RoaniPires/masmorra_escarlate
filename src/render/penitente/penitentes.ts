@@ -92,7 +92,7 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLe
       darBote(p, longe < PERTO, dt);
       p.clarao = vida.resta < p.vida ? CLARAO : Math.max(0, p.clarao - dt);
       p.vida = vida.resta;
-      congelar(p, gela && entidade.paralisado !== undefined, relogio.value, dt);
+      congelar(p, gela ? (entidade.frio?.nivel ?? 0) : 0, relogio.value, dt);
       pintar(i, p, 1 - smoothstep(longe, 2, 4));
       i += 1;
     }

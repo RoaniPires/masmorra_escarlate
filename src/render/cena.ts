@@ -77,7 +77,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharVivas = criarVivas(cena, ambiente, brilho, fumaca);
   const desenharEscaravelhos = criarEscaravelhos(cena, ambiente, brilho);
   const desenharLorde = criarLorde(cena, ambiente, brilho, fumaca);
-  const desenharNevasca = criarNevasca(cena, brilho, fumaca);
+  const desenharNevasca = criarNevasca(cena, fumaca);
   const desenharGuardiao = criarGuardiao(cena, ambiente, {
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,

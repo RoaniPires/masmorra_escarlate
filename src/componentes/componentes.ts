@@ -35,7 +35,7 @@ export interface Arma {
   tiros: number;
   /** Atira adagas mentais em vez de estrelas. */
   adaga?: boolean;
-  /** Não atira: solta as rajadas do Pulso Glacial. A espera entre elas é a do pulso, não o intervalo. */
+  /** Não atira: a nevasca do Pulso Glacial ataca. A espera conta o tique do dano dela. */
   pulso?: boolean;
 }
 
@@ -125,7 +125,7 @@ export interface Relogio {
 
 /** Algo que acabou de acontecer, para o render e o som reagirem. Dura um quadro só. */
 export interface Evento {
-  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura" | "semear" | "respingo" | "mitose" | "reflexo" | "corte" | "renascer" | "pulso";
+  tipo: "tiro" | "acerto" | "morte" | "dor" | "gema" | "nivel" | "fim" | "chefe" | "cuspe" | "vitoria" | "repulsa" | "cura" | "semear" | "respingo" | "mitose" | "reflexo" | "corte" | "renascer";
   /** Com que cara era quem morreu. */
   quem?: Componentes["aparencia"] | undefined;
 }
@@ -205,8 +205,8 @@ export interface Componentes {
   adaga: true;
   /** Paralisado pela Adaga Mental ou congelado pelo Pulso Glacial: não anda nem ataca. Segundos que faltam. */
   paralisado: { resta: number };
-  /** O chefe na nevasca do Pulso Glacial: anda mais devagar. Segundos que faltam. */
-  lento: { resta: number };
+  /** Quanto a nevasca do Pulso Glacial esfriou o monstro: de 0 (normal) a 1 (congelado). */
+  frio: { nivel: number };
   /** Com que cara o render desenha a entidade. */
   aparencia: "heroi" | "comum" | "corredor" | "bruto" | "tiro" | "adaga" | "gema" | "chefe" | "bala" | "coracao" | "semeador" | "viva" | "escaravelho" | "lorde" | "coracaoTormenta";
 }

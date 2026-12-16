@@ -94,7 +94,7 @@ export function criarSinos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura
       atacar(s, longe < PERTO, dt);
       s.clarao = vida.resta < s.vida ? CLARAO : Math.max(0, s.clarao - dt);
       s.vida = vida.resta;
-      congelar(s, gela && entidade.paralisado !== undefined, relogio.value, dt);
+      congelar(s, gela ? (entidade.frio?.nivel ?? 0) : 0, relogio.value, dt);
       pintar(i, s);
       i += 1;
     }

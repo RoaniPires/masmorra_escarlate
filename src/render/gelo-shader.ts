@@ -7,13 +7,18 @@ export function haNevasca(mundo: MundoLeitura): boolean {
   return false;
 }
 
-/** Quem a nevasca paralisa congela: a pose para e o corpo ganha cor e detalhes de gelo. */
-export function congelar(q: { gelo?: number; pausa?: number }, preso: boolean, agora: number, dt: number): void {
+/**
+ * Quem a nevasca esfria vai ganhando cor e detalhes de gelo, conforme o frio (0 a 1). Todo
+ * congelado, a pose para onde estava.
+ */
+export function congelar(q: { gelo?: number; pausa?: number }, frio: number, agora: number, dt: number): void {
   const antes = q.gelo ?? 0;
-  // enquanto o gelo não pega de vez, a pose acompanha o relógio; depois fica parada onde estava
-  if (antes < 0.5) q.pausa = agora;
-  q.gelo = preso ? Math.min(1, antes + dt / 0.12) : Math.max(0, antes - dt / 0.35);
+  if (antes < CONGELADO) q.pausa = agora;
+  q.gelo = antes < frio ? Math.min(frio, antes + dt / 0.12) : Math.max(frio, antes - dt / 0.35);
 }
+
+/** A partir de quanto gelo a pose para. */
+const CONGELADO = 0.97;
 
 const RUIDO = `
 float gS(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -29,11 +34,11 @@ export function congelavel(material: Material): void {
   material.onBeforeCompile = (programa, tela) => {
     antes(programa, tela);
     let v = programa.vertexShader;
-    v = v.replace(/void dobrar\(inout vec3 p, inout vec3 n\) \{/, (m) => `${m}\n  uTi = aGelo.x > .5 ? aGelo.y : uT; vGelo = aGelo.x;`);
+    v = v.replace(/void dobrar\(inout vec3 p, inout vec3 n\) \{/, (m) => `${m}\n  uTi = aGelo.x > .97 ? aGelo.y : uT; vGelo = aGelo.x;`);
     // dentro de dobrar, o relógio vira o relógio de cada um (parado enquanto congelado)
     const ini = v.indexOf("void dobrar(");
-    v = v.slice(0, ini) + v.slice(ini).replace(/\buT\b(?! [*]? ?=)/g, "uTi").replace("uTi = aGelo.x > .5 ? aGelo.y : uTi;", "uTi = aGelo.x > .5 ? aGelo.y : uT;");
-    if (v.includes("rastros das garras")) v = v.replace("uTi = aGelo.x > .5 ? aGelo.y : uT; vGelo = aGelo.x;", "uTi = aGelo.x > .5 ? aGelo.y : uT; vGelo = aGelo.x;\n  if (aGelo.x > .05 && aPeca.x > 10.5) { p = vec3(0.); return; }");
+    v = v.slice(0, ini) + v.slice(ini).replace(/\buT\b(?! [*]? ?=)/g, "uTi").replace("uTi = aGelo.x > .97 ? aGelo.y : uTi;", "uTi = aGelo.x > .97 ? aGelo.y : uT;");
+    if (v.includes("rastros das garras")) v = v.replace("uTi = aGelo.x > .97 ? aGelo.y : uT; vGelo = aGelo.x;", "uTi = aGelo.x > .97 ? aGelo.y : uT; vGelo = aGelo.x;\n  if (aGelo.x > .97 && aPeca.x > 10.5) { p = vec3(0.); return; }");
     programa.vertexShader = "attribute vec2 aGelo; varying float vGelo; float uTi;\n" + v;
     if (!programa.fragmentShader.includes("#include <lights_physical_fragment>")) {
       programa.fragmentShader = "varying float vGelo;\n" + programa.fragmentShader;

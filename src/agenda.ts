@@ -15,14 +15,13 @@ import { sistemaGolpear } from "./sistemas/golpear";
 import { sistemaCuspirBalas } from "./sistemas/cuspir-balas";
 import { sistemaEscolherMelhoria } from "./sistemas/escolher-melhoria";
 import { sistemaFerirJogador } from "./sistemas/ferir-jogador";
-import { sistemaFrearLentos } from "./sistemas/frear-lentos";
+import { sistemaEsfriarNaNevasca } from "./sistemas/esfriar-na-nevasca";
 import { sistemaGirarBalas } from "./sistemas/girar-balas";
 import { sistemaGuiarTiros } from "./sistemas/guiar-tiros";
 import { sistemaLimparEventos } from "./sistemas/limpar-eventos";
 import { sistemaMover } from "./sistemas/mover";
 import { sistemaNascerInimigos } from "./sistemas/nascer-inimigos";
 import { sistemaPausar } from "./sistemas/pausar";
-import { sistemaPulsar } from "./sistemas/pulsar";
 import { sistemaPerseguirJogador } from "./sistemas/perseguir-jogador";
 import { sistemaSegurarNasParedes } from "./sistemas/segurar-nas-paredes";
 import { sistemaSemear } from "./sistemas/semear";
@@ -46,7 +45,6 @@ export const agenda: readonly Sistema[] = [
   sistemaPerseguirJogador,
   sistemaInvestir,
   sistemaAtirar,
-  sistemaPulsar,
   sistemaCuspirBalas,
   sistemaGolpear,
   sistemaGirarBalas,
@@ -54,7 +52,7 @@ export const agenda: readonly Sistema[] = [
   sistemaSemear,
   sistemaColetarGemas,
   sistemaColetarCoracoes,
-  sistemaFrearLentos,
+  sistemaEsfriarNaNevasca,
   sistemaMover,
   sistemaAcertarInimigos,
   sistemaDividir,

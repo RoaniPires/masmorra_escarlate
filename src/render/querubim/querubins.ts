@@ -101,7 +101,7 @@ export function criarQuerubins(cena: Scene): (mundo: MundoLeitura, dt: number) =
       mergulhar(q, longe < PERTO, dt);
       q.clarao = vida.resta < q.vida ? CLARAO : Math.max(0, q.clarao - dt);
       q.vida = vida.resta;
-      congelar(q, gela && entidade.paralisado !== undefined, relogio.value, dt);
+      congelar(q, gela ? (entidade.frio?.nivel ?? 0) : 0, relogio.value, dt);
       pintar(i, q);
       i += 1;
     }

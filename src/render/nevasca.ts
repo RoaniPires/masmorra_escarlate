@@ -25,10 +25,9 @@ interface Solto { x: number; y: number; z: number; vx?: number; vy?: number; vz?
 
 /**
  * A nevasca do Pulso Glacial em volta da arcanista: uma nuvem transparente de neve que gira, flocos
- * levados pelo vento e geada no chão. Cada rajada acelera o giro e solta neve; quem descongela
- * solta flocos.
+ * levados pelo vento e geada no chão. Quem descongela sacode a neve.
  */
-export function criarNevasca(cena: Scene, brilho: Particulas, fumaca: Particulas): (mundo: MundoLeitura, dt: number) => void {
+export function criarNevasca(cena: Scene, fumaca: Particulas): (mundo: MundoLeitura, dt: number) => void {
   const quadrado = new PlaneGeometry(1, 1);
   const instancias = (n: number, atributos: Record<string, InstancedBufferAttribute>): InstancedBufferGeometry => {
     const g = new InstancedBufferGeometry();
@@ -45,21 +44,19 @@ export function criarNevasca(cena: Scene, brilho: Particulas, fumaca: Particulas
   const tRumo = new InstancedBufferAttribute(new Float32Array(TUFOS * 3), 3);
   const tInfo = new InstancedBufferAttribute(new Float32Array(TUFOS * 4), 4);
   const tufoGeo = instancias(TUFOS, { aCentro: tCentro, aRumo: tRumo, aInfo: tInfo });
-  const uForca = { value: 0 };
   const tufoMat = new ShaderMaterial({
     transparent: true, depthWrite: false, blending: NormalBlending,
-    uniforms: { uTex: { value: texturaDeNuvem() }, uForca },
+    uniforms: { uTex: { value: texturaDeNuvem() } },
     vertexShader: `attribute vec3 aCentro, aRumo; attribute vec4 aInfo; varying vec2 vUv; varying vec2 vI;
       void main() { vUv = uv; vI = aInfo.yw; vec4 mv = modelViewMatrix * vec4(aCentro, 1.);
         vec2 d = (modelViewMatrix * vec4(aCentro + aRumo, 1.)).xy - mv.xy; d = length(d) > 0. ? normalize(d) : vec2(1., 0.);
         vec2 n = vec2(-d.y, d.x);
         mv.xy += (d * position.x * 1.9 + n * position.y * .8) * aInfo.x; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform sampler2D uTex; uniform float uForca; varying vec2 vUv; varying vec2 vI;
+    fragmentShader: `uniform sampler2D uTex; varying vec2 vUv; varying vec2 vI;
       void main() { float d = texture2D(uTex, vUv).a;
         // luz de cima: o alto do tufo é branco, a base puxa para um azul frio
         float luz = smoothstep(.0, .9, vUv.y) * .6 + vI.y * .4;
         vec3 cor = mix(vec3(.46, .58, .72), vec3(1.), luz);
-        cor = mix(cor, vec3(.75, .95, 1.), uForca * .35);
         gl_FragColor = vec4(cor, smoothstep(.05, .6, d) * vI.x); }`,
   });
   const tufos = new Mesh(tufoGeo, tufoMat);
@@ -154,29 +151,6 @@ export function criarNevasca(cena: Scene, brilho: Particulas, fumaca: Particulas
 
   /** Quem estava congelado no quadro anterior, e onde: ao soltar, ele sacode a neve. */
   const congelados = new Map<object, { x: number; z: number; raio: number }>();
-  let forca = 0;
-
-  function rajada(x: number, z: number): void {
-    forca = 1;
-    // Um lampejo frio no cajado.
-    brilho.soltar({ x, y: 1.25, z, vida: 0.25, tam: [0.7, 0.2], cor: ["#bff4ff", "#5ad1e6"], alfa: [0.5, 0] });
-    for (let i = 0; i < 20; i++) {
-      const a = Math.random() * 6.28, d = sorte(0.3, PULSO.raio * 0.8), v = sorte(3, 7);
-      soltar({
-        x: x + Math.cos(a) * d, y: sorte(0.2, 1.8), z: z + Math.sin(a) * d,
-        vx: Math.cos(a) * v * 0.5 - Math.sin(a) * v, vz: Math.sin(a) * v * 0.5 + Math.cos(a) * v, vy: sorte(-0.3, 0.6),
-        vida: sorte(0.3, 0.55), tam: sorte(0.07, 0.12),
-      });
-    }
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * 6.28 + sorte(0, 0.3), d = PULSO.raio * sorte(0.35, 0.8);
-      fumaca.soltar({
-        x: x + Math.cos(a) * d, y: sorte(0.3, 0.9), z: z + Math.sin(a) * d,
-        vx: -Math.sin(a) * 4 + Math.cos(a) * 2.5, vz: Math.cos(a) * 4 + Math.sin(a) * 2.5,
-        vida: sorte(0.6, 0.9), tam: [1, 2.8], cor: ["#f4fdff", "#9fcfdc"], alfa: [0.3, 0],
-      });
-    }
-  }
 
   function sacudir(x: number, z: number, raio: number): void {
     for (let i = 0; i < 14; i++) {
@@ -204,30 +178,24 @@ export function criarNevasca(cena: Scene, brilho: Particulas, fumaca: Particulas
     const { x: px, z: pz } = jogador.posicao;
     const R = PULSO.raio;
 
-    for (const { evento, posicao } of mundo.with("evento", "posicao")) if (evento.tipo === "pulso") rajada(posicao.x, posicao.z);
-    forca = Math.max(0, forca - dt * 2.2);
-    const pico = forca * forca;
-
     // Neve solta o tempo todo, girando.
     for (let i = 0; i < 2; i++) {
-      const a = Math.random() * 6.28, d = sorte(0.5, R * 1.05), v = 2.5 + pico * 5;
+      const a = Math.random() * 6.28, d = sorte(0.5, R * 1.05), v = 2.5;
       soltar({ x: px + Math.cos(a) * d, y: sorte(0.1, 2), z: pz + Math.sin(a) * d, vx: -Math.sin(a) * v, vz: Math.cos(a) * v, vy: -0.3, vida: sorte(0.5, 0.8), tam: sorte(0.05, 0.09) });
     }
 
-    uForca.value = pico;
     chao.position.set(px, 0.02, pz);
-    const vel = 1 + pico * 2.2;
     listaTufo.forEach((f, i) => {
-      f.a += (dt * f.w * vel) / Math.max(0.45, f.r);
+      f.a += (dt * f.w) / Math.max(0.45, f.r);
       f.giro += dt * f.vg;
-      const r = f.r * R * (1 + pico * 0.08);
+      const r = f.r * R;
       const x = Math.cos(f.a) * r, z = Math.sin(f.a) * r;
       // Olho calmo no meio, para ver a arcanista, e borda que se desfaz.
       const olho = Math.min(1, Math.max(0, (Math.hypot(x, z) - 0.7) / 0.9));
       const borda = Math.min(1, Math.max(0, (1.12 - f.r) * 3));
       tCentro.setXYZ(i, px + x, f.y, pz + z);
       tRumo.setXYZ(i, -Math.sin(f.a), 0, Math.cos(f.a));
-      tInfo.setXYZW(i, f.tam * (1 + pico * 0.15), 0.22 * f.alfa * olho * borda * (1 + pico * 0.3), f.giro, f.alto);
+      tInfo.setXYZW(i, f.tam, 0.22 * f.alfa * olho * borda, f.giro, f.alto);
     });
     tCentro.needsUpdate = true;
     tRumo.needsUpdate = true;
