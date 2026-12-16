@@ -7,7 +7,7 @@ const TEXTOS: Record<Melhoria, { titulo: string; efeito: string; valor: string }
   cadencia: { titulo: "Dedo leve", efeito: "Atira mais rápido", valor: "−15% de espera" },
   rapidez: { titulo: "Pés ligeiros", efeito: "Anda mais rápido", valor: "+10% de velocidade" },
   vida: { titulo: "Coração extra", efeito: "Mais um coração, para sempre, já cheio", valor: "+1 coração" },
-  tiros: { titulo: "Leque", efeito: "Mais 1 tiro por vez", valor: "+1 tiro" },
+  tiros: { titulo: "Mira dividida", efeito: "Mais 1 tiro por vez, cada um num inimigo diferente", valor: "+1 tiro" },
   ima: { titulo: "Ímã", efeito: "Puxa gemas de mais longe", valor: "+40% de alcance" },
   adaga: { titulo: "Adaga Mental", efeito: "Troca o tiro por adagas que paralisam, mas ferem bem menos", valor: "Paralisa por 0,5 s" },
 };

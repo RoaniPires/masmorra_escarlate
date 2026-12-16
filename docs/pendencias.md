@@ -44,6 +44,6 @@ As regras do jogo estão em `docs/jogo.md`.
 22. [ ] Sinal visual do monstro paralisado pela Adaga Mental: hoje ele só para (issue #5)
 23. [ ] Desafios obrigatórios da masmorra, escolhidos em lápides; o visual está em `docs/visuais/lapides.html` (issue #6)
 24. [x] Cartas de melhoria de grimório: moldura dourada única, reaproveitada, e a Adaga Mental com arte própria (adaga fantasma em 3D)
-25. [ ] Arte própria para as outras cartas (Dedo leve, Pés ligeiros, Coração extra, Leque, Ímã), uma por vez; hoje usam o símbolo padrão
+25. [ ] Arte própria para as outras cartas (Dedo leve, Pés ligeiros, Coração extra, Mira dividida, Ímã), uma por vez; hoje usam o símbolo padrão
 26. [x] Pausa: o Esc alterna; trocar de aba, sair do navegador ou perder o foco pausa; tocar na tela retoma
 27. [ ] Sinal visual da pausa: hoje o jogo só congela
