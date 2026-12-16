@@ -9,6 +9,8 @@ export const PULSO = {
   raio: 3,
   /** Quanto de vida cada rajada tira; igual à estrela. */
   dano: 1,
+  /** Quanto da rapidez a nevasca tira de todo monstro dentro dela, entre uma rajada e outra. */
+  gelaNaArea: 0.3,
   /** Segundos que o inimigo fica congelado. */
   congela: 1,
   /** Nos chefes: quanto da rapidez a rajada tira e por quantos segundos. */
