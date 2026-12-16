@@ -98,21 +98,21 @@ test("com mais tiros, cada um vai num inimigo diferente, dos mais próximos para
 test("com mais tiros que inimigos, todos levam um e os que sobram recomeçam pelo mais próximo", () => {
   const mundo = criarMundo();
   mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -5 } });
+  const perto = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
+  const longe = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -5 } });
   sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  const angulos = direcoes(mundo);
-  expect(angulos.filter((a) => Math.abs(a + Math.PI / 2) < 0.01)).toHaveLength(1);
-  expect(angulos.filter((a) => Math.abs(a) < 0.3)).toHaveLength(2);
+  const alvos = [...mundo.with("tiro", "guiado")].map((t) => t.guiado.alvo);
+  expect(alvos.filter((a) => a === longe)).toHaveLength(1);
+  expect(alvos.filter((a) => a === perto)).toHaveLength(2);
 });
 
 test("os tiros extras ignoram quem está fora do alcance", () => {
   const mundo = criarMundo();
   mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 2 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
+  const perto = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
   mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -12 } });
   sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  expect(direcoes(mundo).every((a) => Math.abs(a) < 0.3)).toBe(true);
+  expect([...mundo.with("tiro", "guiado")].map((t) => t.guiado.alvo)).toEqual([perto, perto]);
 });
 
 test("cada tiro sai guiado para o seu inimigo", () => {

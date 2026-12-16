@@ -16,6 +16,7 @@ import { sistemaCuspirBalas } from "./sistemas/cuspir-balas";
 import { sistemaEscolherMelhoria } from "./sistemas/escolher-melhoria";
 import { sistemaFerirJogador } from "./sistemas/ferir-jogador";
 import { sistemaGirarBalas } from "./sistemas/girar-balas";
+import { sistemaGuiarTiros } from "./sistemas/guiar-tiros";
 import { sistemaLimparEventos } from "./sistemas/limpar-eventos";
 import { sistemaMover } from "./sistemas/mover";
 import { sistemaNascerInimigos } from "./sistemas/nascer-inimigos";
@@ -46,6 +47,7 @@ export const agenda: readonly Sistema[] = [
   sistemaCuspirBalas,
   sistemaGolpear,
   sistemaGirarBalas,
+  sistemaGuiarTiros,
   sistemaSemear,
   sistemaColetarGemas,
   sistemaColetarCoracoes,

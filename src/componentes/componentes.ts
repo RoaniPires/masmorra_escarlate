@@ -197,6 +197,8 @@ export interface Componentes {
   empurrao: { x: number; z: number };
   /** Marca o que fere um inimigo ao encostar. */
   tiro: true;
+  /** O tiro teleguiado: o inimigo que ele persegue e há quantos segundos voa. */
+  guiado: { alvo: Partial<Componentes>; idade: number };
   /** O tiro é uma Adaga Mental: fere menos e paralisa. */
   adaga: true;
   /** Paralisado pela Adaga Mental: não anda nem ataca. Segundos que faltam. */
