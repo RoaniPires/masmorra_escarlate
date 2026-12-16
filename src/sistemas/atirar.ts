@@ -8,23 +8,29 @@ import type { Quadro } from "../mundo/quadro";
 /** Até quantas casas a arma alcança. */
 const ALCANCE = 9;
 const RAPIDEZ_DO_TIRO = 16;
-/** Ângulo entre um tiro e o vizinho no leque, em radianos. */
+/** Ângulo entre dois tiros que vão no mesmo inimigo, em radianos. */
 const ABERTURA = 0.18;
 
-/** Atira no inimigo mais próximo de quem tem arma. */
+/**
+ * Atira nos inimigos mais próximos de quem tem arma: cada tiro num inimigo diferente, do mais perto
+ * para o mais longe; se sobrarem tiros, recomeçam pelo mais próximo.
+ */
 export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
   for (const { arma, posicao } of mundo.with("arma", "posicao")) {
     arma.falta = Math.max(0, arma.falta - dt);
     if (arma.falta > 0) continue;
 
-    const alvo = maisProximo(mundo, posicao);
-    if (!alvo) continue;
+    const alvos = maisProximos(mundo, posicao).slice(0, arma.tiros);
+    if (alvos.length === 0) continue;
 
-    const mira = Math.atan2(alvo.z - posicao.z, alvo.x - posicao.x);
     const rapidez = arma.adaga ? ADAGA.rapidez : RAPIDEZ_DO_TIRO;
     for (let i = 0; i < arma.tiros; i++) {
-      // O leque fica centrado no alvo: com 3 tiros, os desvios são -1, 0 e 1.
-      const angulo = mira + (i - (arma.tiros - 1) / 2) * ABERTURA;
+      const alvo = alvos[i % alvos.length] ?? posicao;
+      const mira = Math.atan2(alvo.z - posicao.z, alvo.x - posicao.x);
+      // Os tiros que caem no mesmo inimigo abrem um leque centrado nele: com 3, desvios -1, 0 e 1.
+      const noMesmo = Math.ceil((arma.tiros - (i % alvos.length)) / alvos.length);
+      const ordem = Math.floor(i / alvos.length);
+      const angulo = mira + (ordem - (noMesmo - 1) / 2) * ABERTURA;
       criarTiro(
         mundo,
         { x: posicao.x, z: posicao.z },
@@ -37,14 +43,12 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
   }
 }
 
-function maisProximo(mundo: Mundo, origem: Posicao): Posicao | null {
-  let alvo: Posicao | null = null;
-  let menor = ALCANCE;
+/** Os inimigos ao alcance, do mais perto para o mais longe. */
+function maisProximos(mundo: Mundo, origem: Posicao): Posicao[] {
+  const perto: { posicao: Posicao; distancia: number }[] = [];
   for (const { posicao } of mundo.with("persegue", "posicao")) {
     const distancia = Math.hypot(posicao.x - origem.x, posicao.z - origem.z);
-    if (distancia > menor) continue;
-    menor = distancia;
-    alvo = posicao;
+    if (distancia <= ALCANCE) perto.push({ posicao, distancia });
   }
-  return alvo;
+  return perto.sort((a, b) => a.distancia - b.distancia).map((p) => p.posicao);
 }
