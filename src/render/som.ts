@@ -19,6 +19,8 @@ function baque(atraso: number, volume: number): Nota {
 }
 
 const SONS: Record<Evento["tipo"], Nota[]> = {
+  // Um sopro frio e baixo: a rajada da nevasca.
+  pulso: [{ onda: "sine", de: 260, ate: 120, segundos: 0.35, volume: 0.035 }],
   tiro: [{ onda: "square", de: 520, ate: 180, segundos: 0.07, volume: 0.025 }],
   acerto: [{ onda: "triangle", de: 240, ate: 120, segundos: 0.07, volume: 0.1 }],
   morte: [{ onda: "sawtooth", de: 220, ate: 50, segundos: 0.16, volume: 0.07 }],

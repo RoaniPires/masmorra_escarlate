@@ -40,4 +40,8 @@ export const ICONES: Record<Melhoria, string> = {
     <path d="M34 66 Q42 62 50 66 Q58 62 66 66 Q58 70 50 68 Q42 70 34 66Z" fill="currentColor" stroke-width="1.5"/>
     <path d="M50 68 V86" stroke-width="5"/><path d="M47 72 H53 M47 78 H53" stroke="#0e2a33" stroke-width="1.2"/>
     <circle cx="50" cy="92" r="4.5" fill="url(#g-gema)"/>`,
+  pulso:`<circle cx="50" cy="50" r="40" fill="url(#g-cristal)" opacity=".35"/>
+    <path d="M50 14 V86 M18.8 32 L81.2 68 M18.8 68 L81.2 32" stroke-width="4" stroke-linecap="round"/>
+    <path d="M42 22 L50 30 L58 22 M42 78 L50 70 L58 78 M22 41 L33 44 L30 33 M78 59 L67 56 L70 67 M22 59 L33 56 L30 67 M78 41 L67 44 L70 33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="50" cy="50" r="7" fill="currentColor"/>`,
 };
