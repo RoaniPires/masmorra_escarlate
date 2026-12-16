@@ -49,6 +49,6 @@ As regras do jogo estão em `docs/jogo.md`.
 27. [ ] Sinal visual da pausa: hoje o jogo só congela
 28. [x] Tiro teleguiado: cada tiro vai num inimigo diferente e faz a curva até ele; a carta Leque virou Mira dividida
 29. [x] Pulso Glacial: card que troca o tiro por uma nevasca em volta da arcanista, que esfria até congelar e fere aos poucos (issue #4)
-30. [ ] Pulso Glacial: cartas de melhoria próprias (área maior etc.), a combinar com o Roani
+30. [x] Pulso Glacial: cartas Nevasca maior e Frio cortante; outras, a combinar com o Roani
 31. [ ] Pulso Glacial: o visual de gelo hoje só pega penitentes, querubins e sinos; faltam os outros monstros e os chefes
 32. [ ] Pulso Glacial: arte própria da carta
