@@ -43,3 +43,5 @@ As regras do jogo estão em `docs/jogo.md`.
 21. [x] Adaga Mental: card que troca o tiro por adagas que paralisam e ferem um terço (issue #4)
 22. [ ] Sinal visual do monstro paralisado pela Adaga Mental: hoje ele só para (issue #5)
 23. [ ] Desafios obrigatórios da masmorra, escolhidos em lápides; o visual está em `docs/visuais/lapides.html` (issue #6)
+24. [x] Cartas de melhoria de grimório: moldura dourada única, reaproveitada, e a Adaga Mental com arte própria (adaga fantasma em 3D)
+25. [ ] Arte própria para as outras cartas (Dedo leve, Pés ligeiros, Coração extra, Leque, Ímã), uma por vez; hoje usam o símbolo padrão
