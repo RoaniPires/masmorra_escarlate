@@ -17,6 +17,8 @@ const ABERTURA = 0.75;
  */
 export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
   for (const { arma, posicao } of mundo.with("arma", "posicao")) {
+    // Com o Pulso Glacial, quem ataca é a nevasca.
+    if (arma.pulso) continue;
     arma.falta = Math.max(0, arma.falta - dt);
     if (arma.falta > 0) continue;
 

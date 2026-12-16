@@ -1,4 +1,4 @@
-import type { Melhoria } from "../componentes/componentes";
+import type { Arma, Melhoria } from "../componentes/componentes";
 import { MELHORIAS, metaDoNivel } from "../calculo/niveis";
 import { avisar } from "../entidades/evento";
 import type { Mundo } from "../mundo/mundo";
@@ -16,10 +16,20 @@ export function sistemaSubirNivel(mundo: Mundo, { sortear }: Quadro): void {
     experiencia.nivel += 1;
     experiencia.meta = metaDoNivel(experiencia.nivel);
     avisar(mundo, { tipo: "nivel" }, entidade.posicao ?? { x: 0, z: 0 });
-    // A Adaga Mental vale uma vez só: quem já a tem não a vê de novo.
-    const ofertas = MELHORIAS.filter((m) => m !== "adaga" || !entidade.arma?.adaga);
+    const ofertas = MELHORIAS.filter((m) => cabe(m, entidade.arma));
     mundo.addComponent(entidade, "escolha", { opcoes: sortearMelhorias(ofertas, sortear) });
   }
+}
+
+/**
+ * A Adaga Mental e o Pulso Glacial trocam a estrela: valem uma vez, e um exclui o outro. Com o
+ * Pulso, que não atira, tiros e cadência não servem para nada.
+ */
+function cabe(melhoria: Melhoria, arma: Arma | undefined): boolean {
+  const trocou = arma?.adaga === true || arma?.pulso === true;
+  if (melhoria === "adaga" || melhoria === "pulso") return !trocou;
+  if (melhoria === "tiros" || melhoria === "cadencia") return arma?.pulso !== true;
+  return true;
 }
 
 function sortearMelhorias(ofertas: readonly Melhoria[], sortear: () => number): Melhoria[] {
