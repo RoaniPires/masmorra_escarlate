@@ -22,6 +22,8 @@ test("tiros: um tiro a mais de cada vez", () => expect(escolher("tiros").arma.ti
 test("ímã: puxa gemas de mais longe", () => expect(escolher("ima").coleta.alcance).toBeGreaterThan(2));
 test("adaga mental: a arma passa a atirar adagas", () => expect(escolher("adaga", ["adaga", "vida", "ima"]).arma.adaga).toBe(true));
 
+test("pulso glacial: a arma para de atirar e solta a nevasca", () => expect(escolher("pulso", ["pulso", "vida", "ima"]).arma.pulso).toBe(true));
+
 test("escolher libera o jogo", () => expect(escolher("vida").pendente).toBe(false));
 
 test("sem escolher, continua esperando", () => expect(escolher(undefined).pendente).toBe(true));

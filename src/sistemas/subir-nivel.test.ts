@@ -2,10 +2,10 @@ import { expect, test } from "vitest";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaSubirNivel } from "./subir-nivel";
 
-function preparar(pontos: number, sorteio = 0, adaga = false) {
+function preparar(pontos: number, sorteio = 0, adaga = false, pulso = false) {
   const mundo = criarMundo();
   const experiencia = { nivel: 1, pontos, meta: 4 };
-  mundo.add({ jogador: { rapidez: 6 }, experiencia, arma: { falta: 0, intervalo: 0.4, tiros: 1, adaga } });
+  mundo.add({ jogador: { rapidez: 6 }, experiencia, arma: { falta: 0, intervalo: 0.4, tiros: 1, adaga, pulso } });
   const passar = () =>
     sistemaSubirNivel(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => sorteio });
   return { mundo, experiencia, passar, escolhas: mundo.with("escolha") };
@@ -56,5 +56,26 @@ test.each([0, 0.5, 0.99])("quem já tem a Adaga Mental não a recebe de novo (so
   passar();
   const opcoes = escolhas.first?.escolha.opcoes ?? [];
   expect(opcoes).not.toContain("adaga");
+  expect(new Set(opcoes).size).toBe(3);
+});
+
+test("o Pulso Glacial pode aparecer já no primeiro nível", () => {
+  const ofertas = [0, 0.2, 0.4, 0.6, 0.8, 0.99].flatMap((sorteio) => {
+    const { passar, escolhas } = preparar(4, sorteio);
+    passar();
+    return escolhas.first?.escolha.opcoes ?? [];
+  });
+  expect(ofertas).toContain("pulso");
+});
+
+test.each([0, 0.3, 0.6, 0.99])("com a Adaga, não vem o Pulso; com o Pulso, nem a Adaga, nem tiros, nem cadência (sorteio %d)", (sorteio) => {
+  const adaga = preparar(4, sorteio, true);
+  adaga.passar();
+  expect(adaga.escolhas.first?.escolha.opcoes).not.toContain("pulso");
+
+  const pulso = preparar(4, sorteio, false, true);
+  pulso.passar();
+  const opcoes = pulso.escolhas.first?.escolha.opcoes ?? [];
+  for (const fora of ["pulso", "adaga", "tiros", "cadencia"]) expect(opcoes).not.toContain(fora);
   expect(new Set(opcoes).size).toBe(3);
 });

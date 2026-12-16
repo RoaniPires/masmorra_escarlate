@@ -133,3 +133,11 @@ test("os tiros no mesmo inimigo saem bem abertos, para fazer a curva até ele", 
   expect(angulos[2] ?? 0).toBeGreaterThan(0.6);
   expect(angulos[0] ?? 0).toBeLessThan(-0.6);
 });
+
+test("com o Pulso Glacial, a arcanista não atira", () => {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1, pulso: true } });
+  mundo.add({ persegue: 2, posicao: { x: 3, z: 0 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect(mundo.with("tiro").size).toBe(0);
+});
