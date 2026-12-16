@@ -78,3 +78,39 @@ test("com a Adaga Mental, sai uma adaga a 7 casas por segundo no lugar da estrel
   expect(adaga?.velocidade.x).toBeCloseTo(7);
   expect(adaga?.velocidade.z).toBeCloseTo(0);
 });
+
+function direcoes(mundo: ReturnType<typeof criarMundo>) {
+  return [...mundo.with("tiro", "velocidade")].map((t) => Math.atan2(t.velocidade.z, t.velocidade.x));
+}
+
+test("com mais tiros, cada um vai num inimigo diferente, dos mais próximos para os mais longe", () => {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 2 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 8 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -5 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  const angulos = direcoes(mundo).sort((a, b) => a - b);
+  expect(angulos[0]).toBeCloseTo(-Math.PI / 2);
+  expect(angulos[1]).toBeCloseTo(0);
+});
+
+test("com mais tiros que inimigos, todos levam um e os que sobram recomeçam pelo mais próximo", () => {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -5 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  const angulos = direcoes(mundo);
+  expect(angulos.filter((a) => Math.abs(a + Math.PI / 2) < 0.01)).toHaveLength(1);
+  expect(angulos.filter((a) => Math.abs(a) < 0.3)).toHaveLength(2);
+});
+
+test("os tiros extras ignoram quem está fora do alcance", () => {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 2 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -12 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect(direcoes(mundo).every((a) => Math.abs(a) < 0.3)).toBe(true);
+});
