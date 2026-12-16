@@ -114,3 +114,22 @@ test("os tiros extras ignoram quem está fora do alcance", () => {
   sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
   expect(direcoes(mundo).every((a) => Math.abs(a) < 0.3)).toBe(true);
 });
+
+test("cada tiro sai guiado para o seu inimigo", () => {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 2 } });
+  const perto = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
+  const longe = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -5 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  expect([...mundo.with("tiro", "guiado")].map((t) => t.guiado.alvo)).toEqual([perto, longe]);
+});
+
+test("os tiros no mesmo inimigo saem bem abertos, para fazer a curva até ele", () => {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  const angulos = [...mundo.with("tiro", "velocidade")].map((t) => Math.atan2(t.velocidade.z, t.velocidade.x)).sort((a, b) => a - b);
+  expect(angulos[2] ?? 0).toBeGreaterThan(0.6);
+  expect(angulos[0] ?? 0).toBeLessThan(-0.6);
+});
