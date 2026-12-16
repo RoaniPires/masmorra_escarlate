@@ -8,6 +8,7 @@
 | Câmera | Inclinada, seguindo o jogador |
 | Dano | O inimigo tira vida ao encostar; depois disso o jogador fica 1 segundo sem levar dano |
 | Dificuldade | Com o tempo, os inimigos nascem em maior número, correm mais e aguentam mais tiros |
+| Pausa | O Esc pausa e retoma. Trocar de aba, sair do navegador ou da aba no celular, ou clicar fora da janela, pausa sozinho; tocar ou clicar no jogo também retoma |
 | Nível | Inimigo morto deixa uma gema; juntando o bastante, o jogo para e o jogador escolhe 1 de 3 melhorias |
 | Vida | Começa com 5 corações; os perdidos ficam ocos no painel. Faltando vida, um monstro morto pode deixar, bem raramente, um coração no lugar das gemas, que devolve 1 (3 em cada 100 mortes); nunca há dois no chão, e entre um e outro passam pelo menos 20 segundos de partida |
 | Melhorias | Atirar mais rápido, andar mais rápido, mais um coração (para sempre), mais tiros por vez, puxar gemas de mais longe e a Adaga Mental |
