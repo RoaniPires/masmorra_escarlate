@@ -19,6 +19,7 @@ import { sistemaGirarBalas } from "./sistemas/girar-balas";
 import { sistemaLimparEventos } from "./sistemas/limpar-eventos";
 import { sistemaMover } from "./sistemas/mover";
 import { sistemaNascerInimigos } from "./sistemas/nascer-inimigos";
+import { sistemaPausar } from "./sistemas/pausar";
 import { sistemaPerseguirJogador } from "./sistemas/perseguir-jogador";
 import { sistemaSegurarNasParedes } from "./sistemas/segurar-nas-paredes";
 import { sistemaSemear } from "./sistemas/semear";
@@ -31,6 +32,7 @@ import { sistemaVencer } from "./sistemas/vencer";
 
 /** Os sistemas, na ordem em que rodam a cada quadro. */
 export const agenda: readonly Sistema[] = [
+  sistemaPausar,
   sistemaLimparEventos,
   sistemaEscolherMelhoria,
   sistemaTerminarChegada,
@@ -62,8 +64,9 @@ export const agenda: readonly Sistema[] = [
   sistemaSubirNivel,
 ];
 
-/** O que ainda roda com o jogo parado: na escolha de melhoria, na chegada do chefe e depois do fim. */
+/** O que ainda roda com o jogo parado: na pausa, na escolha de melhoria, na chegada do chefe e depois do fim. */
 export const agendaDaPausa: readonly Sistema[] = [
+  sistemaPausar,
   sistemaLimparEventos,
   sistemaEscolherMelhoria,
   sistemaTerminarChegada,

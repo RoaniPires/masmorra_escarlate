@@ -5,6 +5,8 @@ import type { Mundo } from "./mundo";
 export interface Entrada {
   x: number;
   z: number;
+  /** Pedido de pausa deste quadro: o Esc alterna, perder o foco pausa e tocar na tela retoma. */
+  pausa?: "alternar" | "pausar" | "retomar" | undefined;
 }
 
 /** O que um sistema recebe de fora a cada quadro. */

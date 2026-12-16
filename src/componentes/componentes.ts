@@ -191,6 +191,8 @@ export interface Componentes {
   /** Marca o que fere o jogador ao encostar e some. */
   bala: true;
   relogio: Relogio;
+  /** No relógio: a partida está pausada pelo jogador. Enquanto existir, o jogo fica parado. */
+  pausado: true;
   /** Impulso, em casas por segundo, que joga o jogador para trás; some aos poucos. */
   empurrao: { x: number; z: number };
   /** Marca o que fere um inimigo ao encostar. */

@@ -19,8 +19,10 @@ export function escutarControles(alvo: HTMLElement): () => Entrada {
   const apertadas = new Set<string>();
   let dedo: { id: number; centro: Ponto } | null = null;
   let arrasto: Entrada = { x: 0, z: 0 };
+  let pausa: Entrada["pausa"];
 
   addEventListener("keydown", (e) => {
+    if (e.code === "Escape" && !e.repeat) pausa = "alternar";
     if (!(e.code in TECLAS)) return;
     e.preventDefault();
     apertadas.add(e.code);
@@ -29,6 +31,10 @@ export function escutarControles(alvo: HTMLElement): () => Entrada {
   addEventListener("blur", () => {
     apertadas.clear();
     soltar();
+    pausa = "pausar";
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pausa = "pausar";
   });
 
   function soltar(): void {
@@ -36,6 +42,7 @@ export function escutarControles(alvo: HTMLElement): () => Entrada {
     arrasto = { x: 0, z: 0 };
   }
   alvo.addEventListener("pointerdown", (e) => {
+    pausa = "retomar";
     if (dedo) return;
     dedo = { id: e.pointerId, centro: { x: e.clientX, y: e.clientY } };
     alvo.setPointerCapture(e.pointerId);
@@ -58,6 +65,8 @@ export function escutarControles(alvo: HTMLElement): () => Entrada {
       soma.x += TECLAS[codigo]?.x ?? 0;
       soma.z += TECLAS[codigo]?.z ?? 0;
     }
-    return { x: entre(soma.x), z: entre(soma.z) };
+    const pedido = pausa;
+    pausa = undefined;
+    return { x: entre(soma.x), z: entre(soma.z), pausa: pedido };
   };
 }
