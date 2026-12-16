@@ -14,6 +14,9 @@ export const PULSO = {
   dano: 1,
   /** De quanto em quanto tempo o dano é cobrado, em segundos. */
   tique: 0.5,
+  /** Cartas de melhoria: Nevasca maior aumenta o raio; Frio cortante encurta o tempo até congelar. */
+  maior: 1.15,
+  cortante: 0.85,
   /** O máximo de rapidez que o chefe perde, todo esfriado. */
   lentidaoDoChefe: 0.5,
 };

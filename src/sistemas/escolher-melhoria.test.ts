@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { Arma, Melhoria } from "../componentes/componentes";
+import { PULSO } from "../calculo/pulso";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaEscolherMelhoria } from "./escolher-melhoria";
 
@@ -23,6 +24,23 @@ test("ímã: puxa gemas de mais longe", () => expect(escolher("ima").coleta.alca
 test("adaga mental: a arma passa a atirar adagas", () => expect(escolher("adaga", ["adaga", "vida", "ima"]).arma.adaga).toBe(true));
 
 test("pulso glacial: a arma para de atirar e solta a nevasca", () => expect(escolher("pulso", ["pulso", "vida", "ima"]).arma.pulso).toBe(true));
+
+test("nevasca maior: o raio da nevasca cresce 15%", () => {
+  expect(escolher("area", ["area", "vida", "ima"]).arma.raioDoPulso).toBeCloseTo(PULSO.raio * 1.15);
+});
+test("frio cortante: congela 15% mais rápido", () => {
+  expect(escolher("frio", ["frio", "vida", "ima"]).arma.ateCongelar).toBeCloseTo(PULSO.ateCongelar * 0.85);
+});
+test("as melhorias da nevasca se somam", () => {
+  const mundo = criarMundo();
+  const arma: Arma = { falta: 0, intervalo: 0.4, tiros: 1, pulso: true };
+  const jogador = mundo.add({ jogador: { rapidez: 6 }, arma, vida: { resta: 2, protecao: 0 }, coleta: { alcance: 2 } });
+  for (let i = 0; i < 2; i++) {
+    mundo.addComponent(jogador, "escolha", { opcoes: ["area", "vida", "ima"] });
+    sistemaEscolherMelhoria(mundo, { dt: 0, entrada: { x: 0, z: 0 }, escolha: "area", sortear: () => 0 });
+  }
+  expect(arma.raioDoPulso).toBeCloseTo(PULSO.raio * 1.15 * 1.15);
+});
 
 test("escolher libera o jogo", () => expect(escolher("vida").pendente).toBe(false));
 

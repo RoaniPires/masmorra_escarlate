@@ -91,3 +91,17 @@ test("sem o card, não há nevasca", () => {
   expect(alvo.velocidade.x).toBe(-2);
   expect(alvo.vida?.resta).toBe(9);
 });
+
+test("com a nevasca maior, alcança mais longe", () => {
+  const { mundo, alvo, passar } = nevasca({ posicao: { ...FORA } });
+  for (const { arma } of mundo.with("arma")) arma.raioDoPulso = PULSO.raio + 1;
+  passar(1);
+  expect(alvo.velocidade.x).toBeGreaterThan(-2);
+});
+
+test("com o frio cortante, congela antes dos 2 s", () => {
+  const { mundo, alvo, passar } = nevasca({ vida: { resta: 99, protecao: 0 } });
+  for (const { arma } of mundo.with("arma")) arma.ateCongelar = 1;
+  passar(1);
+  expect(alvo.paralisado).toBeDefined();
+});

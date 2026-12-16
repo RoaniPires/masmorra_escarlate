@@ -79,3 +79,19 @@ test.each([0, 0.3, 0.6, 0.99])("com a Adaga, não vem o Pulso; com o Pulso, nem 
   for (const fora of ["pulso", "adaga", "tiros", "cadencia"]) expect(opcoes).not.toContain(fora);
   expect(new Set(opcoes).size).toBe(3);
 });
+
+test.each([0, 0.3, 0.6, 0.99])("as melhorias da nevasca só vêm para quem tem o Pulso Glacial (sorteio %d)", (sorteio) => {
+  const sem = preparar(4, sorteio);
+  sem.passar();
+  for (const fora of ["area", "frio"]) expect(sem.escolhas.first?.escolha.opcoes).not.toContain(fora);
+});
+
+test("com o Pulso Glacial, a Nevasca maior e o Frio cortante podem aparecer", () => {
+  const ofertas = [0, 0.2, 0.4, 0.6, 0.8, 0.99].flatMap((sorteio) => {
+    const { passar, escolhas } = preparar(4, sorteio, false, true);
+    passar();
+    return escolhas.first?.escolha.opcoes ?? [];
+  });
+  expect(ofertas).toContain("area");
+  expect(ofertas).toContain("frio");
+});
