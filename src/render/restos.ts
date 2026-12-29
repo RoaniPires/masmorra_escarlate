@@ -55,7 +55,7 @@ function pedras() {
   const g = mergeVertices(lisa), pos = g.getAttribute("position"), d = new Vector3();
   for (let i = 0; i < pos.count; i++) {
     d.fromBufferAttribute(pos, i).normalize();
-    const r = 0.2 * (1 + relevo(d.x * 2, d.y * 2, d.z * 2, 2) * 0.5);
+    const r = 0.2 * (1 + relevo(d.x * 2, d.y * 2, d.z * 2, 2) * 0.8);
     pos.setXYZ(i, d.x * r * 1.2, Math.max(-0.02, d.y * r * 0.6), d.z * r);
   }
   g.computeVertexNormals();
@@ -105,7 +105,7 @@ export function criarRestos(lado: number, limpeza: Limpeza, ambiente: Texture): 
   const m = new Matrix4(), q = new Quaternion(), p = new Vector3(), e = new Vector3(), eixo = new Vector3();
   let k = 0;
   tipos.forEach(([forma, quantos], t) => {
-    const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMap: ambiente, envMapIntensity: 0.5 });
+    const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: t === 2, envMap: ambiente, envMapIntensity: 0.5 });
     material.onBeforeCompile = (s) => {
       s.uniforms["uDe"] = limpeza.uDe; s.uniforms["uPara"] = limpeza.uPara; s.uniforms["uOnda"] = limpeza.uOnda;
       s.vertexShader = DOBRAR + s.vertexShader.replace("#include <worldpos_vertex>", `#include <worldpos_vertex>
@@ -115,7 +115,7 @@ export function criarRestos(lado: number, limpeza: Limpeza, ambiente: Texture): 
         float d_ = length(vMundo.xz - uOnda.xy);
         float L_ = mix(uDe, uPara, 1. - smoothstep(uOnda.z - 1.5, uOnda.z, d_));
         // Sangue por cima, mais nas partes de baixo, que some com a limpeza.
-        float sangue_ = clamp(smoothstep(.5, .75, nR(vMundo.xz * 7. + vMundo.y * 5.)) + (1. - smoothstep(0., .1, vMundo.y)) * .7, 0., 1.);
+        float sangue_ = clamp(smoothstep(.55, .8, nR(vMundo.xz * 19. + vMundo.y * 13.) * .6 + nR(vMundo.xz * 47.) * .4) * .6 + (1. - smoothstep(0., .1, vMundo.y)) * .7, 0., 1.);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.06, .002, .004), sangue_ * (1. - L_) * .9);`);
     };
     material.customProgramCacheKey = () => "restos";
@@ -133,6 +133,8 @@ export function criarRestos(lado: number, limpeza: Limpeza, ambiente: Texture): 
       malha.setMatrixAt(i, m.compose(p.set(x, 0, z), q, e.set(s, s, s)));
     }
     malha.receiveShadow = true;
+    // Só o que tem altura faz sombra: crânios e pedras.
+    malha.castShadow = t === 1 || t === 2;
     malhas.push(malha);
   });
   return malhas;

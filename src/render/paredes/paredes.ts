@@ -66,7 +66,7 @@ function materialDePedra(u: Uniformes, ambiente: Texture) {
         float L_ = limpoEm(vMundo.xz);
         // Tom do bloco, granulado e manchas grandes que atravessam várias pedras.
         float g_ = nP(q_ * 11.) * .6 + nP(q_ * 31.) * .4, mancha_ = nP(q_ * .7 + 3.);
-        vec3 tor_ = mix(vec3(.3, .13, .15), vec3(.46, .25, .24), vTom) * (.75 + .5 * mancha_);
+        vec3 tor_ = mix(vec3(.20, .15, .18), vec3(.40, .33, .35), vTom) * (.75 + .5 * mancha_);
         vec3 lim_ = mix(vec3(.5, .44, .34), vec3(.72, .64, .5), vTom) * (.8 + .4 * mancha_);
         vec3 cor_ = mix(tor_, lim_, L_) * (.8 + .35 * g_);
         // Quinas gastas e lascadas: escuras perto das bordas do bloco.

@@ -1,4 +1,4 @@
-import { Color, DirectionalLight, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { ACESFilmicToneMapping, Color, DirectionalLight, Fog, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { MundoLeitura } from "../mundo/mundo";
 import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
@@ -25,10 +25,16 @@ import { criarLorde } from "./lorde/lorde";
 import { criarSinos } from "./sino/sinos";
 import { criarVivas } from "./viva/vivas";
 import { criarTremor } from "./tremor";
+import { criarContato } from "./contato";
 import { criarNevasca } from "./nevasca";
 
 /** Onde a câmera fica em relação ao jogador: acima e um pouco para trás. */
 const CAMERA = { y: 13, z: 9 };
+
+/** A luz vem de trás e do lado, baixa: desenha o contorno de todos e puxa sombras compridas para a câmera. */
+const SOL = 3.4;
+const CEU = 1.25;
+const RUMO = { x: -7, y: 10, z: -6 };
 
 /** Celular e tablet: desenha com menos detalhe para o quadro sair mais rápido. */
 const TOQUE = matchMedia("(pointer: coarse)").matches;
@@ -39,27 +45,32 @@ const SOMBRA = TOQUE ? 1024 : 2048;
 export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) => void {
   const tela = new WebGLRenderer({ antialias: true });
   tela.shadowMap.enabled = true;
+  tela.toneMapping = ACESFilmicToneMapping;
+  tela.toneMappingExposure = 1.15;
   alvo.append(tela.domElement);
 
   const cena = new Scene();
   const camera = new PerspectiveCamera(50, 1, 0.1, 100);
-  const sol = new DirectionalLight("#ffd9c9", 2);
-  sol.position.set(6, 14, 4);
+  const sol = new DirectionalLight("#cfd6ff", SOL);
+  sol.position.set(RUMO.x, RUMO.y, RUMO.z);
   sol.castShadow = true;
   for (const lado of ["left", "bottom"] as const) sol.shadow.camera[lado] = -18;
   for (const lado of ["right", "top"] as const) sol.shadow.camera[lado] = 18;
   sol.shadow.mapSize.set(SOMBRA, SOMBRA);
-  const ceu = new HemisphereLight("#c9b0c9", "#3a2026", 1.5);
+  const ceu = new HemisphereLight("#c9b0c9", "#3a2026", CEU);
   const ambiente = criarAmbiente(tela);
   const plano = planejarParedes(METADE);
-  const { chao, limpeza } = criarChao(METADE * 2, ambiente, luzesDasTochas(plano));
+  const { chao, limpeza } = criarChao(METADE * 2, ambiente, luzesDasTochas(plano), tela, TOQUE ? 1024 : 2048);
   const paredes = criarParedes(plano, limpeza, ambiente);
   const fundo = new Color();
   cena.background = fundo;
+  cena.fog = new Fog(0, 17, 44);
+  cena.fog.color = fundo;
   const limpar = criarLimpeza(limpeza, ceu, sol, fundo);
   // A arena é maior que a área da sombra: o sol acompanha a câmera (veja o fim de "desenhar").
   cena.add(ceu, sol, sol.target, montarArena(chao, paredes.grupo), ...criarRestos(METADE * 2, limpeza, ambiente), criarAr(limpeza, paredes.foco));
 
+  const desenharContato = criarContato(cena);
   const estilhacos = criarEstilhacos(cena);
   const tremor = criarTremor(camera);
   const desenharPenitentes = criarPenitentes(cena, ambiente);
@@ -82,8 +93,8 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     soltar: estilhacos.soltar,
     sacudir: tremor.sacudir,
     escurecer: (quanto) => {
-      sol.intensity = 2 - quanto * 1.2;
-      ceu.intensity = 1.5 - quanto;
+      sol.intensity = SOL * (1 - quanto * 0.6);
+      ceu.intensity = CEU * (1 - quanto * 0.66);
     },
   });
   /** Para onde a câmera olha. */
@@ -142,6 +153,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
 
   return (mundo, dt) => {
     limpar(mundo, dt);
+    desenharContato(mundo);
     estilhacos.desenhar(mundo, dt);
     desenharPenitentes(mundo, dt);
     desenharQuerubins(mundo, dt);
@@ -177,7 +189,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     camera.position.set(foco.x, CAMERA.y, foco.z + CAMERA.z);
     paredes.foco.set(heroi.x, 0, heroi.z);
     camera.lookAt(foco.x, 0.5, foco.z);
-    sol.position.set(foco.x + 6, 14, foco.z + 4);
+    sol.position.set(foco.x + RUMO.x, RUMO.y, foco.z + RUMO.z);
     sol.target.position.set(foco.x, 0, foco.z);
     tremor.aplicar(mundo, dt);
     tela.render(cena, camera);

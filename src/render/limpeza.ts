@@ -10,7 +10,7 @@ const ONDA = 22;
 const ALCANCE = 150;
 
 /** As cores da Tormenta e da ruína limpa: fundo, céu, chão (luz de baixo) e sol. */
-const TORMENTA = { fundo: "#1a070b", ceu: "#c9b0c9", chao: "#3a2026", sol: "#ffd9c9" };
+const TORMENTA = { fundo: "#12060a", ceu: "#8f93b8", chao: "#3d1a20", sol: "#cfd6ff" };
 const LIMPA = { fundo: "#7aa6d8", ceu: "#dfefff", chao: "#5a5040", sol: "#fff4dc" };
 
 /**

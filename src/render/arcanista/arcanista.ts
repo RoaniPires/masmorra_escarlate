@@ -15,10 +15,10 @@ export function criarArcanista(cena: Scene, tela: WebGLRenderer): (mundo: MundoL
   // As caras que ele ainda não mostrou (piscando, dor, tonto) sobem para a placa de vídeo já agora,
   // e não no meio da partida, na primeira piscada.
   for (const rosto of boneco.rostos) tela.initTexture(rosto);
-  const { raiz, estado, luz, cristal } = boneco;
+  const { raiz, estado, luz } = boneco;
   raiz.scale.setScalar(ESCALA);
   raiz.visible = false;
-  // A luz do cristal fica sempre na cena, mesmo com o boneco escondido; só apaga.
+  // A lanterna fica sempre na cena, mesmo com o boneco escondido; só apaga.
   // Se ela sumisse junto quando ele pisca, o número de luzes mudaria e o three.js recompilaria tudo.
   luz.intensity = 0;
   cena.add(raiz, luz);
@@ -76,7 +76,8 @@ export function criarArcanista(cena: Scene, tela: WebGLRenderer): (mundo: MundoL
     raiz.visible = vida <= 0 || Math.floor(jogador.vida.protecao * 20) % 2 === 0;
     boneco.animar(dt);
     raiz.updateMatrixWorld(true);
-    cristal.getWorldPosition(luz.position);
-    if (!raiz.visible) luz.intensity = 0;
+    // A lanterna do herói: a mesma luz de sempre, agora acesa, erguida acima dele e um pouco à frente.
+    luz.position.set(posicao.x, 5.2, posicao.z + 1.6);
+    luz.intensity = 34;
   };
 }

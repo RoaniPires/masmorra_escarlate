@@ -11,7 +11,7 @@ const materiais: T.MeshToonMaterial[] = [];
 function toon(cor: string, cores = false) {
   const m = new T.MeshToonMaterial({ color: cor, gradientMap: faixas, vertexColors: cores });
   // Luz de contorno azulada: destaca o herói contra o vermelho da arena.
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "float rim_ = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 4.);\noutgoingLight += vec3(.5, .7, 1.) * rim_ * .22;\n#include <opaque_fragment>"); };
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "float rim_ = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 4.);\noutgoingLight += vec3(.5, .7, 1.) * rim_ * .22;\noutgoingLight *= .74;\n#include <opaque_fragment>"); };
   m.customProgramCacheKey = () => "toon-rim"; materiais.push(m); return m;
 }
 const direcao = (az: number, el: number) => new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
@@ -206,8 +206,8 @@ export function montarBoneco() {
   const anel = peca(new T.TorusGeometry(0.035, 0.012, 6, 16), toon(OURO), 0.005); anel.rotation.x = Math.PI / 2; garra.add(anel);
   const cristal = new T.Mesh(new T.OctahedronGeometry(0.06, 0), liso(CRISTAL)); cristal.scale.set(1, 1.5, 1); cristal.position.y = 0.1; garra.add(cristal);
   const aura = new T.Mesh(new T.SphereGeometry(0.13, 16, 12), liso(CRISTAL, { transparent: true, opacity: 0.25, blending: T.AdditiveBlending, depthWrite: false })); aura.position.y = 0.1; garra.add(aura);
-  // A luz do cristal não entra no boneco: quem o desenha a põe direto na cena (veja arcanista.ts).
-  const luz = new T.PointLight(CRISTAL, 0.6, 1.6);
+  // A lanterna não entra no boneco: quem o desenha a põe direto na cena (veja arcanista.ts).
+  const luz = new T.PointLight("#bfe6ff", 0, 13, 1.6);
 
   // Cabeça: metade da altura, como manda o chibi.
   const cabeca = em(new T.Group(), 0, 0.47, 0); corpo.add(cabeca);
@@ -261,7 +261,7 @@ export function montarBoneco() {
 
   // O chapéu de arcanista: aba larga e uma ponta mole em três gomos.
   const chapeu = em(new T.Group(), 0, 0.435, -0.02); chapeu.rotation.x = -0.1; cabeca.add(chapeu);
-  const aba = [[0.17, 0.04], [0.3, 0.012], [0.38, -0.025], [0.405, -0.05], [0.395, -0.06], [0.37, -0.04], [0.29, -0.005], [0.17, 0.02]].map(([r, y]) => new T.Vector2(r, y));
+  const aba = [[0.17, 0.04], [0.3, 0.012], [0.38, -0.025], [0.405, -0.05], [0.395, -0.06], [0.37, -0.04], [0.29, -0.005], [0.17, 0.02]].map(([r, y]) => new T.Vector2(r, y)).reverse();
   const abaG = new T.LatheGeometry(aba, 56); const pa = abaG.getAttribute("position");
   for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), r = Math.hypot(x, z), a = Math.atan2(x, z); if (r > 0.25) pa.setY(i, pa.getY(i) + (Math.sin(a * 5 + 0.7) * 0.014 - Math.cos(a) * 0.012) * (r - 0.25) / 0.15); }
   abaG.computeVertexNormals(); chapeu.add(peca(abaG, toon(MANTO), 0.012));
@@ -386,5 +386,5 @@ export function montarBoneco() {
       tontura.rotation.y = t * 4; orelhas.forEach((o, i) => { o.rotation.z = (i ? 1 : -1) * 0.7 * k; });
     } else { chapeu.rotation.x = -0.1; chapeu.position.set(0, chapeu.position.y, -0.02); }
   }
-  return { raiz, estado, animar, luz, cristal, rostos: Object.values(rostos) };
+  return { raiz, estado, animar, luz, rostos: Object.values(rostos) };
 }
