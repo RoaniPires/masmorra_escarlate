@@ -77,7 +77,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
   const desenharQuerubins = criarQuerubins(cena);
   const desenharSinos = criarSinos(cena, ambiente);
   const desenharSemeadores = criarSemeadores(cena, ambiente);
-  const desenharArcanista = criarArcanista(cena, tela);
+  const desenharArcanista = criarArcanista(cena, tela, ambiente);
   // Partículas divididas por disparos e gemas: um lote que brilha e um de fumaça e sangue.
   const brilho = criarParticulas(cena, 3000, true);
   const fumaca = criarParticulas(cena, 2000, false);

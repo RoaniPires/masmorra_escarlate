@@ -1,17 +1,17 @@
-import { MathUtils, type Scene, type WebGLRenderer } from "three";
+import { MathUtils, type Scene, type Texture, type WebGLRenderer } from "three";
 import type { MundoLeitura } from "../../mundo/mundo";
 import { montarBoneco } from "./boneco";
 
 /** O boneco foi desenhado com uns 1,4 de altura; no jogo ele fica um pouco maior, para ser achado no meio da horda. */
-const ESCALA = 1.25;
+const ESCALA = 1.5;
 /** Quanto tempo depois do último tiro ele ainda segura o cajado erguido. */
 const MIRA = 0.6;
 /** Rapidez com que ele vira para onde vai ou para onde atira. */
 const VIRADA = 14;
 
 /** Desenha o jogador como o arcanista. Devolve a função que o atualiza a cada quadro. */
-export function criarArcanista(cena: Scene, tela: WebGLRenderer): (mundo: MundoLeitura, dt: number) => void {
-  const boneco = montarBoneco();
+export function criarArcanista(cena: Scene, tela: WebGLRenderer, ambiente: Texture): (mundo: MundoLeitura, dt: number) => void {
+  const boneco = montarBoneco(ambiente);
   // As caras que ele ainda não mostrou (piscando, dor, tonto) sobem para a placa de vídeo já agora,
   // e não no meio da partida, na primeira piscada.
   for (const rosto of boneco.rostos) tela.initTexture(rosto);
@@ -47,7 +47,8 @@ export function criarArcanista(cena: Scene, tela: WebGLRenderer): (mundo: MundoL
     const { posicao, velocidade } = jogador;
     raiz.position.set(posicao.x, 0, posicao.z);
 
-    const andando = Math.hypot(velocidade.x, velocidade.z) > 0.1;
+    estado.rapidez = Math.hypot(velocidade.x, velocidade.z) / (ESCALA / 1.6);
+    const andando = estado.rapidez > 0.1;
     estado.andando = andando;
     if (andando) alvo = Math.atan2(velocidade.x, velocidade.z);
 
