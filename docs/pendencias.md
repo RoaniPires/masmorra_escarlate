@@ -52,3 +52,4 @@ As regras do jogo estão em `docs/jogo.md`.
 30. [x] Pulso Glacial: cartas Nevasca maior e Frio cortante; outras, a combinar com o Roani
 31. [ ] Pulso Glacial: o visual de gelo hoje só pega penitentes, querubins e sinos; faltam os outros monstros e os chefes
 32. [ ] Pulso Glacial: arte própria da carta
+33. [x] Fim do aspecto de plástico: piso de pedra irregular em relevo, luz por trás com sombras compridas, lanterna na arcanista e reflexo escuro no lugar do estúdio branco
