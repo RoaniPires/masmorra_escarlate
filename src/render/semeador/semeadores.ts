@@ -1,5 +1,5 @@
 import { InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, type Scene, type Texture, Vector3 } from "three";
-import type { MundoLeitura } from "../../mundo/mundo";
+import type { ReadonlyWorld } from "../../mundo/world";
 import { esculpirSemeador } from "./escultura";
 import { criarMateriais } from "./movimento";
 
@@ -29,7 +29,7 @@ interface Semeador {
 }
 
 /** Desenha todos os semeadores. Devolve a função que os atualiza a cada quadro. */
-export function criarSemeadores(cena: Scene, ambiente: Texture): (mundo: MundoLeitura, dt: number) => void {
+export function criarSemeadores(cena: Scene, ambiente: Texture): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const { corpo, sombra } = criarMateriais(relogio, ambiente);
   const forma = esculpirSemeador();
@@ -60,42 +60,42 @@ export function criarSemeadores(cena: Scene, ambiente: Texture): (mundo: MundoLe
     clarao.setX(i, s.clarao > 0 ? 1 : 0);
   }
 
-  return (mundo, dt) => {
+  return (world, dt) => {
     relogio.value += dt;
-    const [jogador] = mundo.with("jogador", "posicao");
+    const [player] = world.with("player", "position");
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
-    for (const entidade of mundo.with("semeia", "posicao", "velocidade", "vida")) {
+    for (const entidade of world.with("seeding", "position", "velocity", "health")) {
       if (i >= MAXIMO) break;
       sumidos.delete(entidade);
-      const { semeia, posicao, velocidade, vida } = entidade;
+      const { seeding, position, velocity, health } = entidade;
       let s = vivos.get(entidade);
       if (!s) {
-        s = { x: 0, z: 0, giro: 0, sorte: Math.random(), vida: vida.resta, clarao: 0, ataque: 0, morte: 0, anda: 1 };
+        s = { x: 0, z: 0, giro: 0, sorte: Math.random(), vida: health.remaining, clarao: 0, ataque: 0, morte: 0, anda: 1 };
         vivos.set(entidade, s);
       }
-      s.x = posicao.x;
-      s.z = posicao.z;
+      s.x = position.x;
+      s.z = position.z;
       // Sempre de frente para o jogador, com os olhos nele.
-      if (jogador) {
-        const alvo = Math.atan2(jogador.posicao.x - posicao.x, jogador.posicao.z - posicao.z);
+      if (player) {
+        const alvo = Math.atan2(player.position.x - position.x, player.position.z - position.z);
         s.giro += Math.atan2(Math.sin(alvo - s.giro), Math.cos(alvo - s.giro)) * Math.min(1, dt * VIRADA);
       }
       // A animação segue o relógio do disparo: incha antes dele e dá o coice logo depois.
-      const desde = semeia.intervalo - semeia.falta;
-      if (semeia.falta < CARGA) s.ataque = ((CARGA - semeia.falta) / CARGA) * DISPARO;
+      const desde = seeding.interval - seeding.timeLeft;
+      if (seeding.timeLeft < CARGA) s.ataque = ((CARGA - seeding.timeLeft) / CARGA) * DISPARO;
       else if (desde < COICE) s.ataque = DISPARO + (desde / COICE) * (1 - DISPARO);
       else s.ataque = 0;
-      s.anda += ((Math.hypot(velocidade.x, velocidade.z) > 0.5 ? 1 : 0) - s.anda) * Math.min(1, dt * 6);
-      s.clarao = vida.resta < s.vida ? CLARAO : Math.max(0, s.clarao - dt);
-      s.vida = vida.resta;
+      s.anda += ((Math.hypot(velocity.x, velocity.z) > 0.5 ? 1 : 0) - s.anda) * Math.min(1, dt * 6);
+      s.clarao = health.remaining < s.vida ? CLARAO : Math.max(0, s.clarao - dt);
+      s.vida = health.remaining;
       pintar(i, s);
       i += 1;
     }
 
     // Só estoura quem morreu de fato: ao reiniciar a partida, todos somem de uma vez.
-    const houveMorte = [...mundo.with("evento")].some(({ evento }) => evento.tipo === "morte" && evento.quem === "semeador");
+    const houveMorte = [...world.with("event")].some(({ event }) => event.kind === "death" && event.who === "sower");
     for (const entidade of sumidos) {
       const s = vivos.get(entidade);
       vivos.delete(entidade);

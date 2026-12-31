@@ -1,32 +1,32 @@
 import { CORACAO } from "../calculo/chefe";
 import { raiva } from "../calculo/dificuldade";
-import type { Posicao } from "../componentes/componentes";
-import type { Mundo } from "../mundo/mundo";
+import type { Position } from "../componentes/components";
+import type { GameWorld } from "../mundo/world";
 
 /** A que distância da própria borda, em casas, o inimigo considera que encostou. */
 const FOLGA = 0.5;
 
 /** Aponta cada inimigo para o jogador. Quem está paralisado fica parado. */
-export function sistemaPerseguirJogador(mundo: Mundo): void {
-  const alvo = mundo.with("jogador", "posicao").first?.posicao;
+export function sistemaPerseguirJogador(world: GameWorld): void {
+  const alvo = world.with("player", "position").first?.position;
 
-  const extra = raiva(mundo.with("ninho").first?.ninho.chamados ?? 0);
-  const pressa = mundo.with("coracaoTormenta").size > 0 ? CORACAO.pressa : 1;
+  const extra = raiva(world.with("spawner").first?.spawner.spawned ?? 0);
+  const pressa = world.with("stormHeart").size > 0 ? CORACAO.pressa : 1;
 
-  for (const inimigo of mundo.with("persegue", "raio", "posicao", "velocidade").without("paralisado")) {
-    const { persegue, raio, posicao, velocidade } = inimigo;
-    const x = alvo ? alvo.x - posicao.x : 0;
-    const z = alvo ? alvo.z - posicao.z : 0;
+  for (const inimigo of world.with("chase", "radius", "position", "velocity").without("paralyzed")) {
+    const { chase, radius, position, velocity } = inimigo;
+    const x = alvo ? alvo.x - position.x : 0;
+    const z = alvo ? alvo.z - position.z : 0;
     const distancia = Math.hypot(x, z);
     // A partida e o Coração da Tormenta aceleram os monstros comuns; o chefe anda sempre no ritmo dele.
-    const rapidez = inimigo.chefe ? persegue : (persegue + extra) * pressa;
-    if (inimigo.orbita && alvo) {
-      girarEmVolta(posicao, velocidade, alvo, inimigo.orbita.distancia, rapidez);
+    const rapidez = inimigo.boss ? chase : (chase + extra) * pressa;
+    if (inimigo.orbit && alvo) {
+      girarEmVolta(position, velocity, alvo, inimigo.orbit.distance, rapidez);
       continue;
     }
-    const anda = distancia > FOLGA + raio;
-    velocidade.x = anda ? (x / distancia) * rapidez : 0;
-    velocidade.z = anda ? (z / distancia) * rapidez : 0;
+    const anda = distancia > FOLGA + radius;
+    velocity.x = anda ? (x / distancia) * rapidez : 0;
+    velocity.z = anda ? (z / distancia) * rapidez : 0;
   }
 }
 
@@ -34,7 +34,7 @@ export function sistemaPerseguirJogador(mundo: Mundo): void {
 const AVANCO = 0.5;
 
 /** Leva quem gira para um ponto do círculo em volta do jogador, um pouco à frente de onde está. */
-function girarEmVolta(posicao: Posicao, velocidade: Posicao, alvo: Posicao, distancia: number, rapidez: number): void {
+function girarEmVolta(posicao: Position, velocidade: Position, alvo: Position, distancia: number, rapidez: number): void {
   const x = posicao.x - alvo.x;
   const z = posicao.z - alvo.z;
   const longe = Math.hypot(x, z);

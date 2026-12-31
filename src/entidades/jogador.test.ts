@@ -1,18 +1,18 @@
 import { expect, test } from "vitest";
-import { criarMundo } from "../mundo/mundo";
+import { createWorld } from "../mundo/world";
 import { criarJogador } from "./jogador";
 
 test("o jogador nasce parado no centro da arena", () => {
-  const mundo = criarMundo();
-  criarJogador(mundo);
+  const world = createWorld();
+  criarJogador(world);
 
-  const [jogador] = mundo.with("jogador", "posicao", "velocidade", "aparencia");
-  expect(jogador?.posicao).toEqual({ x: 0, z: 0 });
-  expect(jogador?.velocidade).toEqual({ x: 0, z: 0 });
+  const [player] = world.with("player", "position", "velocity", "appearance");
+  expect(player?.position).toEqual({ x: 0, z: 0 });
+  expect(player?.velocity).toEqual({ x: 0, z: 0 });
 });
 
 test("a arcanista atira três vezes por segundo", () => {
-  const mundo = criarMundo();
-  criarJogador(mundo);
-  expect(mundo.with("arma").first?.arma.intervalo).toBeCloseTo(0.33);
+  const world = createWorld();
+  criarJogador(world);
+  expect(world.with("weapon").first?.weapon.interval).toBeCloseTo(0.33);
 });

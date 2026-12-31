@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 import { LIMITE } from "../calculo/arena";
-import { criarMundo } from "../mundo/mundo";
+import { createWorld } from "../mundo/world";
 import { sistemaSegurarNasParedes } from "./segurar-nas-paredes";
 
 function segurar(x: number, z: number) {
-  const mundo = criarMundo();
+  const world = createWorld();
   const posicao = { x, z };
-  mundo.add({ posicao, jogador: { rapidez: 6 } });
-  sistemaSegurarNasParedes(mundo);
+  world.add({ position: posicao, player: { speed: 6 } });
+  sistemaSegurarNasParedes(world);
   return posicao;
 }
 
@@ -20,9 +20,9 @@ test("dentro da arena nada muda", () => {
 });
 
 test("os inimigos também não atravessam", () => {
-  const mundo = criarMundo();
+  const world = createWorld();
   const posicao = { x: 999, z: 0 };
-  mundo.add({ posicao, persegue: 2, raio: 0.4 });
-  sistemaSegurarNasParedes(mundo);
+  world.add({ position: posicao, chase: 2, radius: 0.4 });
+  sistemaSegurarNasParedes(world);
   expect(posicao.x).toBe(LIMITE);
 });

@@ -1,5 +1,5 @@
 import { DoubleSide, InstancedBufferAttribute, InstancedMesh, Matrix4, PlaneGeometry, ShaderMaterial, Vector3, Color, type Scene } from "three";
-import type { Arma } from "../../componentes/componentes";
+import type { Weapon } from "../../componentes/components";
 import { ADAGA } from "../../calculo/adaga";
 import type { Ponta } from "./circulo";
 import { sorte, type Disparo, type Particulas } from "./particulas";
@@ -18,10 +18,10 @@ const VOO = 5;
 const RAPIDEZ_DA_ESTRELA = 16;
 
 /** Diz se o ataque já solta tiros demais para desenhar cada um. */
-export function pedeCoroa(arma: Pick<Arma, "tiros" | "intervalo" | "adaga" | "saltos">): boolean {
-  const saltos = (arma.saltos ?? 0) + (arma.adaga ? ADAGA.saltos : 0);
-  const voando = VOO / (arma.adaga ? ADAGA.rapidez : RAPIDEZ_DA_ESTRELA);
-  return (arma.tiros / arma.intervalo) * (1 + saltos) * voando >= LIMITE;
+export function pedeCoroa(arma: Pick<Weapon, "shots" | "interval" | "dagger" | "bounces">): boolean {
+  const saltos = (arma.bounces ?? 0) + (arma.dagger ? ADAGA.saltos : 0);
+  const voando = VOO / (arma.dagger ? ADAGA.rapidez : RAPIDEZ_DA_ESTRELA);
+  return (arma.shots / arma.interval) * (1 + saltos) * voando >= LIMITE;
 }
 
 const ALTURA = 0.9;

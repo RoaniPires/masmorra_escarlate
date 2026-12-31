@@ -1,9 +1,9 @@
 import { ADAGA } from "../calculo/adaga";
-import type { Componentes, Posicao } from "../componentes/componentes";
+import type { Components, Position } from "../componentes/components";
 import { criarTiro } from "../entidades/tiro";
 import { avisar } from "../entidades/evento";
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 /** Até quantas casas a arma alcança. */
 const ALCANCE = 9;
@@ -22,51 +22,51 @@ const VAO = 0.4;
  * para o mais longe; se sobrarem tiros, recomeçam pelo mais próximo. Com o Coração da Tormenta ao
  * alcance, metade dos tiros vai nele, senão a horda ficaria com todos.
  */
-export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
-  for (const { arma, posicao } of mundo.with("arma", "posicao")) {
+export function sistemaAtirar(world: GameWorld, { dt }: Frame): void {
+  for (const { weapon, position } of world.with("weapon", "position")) {
     // Com o Pulso Glacial, quem ataca é a nevasca.
-    if (arma.pulso) continue;
-    arma.falta = Math.max(0, arma.falta - dt);
-    if (arma.falta > 0) continue;
+    if (weapon.pulse) continue;
+    weapon.timeLeft = Math.max(0, weapon.timeLeft - dt);
+    if (weapon.timeLeft > 0) continue;
 
-    const alvos = escolherAlvos(maisProximos(mundo, posicao), arma.tiros);
+    const alvos = escolherAlvos(maisProximos(world, position), weapon.shots);
     if (alvos.length === 0) continue;
 
-    const saltos = (arma.saltos ?? 0) + (arma.adaga ? ADAGA.saltos : 0);
-    const rapidez = arma.adaga ? ADAGA.rapidez : RAPIDEZ_DO_TIRO;
+    const saltos = (weapon.bounces ?? 0) + (weapon.dagger ? ADAGA.saltos : 0);
+    const rapidez = weapon.dagger ? ADAGA.rapidez : RAPIDEZ_DO_TIRO;
     const saidas = [];
-    for (let i = 0; i < arma.tiros; i++) {
+    for (let i = 0; i < weapon.shots; i++) {
       const alvo = alvos[i % alvos.length];
-      const destino = alvo?.posicao ?? posicao;
-      const mira = Math.atan2(destino.z - posicao.z, destino.x - posicao.x);
+      const destino = alvo?.position ?? position;
+      const mira = Math.atan2(destino.z - position.z, destino.x - position.x);
       // Os tiros que vão no mesmo inimigo saem abertos em volta dele (com 3, desvios -1, 0 e 1) e se fecham nele.
-      const noMesmo = Math.ceil((arma.tiros - (i % alvos.length)) / alvos.length);
+      const noMesmo = Math.ceil((weapon.shots - (i % alvos.length)) / alvos.length);
       const ordem = Math.floor(i / alvos.length);
       const abertura = Math.min(ABERTURA, LEQUE / Math.max(1, noMesmo - 1));
-      const longe = Math.hypot(destino.x - posicao.x, destino.z - posicao.z);
+      const longe = Math.hypot(destino.x - position.x, destino.z - position.z);
       saidas.push({ alvo, longe, angulo: mira + (ordem - (noMesmo - 1) / 2) * abertura });
     }
     afastar(saidas);
     for (const { alvo, longe, angulo } of saidas) {
       // Quem já está colado não pode ficar para dentro da roda.
-      const raio = arma.tiros === 1 ? 0 : Math.min(RODA, longe / 2);
+      const raio = weapon.shots === 1 ? 0 : Math.min(RODA, longe / 2);
       const x = Math.cos(angulo);
       const z = Math.sin(angulo);
       criarTiro(
-        mundo,
-        { x: posicao.x + x * raio, z: posicao.z + z * raio },
+        world,
+        { x: position.x + x * raio, z: position.z + z * raio },
         { x: x * rapidez, z: z * rapidez },
-        { adaga: arma.adaga, alvo, dano: arma.dano, saltos },
+        { adaga: weapon.dagger, alvo, dano: weapon.damage, saltos },
       );
     }
-    avisar(mundo, { tipo: "tiro" }, posicao);
-    arma.falta = arma.intervalo;
+    avisar(world, { kind: "shot" }, position);
+    weapon.timeLeft = weapon.interval;
   }
 }
 
 /** Um alvo por tiro, do mais perto para o mais longe; o Coração da Tormenta fica com um sim, um não. */
-function escolherAlvos(perto: Partial<Componentes>[], tiros: number): Partial<Componentes>[] {
-  const coracao = perto.find((inimigo) => inimigo.coracaoTormenta);
+function escolherAlvos(perto: Partial<Components>[], tiros: number): Partial<Components>[] {
+  const coracao = perto.find((inimigo) => inimigo.stormHeart);
   const outros = perto.filter((inimigo) => inimigo !== coracao);
   if (!coracao || outros.length === 0) return perto.slice(0, tiros);
   return Array.from({ length: tiros }, (_, i) => (i % 2 === 0 ? coracao : outros[((i - 1) / 2) % outros.length] ?? coracao));
@@ -101,10 +101,10 @@ function afastar(saidas: { angulo: number }[]): void {
 }
 
 /** Os inimigos ao alcance, do mais perto para o mais longe. */
-function maisProximos(mundo: Mundo, origem: Posicao): Partial<Componentes>[] {
-  const perto: { inimigo: Partial<Componentes>; distancia: number }[] = [];
-  for (const inimigo of mundo.with("persegue", "posicao")) {
-    const distancia = Math.hypot(inimigo.posicao.x - origem.x, inimigo.posicao.z - origem.z);
+function maisProximos(world: GameWorld, origem: Position): Partial<Components>[] {
+  const perto: { inimigo: Partial<Components>; distancia: number }[] = [];
+  for (const inimigo of world.with("chase", "position")) {
+    const distancia = Math.hypot(inimigo.position.x - origem.x, inimigo.position.z - origem.z);
     if (distancia <= ALCANCE) perto.push({ inimigo, distancia });
   }
   return perto.sort((a, b) => a.distancia - b.distancia).map((p) => p.inimigo);

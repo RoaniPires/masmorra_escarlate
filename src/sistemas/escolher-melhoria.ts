@@ -1,53 +1,53 @@
 import { PULSO } from "../calculo/pulso";
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 /** Aplica a melhoria que o jogador escolheu e libera o jogo. */
-export function sistemaEscolherMelhoria(mundo: Mundo, { escolha: melhoria }: Quadro): void {
+export function sistemaEscolherMelhoria(world: GameWorld, { choice: melhoria }: Frame): void {
   if (!melhoria) return;
 
-  for (const entidade of mundo.with("escolha", "jogador", "arma", "vida", "coleta")) {
-    const { escolha, jogador, arma, vida, coleta } = entidade;
-    if (!escolha.opcoes.includes(melhoria)) continue;
+  for (const entidade of world.with("choice", "player", "weapon", "health", "pickup")) {
+    const { choice, player, weapon, health, pickup } = entidade;
+    if (!choice.options.includes(melhoria)) continue;
 
     switch (melhoria) {
-      case "cadencia":
-        arma.intervalo *= 0.8;
+      case "fireRate":
+        weapon.interval *= 0.8;
         break;
-      case "rapidez":
-        jogador.rapidez *= 1.12;
+      case "speed":
+        player.speed *= 1.12;
         break;
-      case "vida":
+      case "health":
         // Mais um coração, e todos voltam cheios.
-        if (vida.maximo !== undefined) vida.maximo += 1;
-        vida.resta = vida.maximo ?? vida.resta + 1;
+        if (health.max !== undefined) health.max += 1;
+        health.remaining = health.max ?? health.remaining + 1;
         break;
-      case "tiros":
-        arma.tiros += 1;
+      case "shots":
+        weapon.shots += 1;
         break;
-      case "ima":
-        coleta.alcance *= 1.5;
-        for (const gema of [...mundo.with("gema").without("puxada")]) mundo.addComponent(gema, "puxada", true);
+      case "magnet":
+        pickup.range *= 1.5;
+        for (const gema of [...world.with("gem").without("pulled")]) world.addComponent(gema, "pulled", true);
         break;
-      case "salto":
-        arma.saltos = (arma.saltos ?? 0) + 1;
+      case "bounce":
+        weapon.bounces = (weapon.bounces ?? 0) + 1;
         break;
-      case "forca":
-        arma.dano = (arma.dano ?? 1) + 0.5;
+      case "power":
+        weapon.damage = (weapon.damage ?? 1) + 0.5;
         break;
-      case "adaga":
-        arma.adaga = true;
+      case "dagger":
+        weapon.dagger = true;
         break;
-      case "pulso":
-        arma.pulso = true;
+      case "pulse":
+        weapon.pulse = true;
         break;
       case "area":
-        arma.raioDoPulso = (arma.raioDoPulso ?? PULSO.raio) * PULSO.maior;
+        weapon.pulseRadius = (weapon.pulseRadius ?? PULSO.raio) * PULSO.maior;
         break;
-      case "frio":
-        arma.ateCongelar = (arma.ateCongelar ?? PULSO.ateCongelar) * PULSO.cortante;
+      case "cold":
+        weapon.timeToFreeze = (weapon.timeToFreeze ?? PULSO.ateCongelar) * PULSO.cortante;
         break;
     }
-    mundo.removeComponent(entidade, "escolha");
+    world.removeComponent(entidade, "choice");
   }
 }

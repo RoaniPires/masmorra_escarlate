@@ -1,7 +1,7 @@
 import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { CHEGADA, LORDE } from "../../calculo/chefe";
-import type { MundoLeitura } from "../../mundo/mundo";
+import type { ReadonlyWorld } from "../../mundo/world";
 import { sorte, type Particulas } from "../disparos/particulas";
 import { montarLorde } from "./escultura";
 
@@ -15,7 +15,7 @@ const FLUTUA = 0.6;
 interface Corte { x: number; z: number; angulo: number; eco: boolean; falta: number }
 
 /** Desenha o Lorde do Instante, o eco dos golpes e o Coração da Tormenta. Devolve a função que os atualiza a cada quadro. */
-export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (mundo: MundoLeitura, dt: number) => void {
+export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const { lorde, eco, coracao, estado, estadoEco, estadoCoracao } = montarLorde(relogio, ambiente);
   for (const malha of [lorde, eco, coracao]) {
@@ -60,19 +60,19 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
     malha.instanceMatrix.needsUpdate = true;
   }
 
-  return (mundo, dt) => {
+  return (world, dt) => {
     relogio.value += dt;
-    const eventos = [...mundo.with("evento")];
-    const houve = (tipo: string, quem?: string) => eventos.some(({ evento }) => evento.tipo === tipo && (quem === undefined || evento.quem === quem));
-    const [jogador] = mundo.with("jogador", "posicao");
+    const eventos = [...world.with("event")];
+    const houve = (tipo: string, quem?: string) => eventos.some(({ event }) => event.kind === tipo && (quem === undefined || event.who === quem));
+    const [player] = world.with("player", "position");
 
     // Os cortes: acompanha cada um enquanto desce e solta o efeito quando ele some.
     const vistos = new Set<object>();
-    for (const entidade of mundo.with("corte", "posicao")) {
+    for (const entidade of world.with("slash", "position")) {
       vistos.add(entidade);
-      const { corte, posicao } = entidade;
-      cortes.set(entidade, { x: posicao.x, z: posicao.z, angulo: corte.angulo, eco: corte.eco, falta: corte.falta });
-      if (corte.falta < LORDE.corte.preparo) avisar({ x: posicao.x, z: posicao.z, angulo: corte.angulo, eco: corte.eco, falta: corte.falta }, corte.eco ? 0.8 : 1);
+      const { slash, position } = entidade;
+      cortes.set(entidade, { x: position.x, z: position.z, angulo: slash.angle, eco: slash.echo, falta: slash.timeLeft });
+      if (slash.timeLeft < LORDE.corte.preparo) avisar({ x: position.x, z: position.z, angulo: slash.angle, eco: slash.echo, falta: slash.timeLeft }, slash.echo ? 0.8 : 1);
     }
     for (const [entidade, c] of cortes) {
       if (vistos.has(entidade)) continue;
@@ -85,32 +85,32 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
     const doEco = [...cortes.values()].find((c) => c.eco);
 
     // O Lorde.
-    const [vivo] = mundo.with("lorde", "posicao");
+    const [vivo] = world.with("lord", "position");
     if (vivo) {
       if (!L.ativo) {
         // Chegou (ou voltou do coração): começa no lugar dele.
-        L.x = vivo.posicao.x; L.z = vivo.posicao.z; L.morte = 0; L.golpe = -1; L.ativo = true;
-        if (houve("renascer")) L.pressa = 1.5;
+        L.x = vivo.position.x; L.z = vivo.position.z; L.morte = 0; L.golpe = -1; L.ativo = true;
+        if (houve("revive")) L.pressa = 1.5;
       }
-      L.x = vivo.posicao.x; L.z = vivo.posicao.z;
-      if (jogador) {
-        const alvo = Math.atan2(jogador.posicao.x - L.x, jogador.posicao.z - L.z);
+      L.x = vivo.position.x; L.z = vivo.position.z;
+      if (player) {
+        const alvo = Math.atan2(player.position.x - L.x, player.position.z - L.z);
         L.giro += Math.atan2(Math.sin(alvo - L.giro), Math.cos(alvo - L.giro)) * Math.min(1, dt * 3);
       }
       if (principal) L.golpe = 0.5 * Math.max(0, 1 - principal.falta / LORDE.corte.preparo);
       else if (L.golpe >= 0.5) L.golpe += dt / (DEPOIS_DO_CORTE * 2);
       if (L.golpe >= 1) L.golpe = -1;
       // Na chegada, desce do alto com os anéis disparados.
-      const chegando = vivo.chegando ? 1 - vivo.chegando.falta / CHEGADA : 1;
+      const chegando = vivo.arriving ? 1 - vivo.arriving.timeLeft / CHEGADA : 1;
       const desce = 1 - (1 - chegando) ** 3;
-      L.pressa = Math.max(L.pressa - dt * 0.8, vivo.chegando ? 1 : 0);
-      if (vivo.chegando && Math.random() < 0.8) brilho.soltar({ x: L.x + sorte(-2, 2), y: sorte(0.5, 4), z: L.z + sorte(-2, 2), vy: sorte(-1, 1), vida: sorte(0.5, 1), tam: [0.12, 0.03], cor: ["#ff8a5a", "#c0101a"], alfa: [1, 0] });
+      L.pressa = Math.max(L.pressa - dt * 0.8, vivo.arriving ? 1 : 0);
+      if (vivo.arriving && Math.random() < 0.8) brilho.soltar({ x: L.x + sorte(-2, 2), y: sorte(0.5, 4), z: L.z + sorte(-2, 2), vy: sorte(-1, 1), vida: sorte(0.5, 1), tam: [0.12, 0.03], cor: ["#ff8a5a", "#c0101a"], alfa: [1, 0] });
       pintar(lorde, L.x, FLUTUA + DO_ALTO * (1 - desce), L.z, L.giro, 1);
       lorde.count = 1;
     } else if (L.ativo) {
       // Sumiu: se caiu de fato, desaba; se a partida recomeçou, some de uma vez.
       L.ativo = false;
-      L.morte = houve("morte", "lorde") ? 0.001 : 0;
+      L.morte = houve("death", "lord") ? 0.001 : 0;
       if (L.morte === 0) lorde.count = 0;
     }
     if (!vivo && L.morte > 0) {
@@ -135,15 +135,15 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
     estadoEco.needsUpdate = true;
 
     // O coração: brota do chão, bate e, destruído, murcha.
-    const [batendo] = mundo.with("coracaoTormenta", "posicao");
+    const [batendo] = world.with("stormHeart", "position");
     if (batendo) {
       if (!Co.ativo) { Co.ativo = true; Co.cresce = 0; Co.morre = 0; }
-      Co.x = batendo.posicao.x; Co.z = batendo.posicao.z;
+      Co.x = batendo.position.x; Co.z = batendo.position.z;
       Co.cresce = Math.min(1, Co.cresce + dt / 1.5);
       if (Math.random() < 0.3) brilho.soltar({ x: Co.x + sorte(-1.5, 1.5), y: 0.05, z: Co.z + sorte(-1.5, 1.5), vy: sorte(0.5, 2), vida: sorte(0.6, 1.2), tam: [0.08, 0.02], cor: ["#ff6a3a", "#c0101a"], alfa: [1, 0] });
     } else if (Co.ativo) {
       Co.ativo = false;
-      Co.morre = houve("morte", "coracaoTormenta") ? 0.001 : 1;
+      Co.morre = houve("death", "stormHeart") ? 0.001 : 1;
     }
     if (!batendo && Co.morre > 0 && Co.morre < 1) Co.morre = Math.min(1, Co.morre + dt / 1.2);
     const brota = batendo ? Co.cresce : Co.morre > 0 && Co.morre < 1 ? 1 - Co.morre : 0;

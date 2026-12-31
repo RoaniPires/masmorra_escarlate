@@ -1,5 +1,5 @@
 import { ACESFilmicToneMapping, Color, DirectionalLight, Fog, HemisphereLight, InstancedBufferGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
-import type { MundoLeitura } from "../mundo/mundo";
+import type { ReadonlyWorld } from "../mundo/world";
 import { criarAmbiente } from "./ambiente";
 import { criarArcanista } from "./arcanista/arcanista";
 import { montarArena } from "./arena";
@@ -42,7 +42,7 @@ const NITIDEZ = TOQUE ? 1.5 : 2;
 const SOMBRA = TOQUE ? 1024 : 2048;
 
 /** Monta a tela. Devolve a função que desenha o mundo do jeito que ele está agora. */
-export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) => void {
+export function criarCena(alvo: HTMLElement): (world: ReadonlyWorld, dt: number) => void {
   const tela = new WebGLRenderer({ antialias: true });
   tela.shadowMap.enabled = true;
   tela.toneMapping = ACESFilmicToneMapping;
@@ -151,34 +151,34 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     for (const voltar of devolver) voltar();
   }
 
-  return (mundo, dt) => {
-    limpar(mundo, dt);
-    desenharContato(mundo);
-    estilhacos.desenhar(mundo, dt);
-    desenharPenitentes(mundo, dt);
-    desenharQuerubins(mundo, dt);
-    desenharSinos(mundo, dt);
-    desenharSemeadores(mundo, dt);
-    desenharArcanista(mundo, dt);
-    desenharDisparos(mundo, dt);
-    desenharCentelhas(mundo, dt);
-    desenharCoracao(mundo, dt);
-    desenharBolotas(mundo, dt);
-    desenharVivas(mundo, dt);
-    desenharEscaravelhos(mundo, dt);
-    desenharLorde(mundo, dt);
-    desenharNevasca(mundo, dt);
+  return (world, dt) => {
+    limpar(world, dt);
+    desenharContato(world);
+    estilhacos.desenhar(world, dt);
+    desenharPenitentes(world, dt);
+    desenharQuerubins(world, dt);
+    desenharSinos(world, dt);
+    desenharSemeadores(world, dt);
+    desenharArcanista(world, dt);
+    desenharDisparos(world, dt);
+    desenharCentelhas(world, dt);
+    desenharCoracao(world, dt);
+    desenharBolotas(world, dt);
+    desenharVivas(world, dt);
+    desenharEscaravelhos(world, dt);
+    desenharLorde(world, dt);
+    desenharNevasca(world, dt);
     brilho.desenhar(dt);
     fumaca.desenhar(dt);
-    desenharGuardiao(mundo, dt);
-    for (const { posicao } of mundo.with("jogador", "posicao")) {
-      heroi.x = posicao.x;
-      heroi.z = posicao.z;
+    desenharGuardiao(world, dt);
+    for (const { position } of world.with("player", "position")) {
+      heroi.x = position.x;
+      heroi.z = position.z;
     }
-    const [chegando] = mundo.with("chegando", "posicao");
+    const [chegando] = world.with("arriving", "position");
     if (chegando) {
-      palco.x = chegando.posicao.x;
-      palco.z = chegando.posicao.z;
+      palco.x = chegando.position.x;
+      palco.z = chegando.position.z;
     }
     // Só a chegada do chefe puxa a câmera: quando ele cai, a luta segue e a câmera fica no jogador.
     const assistindo = chegando !== undefined;
@@ -191,7 +191,7 @@ export function criarCena(alvo: HTMLElement): (mundo: MundoLeitura, dt: number) 
     camera.lookAt(foco.x, 0.5, foco.z);
     sol.position.set(foco.x + RUMO.x, RUMO.y, foco.z + RUMO.z);
     sol.target.position.set(foco.x, 0, foco.z);
-    tremor.aplicar(mundo, dt);
+    tremor.aplicar(world, dt);
     tela.render(cena, camera);
   };
 }

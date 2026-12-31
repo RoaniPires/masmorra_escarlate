@@ -1,33 +1,33 @@
 import { LORDE } from "../calculo/chefe";
-import type { Posicao } from "../componentes/componentes";
+import type { Position } from "../componentes/components";
 import { avisar } from "../entidades/evento";
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 const SEGUNDOS_DE_PROTECAO = 1;
 
 /** Os cortes descem: quem estiver no leque à frente, no instante do corte, perde vida. */
-export function sistemaCortar(mundo: Mundo, { dt }: Quadro): void {
-  const jogador = mundo.with("jogador", "posicao", "vida").first;
-  for (const quem of [...mundo.with("corte", "posicao")]) {
-    const { corte, posicao } = quem;
-    corte.falta -= dt;
-    if (corte.falta > 0) continue;
-    avisar(mundo, { tipo: "corte" }, posicao);
-    mundo.remove(quem);
-    if (!jogador || jogador.vida.protecao > 0 || !noLeque(posicao, corte.angulo, jogador.posicao)) continue;
-    jogador.vida.resta -= 1;
-    jogador.vida.protecao = SEGUNDOS_DE_PROTECAO;
-    avisar(mundo, { tipo: "dor" }, jogador.posicao);
-    if (jogador.vida.resta <= 0) {
-      avisar(mundo, { tipo: "fim" }, jogador.posicao);
-      mundo.remove(jogador);
+export function sistemaCortar(world: GameWorld, { dt }: Frame): void {
+  const player = world.with("player", "position", "health").first;
+  for (const quem of [...world.with("slash", "position")]) {
+    const { slash, position } = quem;
+    slash.timeLeft -= dt;
+    if (slash.timeLeft > 0) continue;
+    avisar(world, { kind: "slash" }, position);
+    world.remove(quem);
+    if (!player || player.health.immunity > 0 || !noLeque(position, slash.angle, player.position)) continue;
+    player.health.remaining -= 1;
+    player.health.immunity = SEGUNDOS_DE_PROTECAO;
+    avisar(world, { kind: "hurt" }, player.position);
+    if (player.health.remaining <= 0) {
+      avisar(world, { kind: "gameOver" }, player.position);
+      world.remove(player);
     }
   }
 }
 
 /** Diz se o ponto está dentro do leque que sai de "origem" na direção "angulo". */
-function noLeque(origem: Posicao, angulo: number, ponto: Posicao): boolean {
+function noLeque(origem: Position, angulo: number, ponto: Position): boolean {
   const x = ponto.x - origem.x;
   const z = ponto.z - origem.z;
   if (Math.hypot(x, z) > LORDE.corte.alcance) return false;

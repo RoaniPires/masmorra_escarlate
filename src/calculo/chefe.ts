@@ -1,4 +1,4 @@
-import type { Ataque } from "../componentes/componentes";
+import type { Attack } from "../componentes/components";
 
 /** Quanto dura a chegada do chefe, em segundos. */
 export const CHEGADA = 5.6;
@@ -16,8 +16,8 @@ export const AMORTECIMENTO = 6;
 export const REDEMOINHO = { bracos: 3, levas: 12, intervalo: 0.1, passo: 0.35, afasta: 4, gira: 2.5 };
 
 /** Os ataques de cada volta do chefe (0 é a primeira), em revezamento. */
-export function ataquesDaVolta(volta: number): readonly Ataque[] {
-  return volta >= 1 ? ["roda", "redemoinho"] : ["roda"];
+export function ataquesDaVolta(volta: number): readonly Attack[] {
+  return volta >= 1 ? ["wheel", "whirlwind"] : ["wheel"];
 }
 
 /** Segundos entre um ataque e outro: 15% menos a cada volta, e menos ainda contra o jogador forte (ritmo), nunca abaixo de 1,2. */

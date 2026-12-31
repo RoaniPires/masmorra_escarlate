@@ -1,6 +1,6 @@
-import type { Posicao } from "../componentes/componentes";
-import type { Mundo } from "../mundo/mundo";
+import type { Position } from "../componentes/components";
+import type { GameWorld } from "../mundo/world";
 
-export function criarCoracao(mundo: Mundo, posicao: Posicao): void {
-  mundo.add({ posicao, velocidade: { x: 0, z: 0 }, coracao: true, aparencia: "coracao" });
+export function criarCoracao(world: GameWorld, posicao: Position): void {
+  world.add({ position: posicao, velocity: { x: 0, z: 0 }, heart: true, appearance: "heart" });
 }

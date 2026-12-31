@@ -1,18 +1,18 @@
 import { AMORTECIMENTO } from "../calculo/chefe";
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 /** Transforma a direção apertada na velocidade do jogador, somando o empurrão, que vai sumindo. */
-export function sistemaControlarJogador(mundo: Mundo, { entrada, dt }: Quadro): void {
+export function sistemaControlarJogador(world: GameWorld, { input, dt }: Frame): void {
   // Na diagonal o comprimento passa de 1; dividir por ele evita andar mais rápido.
-  const comprimento = Math.max(1, Math.hypot(entrada.x, entrada.z));
+  const comprimento = Math.max(1, Math.hypot(input.x, input.z));
 
-  for (const { jogador, velocidade, empurrao } of mundo.with("jogador", "velocidade")) {
-    velocidade.x = (entrada.x / comprimento) * jogador.rapidez + (empurrao?.x ?? 0);
-    velocidade.z = (entrada.z / comprimento) * jogador.rapidez + (empurrao?.z ?? 0);
-    if (!empurrao) continue;
+  for (const { player, velocity, knockback } of world.with("player", "velocity")) {
+    velocity.x = (input.x / comprimento) * player.speed + (knockback?.x ?? 0);
+    velocity.z = (input.z / comprimento) * player.speed + (knockback?.z ?? 0);
+    if (!knockback) continue;
     const resta = Math.max(0, 1 - dt * AMORTECIMENTO);
-    empurrao.x *= resta;
-    empurrao.z *= resta;
+    knockback.x *= resta;
+    knockback.z *= resta;
   }
 }

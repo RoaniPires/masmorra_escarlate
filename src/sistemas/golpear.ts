@@ -1,18 +1,18 @@
 import { LORDE } from "../calculo/chefe";
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 /** O Lorde golpeia de tempos em tempos, na direção do jogador: um corte agora e o eco dele, do mesmo lugar, um instante depois. */
-export function sistemaGolpear(mundo: Mundo, { dt }: Quadro): void {
-  const alvo = mundo.with("jogador", "posicao").first?.posicao;
+export function sistemaGolpear(world: GameWorld, { dt }: Frame): void {
+  const alvo = world.with("player", "position").first?.position;
   if (!alvo) return;
-  for (const { golpe, posicao } of mundo.with("golpe", "posicao").without("paralisado")) {
-    golpe.falta -= dt;
-    if (golpe.falta > 0) continue;
-    golpe.falta += golpe.intervalo;
-    const angulo = Math.atan2(alvo.z - posicao.z, alvo.x - posicao.x);
+  for (const { strike, position } of world.with("strike", "position").without("paralyzed")) {
+    strike.timeLeft -= dt;
+    if (strike.timeLeft > 0) continue;
+    strike.timeLeft += strike.interval;
+    const angulo = Math.atan2(alvo.z - position.z, alvo.x - position.x);
     for (const eco of [false, true]) {
-      mundo.add({ posicao: { x: posicao.x, z: posicao.z }, corte: { angulo, falta: LORDE.corte.preparo + (eco ? LORDE.eco : 0), eco } });
+      world.add({ position: { x: position.x, z: position.z }, slash: { angle: angulo, timeLeft: LORDE.corte.preparo + (eco ? LORDE.eco : 0), echo: eco } });
     }
   }
 }

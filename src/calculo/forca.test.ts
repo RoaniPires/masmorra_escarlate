@@ -1,15 +1,15 @@
 import { expect, test } from "vitest";
-import type { Arma } from "../componentes/componentes";
+import type { Weapon } from "../componentes/components";
 import { CORACAO } from "./chefe";
 import { danoPorSegundo, forcaDe, INTERVALO_INICIAL, intervaloDaHorda, ritmoDoChefe, vidaDoChefe, vidaDoCoracao } from "./forca";
 
-const inicial: Arma = { falta: 0, intervalo: INTERVALO_INICIAL, tiros: 1 };
-const forte: Arma = { ...inicial, tiros: 4, dano: 3, intervalo: INTERVALO_INICIAL / 2 };
-const monstruosa: Arma = { ...inicial, tiros: 12, dano: 8, intervalo: INTERVALO_INICIAL / 10 };
-const nevasca: Arma = { ...inicial, pulso: true };
+const inicial: Weapon = { timeLeft: 0, interval: INTERVALO_INICIAL, shots: 1 };
+const forte: Weapon = { ...inicial, shots: 4, damage: 3, interval: INTERVALO_INICIAL / 2 };
+const monstruosa: Weapon = { ...inicial, shots: 12, damage: 8, interval: INTERVALO_INICIAL / 10 };
+const nevasca: Weapon = { ...inicial, pulse: true };
 
 /** Quantos segundos de ataque sem errar o chefe aguenta. */
-const duracao = (arma: Arma, volta = 0) => vidaDoChefe(arma, volta) / danoPorSegundo(arma);
+const duracao = (arma: Weapon, volta = 0) => vidaDoChefe(arma, volta) / danoPorSegundo(arma);
 
 test("a força junta tiros, dano e cadência, e é 1 no começo", () => {
   expect(forcaDe(inicial)).toBeCloseTo(1);
@@ -19,7 +19,7 @@ test("a força junta tiros, dano e cadência, e é 1 no começo", () => {
 
 test("na nevasca, a força é o dano dela, e a cadência e os tiros não contam", () => {
   expect(danoPorSegundo(nevasca)).toBeCloseTo(1.5);
-  expect(danoPorSegundo({ ...nevasca, dano: 2, tiros: 5, intervalo: 0.1 })).toBeCloseTo(3);
+  expect(danoPorSegundo({ ...nevasca, damage: 2, shots: 5, interval: 0.1 })).toBeCloseTo(3);
 });
 
 test("quanto mais forte o jogador, mais vida tem o chefe, mas ele ainda cai mais depressa", () => {

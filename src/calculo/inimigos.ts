@@ -1,6 +1,6 @@
 import { resistencia } from "./dificuldade";
 
-export type TipoInimigo = "comum" | "corredor" | "bruto" | "semeador" | "viva" | "escaravelho";
+export type TipoInimigo = "common" | "runner" | "brute" | "sower" | "jellyfish" | "scarab";
 
 export interface Ficha {
   /** Casas por segundo. */
@@ -12,12 +12,12 @@ export interface Ficha {
 }
 
 export const FICHAS: Record<TipoInimigo, Ficha> = {
-  comum: { rapidez: 2.5, raio: 0.4, recompensa: 1 },
-  corredor: { rapidez: 3.6, raio: 0.28, recompensa: 1 },
-  bruto: { rapidez: 1.4, raio: 0.75, recompensa: 3 },
-  semeador: { rapidez: 5, raio: 0.85, recompensa: 4 },
-  viva: { rapidez: 1.8, raio: 0.8, recompensa: 2 },
-  escaravelho: { rapidez: 1.8, raio: 1.1, recompensa: 6 },
+  common: { rapidez: 2.5, raio: 0.4, recompensa: 1 },
+  runner: { rapidez: 3.6, raio: 0.28, recompensa: 1 },
+  brute: { rapidez: 1.4, raio: 0.75, recompensa: 3 },
+  sower: { rapidez: 5, raio: 0.85, recompensa: 4 },
+  jellyfish: { rapidez: 1.8, raio: 0.8, recompensa: 2 },
+  scarab: { rapidez: 1.8, raio: 1.1, recompensa: 6 },
 };
 
 /** Depois de quantos inimigos cada tipo começa a aparecer, e com que chance. */
@@ -110,21 +110,21 @@ export const CORREDOR_NO_DUELO = 0.6;
 /** Escolhe o tipo do próximo inimigo. O sorteio vai de 0 a 1; "derrotados" é quantos chefes já caíram. */
 export function sortearTipo(chamados: number, sorteio: number, derrotados = 0): TipoInimigo {
   // O semeador fica com o fim do sorteio, para não mudar a chance dos outros.
-  if (derrotados >= 1 && sorteio >= 1 - SEMEADOR.chance) return "semeador";
+  if (derrotados >= 1 && sorteio >= 1 - SEMEADOR.chance) return "sower";
   // A água-viva fica logo antes do semeador, também no fim do sorteio.
-  if (derrotados >= 1 && sorteio >= 1 - SEMEADOR.chance - AGUA_VIVA.chance) return "viva";
-  if (derrotados >= 1 && sorteio >= 1 - SEMEADOR.chance - AGUA_VIVA.chance - ESCARAVELHO.chance) return "escaravelho";
-  if (chamados >= BRUTO.apartirDe && sorteio < BRUTO.chance) return "bruto";
-  if (chamados >= CORREDOR.apartirDe && sorteio < BRUTO.chance + CORREDOR.chance) return "corredor";
-  return "comum";
+  if (derrotados >= 1 && sorteio >= 1 - SEMEADOR.chance - AGUA_VIVA.chance) return "jellyfish";
+  if (derrotados >= 1 && sorteio >= 1 - SEMEADOR.chance - AGUA_VIVA.chance - ESCARAVELHO.chance) return "scarab";
+  if (chamados >= BRUTO.apartirDe && sorteio < BRUTO.chance) return "brute";
+  if (chamados >= CORREDOR.apartirDe && sorteio < BRUTO.chance + CORREDOR.chance) return "runner";
+  return "common";
 }
 
 /** Quantos tiros o inimigo aguenta. */
 export function resistenciaDe(tipo: TipoInimigo, chamados: number): number {
-  if (tipo === "corredor") return 1;
+  if (tipo === "runner") return 1;
   const normal = resistencia(chamados);
-  if (tipo === "semeador") return normal * 4;
-  if (tipo === "viva") return normal * 3;
-  if (tipo === "escaravelho") return normal * 6;
-  return tipo === "bruto" ? 2 + normal * 2 : normal;
+  if (tipo === "sower") return normal * 4;
+  if (tipo === "jellyfish") return normal * 3;
+  if (tipo === "scarab") return normal * 6;
+  return tipo === "brute" ? 2 + normal * 2 : normal;
 }

@@ -1,5 +1,5 @@
 import type { Camera } from "three";
-import type { MundoLeitura } from "../mundo/mundo";
+import type { ReadonlyWorld } from "../mundo/world";
 
 const DURACAO = 0.35;
 const FORCA = 0.5;
@@ -9,7 +9,7 @@ const CALMO = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export interface Tremor {
   /** Chame depois de posicionar a câmera. */
-  aplicar: (mundo: MundoLeitura, dt: number) => void;
+  aplicar: (world: ReadonlyWorld, dt: number) => void;
   sacudir: (segundos: number) => void;
 }
 
@@ -21,10 +21,10 @@ export function criarTremor(camera: Camera): Tremor {
   };
   return {
     sacudir,
-    aplicar: (mundo, dt) => {
+    aplicar: (world, dt) => {
       resta = Math.max(0, resta - dt);
-      for (const { evento } of mundo.with("evento")) {
-        if (evento.tipo === "dor" || evento.tipo === "repulsa") sacudir(DURACAO);
+      for (const { event } of world.with("event")) {
+        if (event.kind === "hurt" || event.kind === "knockback") sacudir(DURACAO);
       }
       if (CALMO) return;
 

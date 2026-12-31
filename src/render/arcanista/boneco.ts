@@ -52,7 +52,7 @@ function pincelar(g: CanvasRenderingContext2D, lado: number, n: number, sorte: (
     g.lineWidth = 1 + sorte() * 7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (sorte() - 0.5) * 20, y + c / 2, x + (sorte() - 0.5) * 12, y + c); g.stroke();
   }
 }
-function sortear(semente: number) { let s = semente; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+function random(semente: number) { let s = semente; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
 function folha(lado: number) {
   const tela = document.createElement("canvas"); tela.width = tela.height = lado;
   const g = tela.getContext("2d"); if (!g) throw new Error("O navegador não desenha em canvas.");
@@ -72,7 +72,7 @@ function runa(g: CanvasRenderingContext2D, x: number, y: number, r: number, giro
 
 /** A capa: noite azul, barra bordada em ouro e a estrela arcana nas costas. Volta a cor e o que brilha. */
 function pintarCapa() {
-  const L = 768, sorte = sortear(9), { tela, g } = folha(L), { tela: luz, g: l } = folha(L);
+  const L = 768, sorte = random(9), { tela, g } = folha(L), { tela: luz, g: l } = folha(L);
   const ceu = g.createLinearGradient(0, 0, 0, L); ceu.addColorStop(0, "#3159c8"); ceu.addColorStop(0.45, AZUL); ceu.addColorStop(1, AZUL_FUNDO);
   g.fillStyle = ceu; g.fillRect(0, 0, L, L); pincelar(g, L, 420, sorte);
   l.fillStyle = "#000"; l.fillRect(0, 0, L, L);
@@ -97,7 +97,7 @@ function pintarCapa() {
 
 /** A aba vista de cima: anel de runas aceso, costura e debrum de ouro. */
 function pintarAba() {
-  const L = 512, M = L / 2, sorte = sortear(21), { tela, g } = folha(L), { tela: luz, g: l } = folha(L);
+  const L = 512, M = L / 2, sorte = random(21), { tela, g } = folha(L), { tela: luz, g: l } = folha(L);
   const f = g.createRadialGradient(M, M, 60, M, M, M); f.addColorStop(0, "#132260"); f.addColorStop(0.55, AZUL); f.addColorStop(1, "#335bc9");
   g.fillStyle = f; g.fillRect(0, 0, L, L); l.fillStyle = "#000"; l.fillRect(0, 0, L, L);
   for (let i = 0; i < 260; i++) { const a = sorte() * 7, r = 80 + sorte() * 170; g.strokeStyle = sorte() > 0.5 ? "rgba(130,170,255,.09)" : "rgba(4,8,40,.13)"; g.lineWidth = 1 + sorte() * 5; g.beginPath(); g.arc(M, M, r, a, a + 0.2 + sorte() * 0.5); g.stroke(); }
@@ -109,7 +109,7 @@ function pintarAba() {
 
 /** O pano da ponta do chapéu: estrelas de ouro, uma costura em espiral e um remendo. */
 function pintarPonta() {
-  const L = 512, sorte = sortear(33), { tela, g } = folha(L);
+  const L = 512, sorte = random(33), { tela, g } = folha(L);
   const f = g.createLinearGradient(0, 0, 0, L); f.addColorStop(0, "#3c66d6"); f.addColorStop(0.5, AZUL); f.addColorStop(1, AZUL_FUNDO); g.fillStyle = f; g.fillRect(0, 0, L, L); pincelar(g, L, 300, sorte);
   g.strokeStyle = OURO; g.lineWidth = 7; for (const k of [-1, 0, 1, 2]) { g.beginPath(); g.moveTo(0, L * (0.5 + k * 0.42)); g.lineTo(L, L * (0.08 + k * 0.42)); g.stroke(); }
   for (let i = 0; i < 14; i++) { g.fillStyle = i % 3 ? "#f3cf78" : "#dff6ff"; estrela(g, sorte() * L, 60 + sorte() * (L - 90), 12 + sorte() * 16, i % 3 ? 5 : 4, i % 3 ? 0.42 : 0.2); g.fill(); }

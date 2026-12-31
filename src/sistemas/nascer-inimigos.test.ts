@@ -2,17 +2,17 @@ import { expect, test } from "vitest";
 import { LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
 import { CORACAO } from "../calculo/chefe";
 import { AGUA_VIVA, CORREDOR_NO_DUELO, ESCARAVELHO, SEMEADOR } from "../calculo/inimigos";
-import { criarMundo } from "../mundo/mundo";
+import { createWorld } from "../mundo/world";
 import { sistemaNascerInimigos } from "./nascer-inimigos";
 
-function preparar(falta: number, jogador = { x: 0, z: 0 }) {
-  const mundo = criarMundo();
-  const ninho = { falta, intervalo: 1, chamados: 0 };
-  mundo.add({ ninho });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: jogador });
+function preparar(falta: number, player = { x: 0, z: 0 }) {
+  const world = createWorld();
+  const ninho = { timeLeft: falta, interval: 1, spawned: 0 };
+  world.add({ spawner: ninho });
+  world.add({ player: { speed: 6 }, position: player });
   const passar = (dt: number, sorteio = 0.5) =>
-    sistemaNascerInimigos(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => sorteio });
-  return { ninho, passar, inimigos: mundo.with("persegue", "posicao") };
+    sistemaNascerInimigos(world, { dt, input: { x: 0, z: 0 }, random: () => sorteio });
+  return { spawner: ninho, passar, inimigos: world.with("chase", "position") };
 }
 
 test("antes da hora ninguém nasce", () => {
@@ -28,10 +28,10 @@ test("na hora certa nasce um", () => {
   expect(inimigos.size).toBe(1);
 });
 
-function distancia(inimigos: ReturnType<typeof preparar>["inimigos"], jogador = { x: 0, z: 0 }) {
+function distancia(inimigos: ReturnType<typeof preparar>["inimigos"], player = { x: 0, z: 0 }) {
   const [inimigo] = inimigos;
-  const { x, z } = inimigo?.posicao ?? jogador;
-  return Math.hypot(x - jogador.x, z - jogador.z);
+  const { x, z } = inimigo?.position ?? player;
+  return Math.hypot(x - player.x, z - player.z);
 }
 
 test.each([0.3, 0.5, 0.99])("a maioria nasce perto, logo fora da visão (sorteio %d)", (sorteio) => {
@@ -53,17 +53,17 @@ test.each([0, 0.3, 0.6, 0.99])("com o jogador num canto, nasce dentro da arena e
   const { passar, inimigos } = preparar(0, canto);
   passar(0.1, sorteio);
   const [inimigo] = inimigos;
-  const { x, z } = inimigo?.posicao ?? canto;
+  const { x, z } = inimigo?.position ?? canto;
   expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThanOrEqual(LIMITE);
   expect(distancia(inimigos, canto)).toBeGreaterThanOrEqual(NASCE_PERTO.de);
 });
 
 test("nasce cada vez mais rápido, até um mínimo", () => {
-  const { ninho, passar } = preparar(0);
+  const { spawner, passar } = preparar(0);
   passar(0.1);
-  expect(ninho.intervalo).toBeLessThan(1);
+  expect(spawner.interval).toBeLessThan(1);
   for (let i = 0; i < 500; i++) passar(1);
-  expect(ninho.intervalo).toBe(0.15);
+  expect(spawner.interval).toBe(0.15);
 });
 
 test("para de nascer com a arena cheia", () => {
@@ -73,42 +73,42 @@ test("para de nascer com a arena cheia", () => {
 });
 
 test("quem nasce depois é mais resistente", () => {
-  const { ninho, passar, inimigos } = preparar(0);
+  const { spawner, passar, inimigos } = preparar(0);
   passar(1);
-  ninho.chamados = 500;
+  spawner.spawned = 500;
   passar(1);
-  const [primeiro, segundo] = [...inimigos].map((i) => i.vida?.resta ?? 0).sort((a, b) => a - b);
+  const [primeiro, segundo] = [...inimigos].map((i) => i.health?.remaining ?? 0).sort((a, b) => a - b);
   expect(segundo).toBeGreaterThan(primeiro ?? 0);
 });
 
 test("a dificuldade sobe mesmo com a arena cheia", () => {
-  const { ninho, passar } = preparar(0);
+  const { spawner, passar } = preparar(0);
   for (let i = 0; i < 200; i++) passar(1);
-  expect(ninho.chamados).toBe(200);
+  expect(spawner.spawned).toBe(200);
 });
 
 test("com a partida avançada nasce também o bruto", () => {
-  const { ninho, passar, inimigos } = preparar(0);
-  ninho.chamados = 60;
+  const { spawner, passar, inimigos } = preparar(0);
+  spawner.spawned = 60;
   passar(1, 0);
-  expect(inimigos.first?.aparencia).toBe("bruto");
+  expect(inimigos.first?.appearance).toBe("brute");
 });
 
 function duelo() {
-  const mundo = criarMundo();
-  const ninho = { falta: 0, intervalo: 1, chamados: 100 };
-  mundo.add({ ninho });
-  mundo.add({ chefe: { total: 10 } });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  const passar = (dt: number) => sistemaNascerInimigos(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0.5 });
-  return { ninho, passar, inimigos: mundo.with("persegue", "aparencia") };
+  const world = createWorld();
+  const ninho = { timeLeft: 0, interval: 1, spawned: 100 };
+  world.add({ spawner: ninho });
+  world.add({ boss: { total: 10 } });
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  const passar = (dt: number) => sistemaNascerInimigos(world, { dt, input: { x: 0, z: 0 }, random: () => 0.5 });
+  return { spawner: ninho, passar, inimigos: world.with("chase", "appearance") };
 }
 
 test("com o chefe na arena, só nascem corredores", () => {
   const { passar, inimigos } = duelo();
   for (let i = 0; i < 30; i++) passar(0.1);
   expect(inimigos.size).toBeGreaterThan(0);
-  expect([...inimigos].every((i) => i.aparencia === "corredor")).toBe(true);
+  expect([...inimigos].every((i) => i.appearance === "runner")).toBe(true);
 });
 
 test("com o chefe na arena, os corredores nascem no ritmo do duelo", () => {
@@ -120,20 +120,20 @@ test("com o chefe na arena, os corredores nascem no ritmo do duelo", () => {
 });
 
 test("durante o duelo, a dificuldade não sobe", () => {
-  const { ninho, passar } = duelo();
+  const { spawner, passar } = duelo();
   for (let i = 0; i < 60; i++) passar(0.1);
-  expect(ninho.intervalo).toBe(1);
-  expect(ninho.chamados).toBe(100);
+  expect(spawner.interval).toBe(1);
+  expect(spawner.spawned).toBe(100);
 });
 
 function depoisDoChefe(semeadoresVivos: number) {
-  const mundo = criarMundo();
-  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 500 } });
-  mundo.add({ relogio: { segundos: 300, chefes: 1, derrotados: 1, proximoChefe: 400 } });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  for (let i = 0; i < semeadoresVivos; i++) mundo.add({ persegue: 5, raio: 0.85, posicao: { x: 30, z: i }, aparencia: "semeador" });
-  sistemaNascerInimigos(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 1 - SEMEADOR.chance / 2 });
-  return [...mundo.with("persegue", "aparencia")].filter((i) => i.aparencia === "semeador").length;
+  const world = createWorld();
+  world.add({ spawner: { timeLeft: 0, interval: 1, spawned: 500 } });
+  world.add({ clock: { seconds: 300, bosses: 1, defeated: 1, nextBossAt: 400 } });
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  for (let i = 0; i < semeadoresVivos; i++) world.add({ chase: 5, radius: 0.85, position: { x: 30, z: i }, appearance: "sower" });
+  sistemaNascerInimigos(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 1 - SEMEADOR.chance / 2 });
+  return [...world.with("chase", "appearance")].filter((i) => i.appearance === "sower").length;
 }
 
 test("depois que o chefe cai, nasce semeador", () => {
@@ -145,13 +145,13 @@ test("nunca há mais semeadores vivos que o máximo", () => {
 });
 
 function vivasDepoisDoChefe(grandes: number) {
-  const mundo = criarMundo();
-  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 500 } });
-  mundo.add({ relogio: { segundos: 300, chefes: 1, derrotados: 1, proximoChefe: 400 } });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  for (let i = 0; i < grandes; i++) mundo.add({ persegue: 2, raio: 0.8, posicao: { x: 30, z: i }, aguaViva: { tamanho: 0, forca: 9 } });
-  sistemaNascerInimigos(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 1 - SEMEADOR.chance - AGUA_VIVA.chance / 2 });
-  return mundo.with("aguaViva").size;
+  const world = createWorld();
+  world.add({ spawner: { timeLeft: 0, interval: 1, spawned: 500 } });
+  world.add({ clock: { seconds: 300, bosses: 1, defeated: 1, nextBossAt: 400 } });
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  for (let i = 0; i < grandes; i++) world.add({ chase: 2, radius: 0.8, position: { x: 30, z: i }, jellyfish: { size: 0, strength: 9 } });
+  sistemaNascerInimigos(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 1 - SEMEADOR.chance - AGUA_VIVA.chance / 2 });
+  return world.with("jellyfish").size;
 }
 
 test("depois que o chefe cai, nasce água-viva", () => {
@@ -163,13 +163,13 @@ test("nunca há mais águas-vivas grandes que o máximo", () => {
 });
 
 function escaravelhosDepoisDoChefe(vivos: number) {
-  const mundo = criarMundo();
-  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 500 } });
-  mundo.add({ relogio: { segundos: 300, chefes: 1, derrotados: 1, proximoChefe: 400 } });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  for (let i = 0; i < vivos; i++) mundo.add({ persegue: 2, raio: 1.1, posicao: { x: 30, z: i }, escaravelho: { rumo: 0 } });
-  sistemaNascerInimigos(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 1 - SEMEADOR.chance - AGUA_VIVA.chance - ESCARAVELHO.chance / 2 });
-  return mundo.with("escaravelho").size;
+  const world = createWorld();
+  world.add({ spawner: { timeLeft: 0, interval: 1, spawned: 500 } });
+  world.add({ clock: { seconds: 300, bosses: 1, defeated: 1, nextBossAt: 400 } });
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  for (let i = 0; i < vivos; i++) world.add({ chase: 2, radius: 1.1, position: { x: 30, z: i }, scarab: { heading: 0 } });
+  sistemaNascerInimigos(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 1 - SEMEADOR.chance - AGUA_VIVA.chance - ESCARAVELHO.chance / 2 });
+  return world.with("scarab").size;
 }
 
 test("depois que o chefe cai, nasce escaravelho", () => {
@@ -181,13 +181,13 @@ test("nunca há mais escaravelhos que o máximo", () => {
 });
 
 function horda(sorteio: number, dt = 0.05) {
-  const mundo = criarMundo();
-  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 500 } });
-  mundo.add({ relogio: { segundos: 300, chefes: 2, derrotados: 1, proximoChefe: Infinity } });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  mundo.add({ chefe: { total: 40 }, coracaoTormenta: { resta: 20, total: 100, volta: 1 } });
-  for (let t = 0; t < 5; t += dt) sistemaNascerInimigos(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => sorteio });
-  return [...mundo.with("persegue", "aparencia")].map((i) => i.aparencia);
+  const world = createWorld();
+  world.add({ spawner: { timeLeft: 0, interval: 1, spawned: 500 } });
+  world.add({ clock: { seconds: 300, bosses: 2, defeated: 1, nextBossAt: Infinity } });
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  world.add({ boss: { total: 40 }, stormHeart: { remaining: 20, total: 100, lap: 1 } });
+  for (let t = 0; t < 5; t += dt) sistemaNascerInimigos(world, { dt, input: { x: 0, z: 0 }, random: () => sorteio });
+  return [...world.with("chase", "appearance")].map((i) => i.appearance);
 }
 
 test.each([0.02, 0.05, 0.5])("enquanto o Coração da Tormenta bate, nasce uma horda, mesmo com quadros lentos (%d s)", (dt) => {
@@ -196,6 +196,6 @@ test.each([0.02, 0.05, 0.5])("enquanto o Coração da Tormenta bate, nasce uma h
 });
 
 test("a horda não traz semeador nem escaravelho", () => {
-  expect(new Set(horda(1 - SEMEADOR.chance / 2))).toEqual(new Set(["comum"]));
-  expect(new Set(horda(1 - SEMEADOR.chance - AGUA_VIVA.chance - ESCARAVELHO.chance / 2))).toEqual(new Set(["comum"]));
+  expect(new Set(horda(1 - SEMEADOR.chance / 2))).toEqual(new Set(["common"]));
+  expect(new Set(horda(1 - SEMEADOR.chance - AGUA_VIVA.chance - ESCARAVELHO.chance / 2))).toEqual(new Set(["common"]));
 });

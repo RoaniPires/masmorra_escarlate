@@ -259,12 +259,12 @@ function esculpirEstola(lado: 1 | -1, comprimento: number): BufferGeometry {
 }
 
 /** Casca crescendo por cima de um dos ombros. */
-function esculpirOmbro(sortear: () => number): BufferGeometry[] {
+function esculpirOmbro(random: () => number): BufferGeometry[] {
   return Array.from({ length: 4 }, () => {
-    const altura = 0.16 + sortear() * 0.22;
-    const ponta = new ConeGeometry(0.06 + sortear() * 0.03, altura, 4, 1).translate(0, altura / 2, 0);
-    ponta.rotateX(-0.5 + sortear() * 0.7).rotateZ(0.35 + sortear() * 0.75);
-    ponta.translate(-0.2 - sortear() * 0.14, 1.4 + sortear() * 0.06, -0.14 + sortear() * 0.28);
+    const altura = 0.16 + random() * 0.22;
+    const ponta = new ConeGeometry(0.06 + random() * 0.03, altura, 4, 1).translate(0, altura / 2, 0);
+    ponta.rotateX(-0.5 + random() * 0.7).rotateZ(0.35 + random() * 0.75);
+    ponta.translate(-0.2 - random() * 0.14, 1.4 + random() * 0.06, -0.14 + random() * 0.28);
     return tingir(ponta, PECA.ombro, (p, cor) => {
       cor.lerpColors(CASCA, CASCA_CLARA, clamp((p.y - 1.42) * 3, 0, 1));
       return 0;
@@ -273,10 +273,10 @@ function esculpirOmbro(sortear: () => number): BufferGeometry[] {
 }
 
 /** Espinhos soltos no ar, em volta da cabeça. Falta um pedaço. */
-function esculpirAureola(sortear: () => number): BufferGeometry[] {
+function esculpirAureola(random: () => number): BufferGeometry[] {
   return [0, 1, 2, 3, 4, 5, 8].flatMap((i) => {
     const volta = (i / 9) * Math.PI * 2 + 0.3;
-    const altura = 0.2 + sortear() * 0.24;
+    const altura = 0.2 + random() * 0.24;
     const espinho = new ConeGeometry(0.052, altura, 3, 1);
     espinho.rotateZ(-0.35).translate(0, 0.46 + altura / 2, 0).rotateZ(-volta).translate(0, 1.84, -0.26);
     const arco = new TorusGeometry(0.47, 0.028, 3, 3, 0.6);
@@ -310,7 +310,7 @@ function esculpirRisco(peca: number, giro: number): BufferGeometry {
 
 /** O Penitente inteiro, numa peça só. */
 export function esculpirPenitente(): BufferGeometry {
-  const sortear = criarSorteio(5);
+  const random = criarSorteio(5);
   const inteiro = mergeGeometries([
     costurar({
       peca: PECA.manto, voltas: 44, alturas: 8, base: 0.02, topo: 1.56, cauda: 0.42,
@@ -330,8 +330,8 @@ export function esculpirPenitente(): BufferGeometry {
     ...esculpirBraco(PECA.bracoGrande, [[-0.2, 1.36, 0.08], [-0.6, 1.66, -0.02], [-0.84, 1.2, 0.3], [-0.76, 0.8, 0.66], [-0.46, 0.46, 1.05]], 0.085),
     ...esculpirBraco(PECA.bracoFino, [[0.2, 1.36, 0.08], [0.55, 1.5, 0.1], [0.68, 1.12, 0.38], [0.52, 0.92, 0.76]], 0.052),
     ...esculpirBraco(PECA.bracoFino, [[0.18, 1.2, 0.1], [0.5, 1.14, 0.16], [0.6, 0.8, 0.38], [0.4, 0.58, 0.66]], 0.044),
-    ...esculpirOmbro(sortear),
-    ...esculpirAureola(sortear),
+    ...esculpirOmbro(random),
+    ...esculpirAureola(random),
     esculpirRisco(PECA.risco1, 0.5),
     esculpirRisco(PECA.risco2, -0.55),
     esculpirRisco(PECA.risco3, 0),

@@ -1,9 +1,9 @@
 import type { Material } from "three";
-import type { MundoLeitura } from "../mundo/mundo";
+import type { ReadonlyWorld } from "../mundo/world";
 
 /** O gelo só aparece com o Pulso Glacial: a paralisia da Adaga Mental não congela. */
-export function haNevasca(mundo: MundoLeitura): boolean {
-  for (const { arma } of mundo.with("jogador", "arma")) if (arma.pulso) return true;
+export function haNevasca(world: ReadonlyWorld): boolean {
+  for (const { weapon } of world.with("player", "weapon")) if (weapon.pulse) return true;
   return false;
 }
 

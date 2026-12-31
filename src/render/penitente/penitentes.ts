@@ -1,6 +1,6 @@
 import { congelar, haNevasca } from "../gelo-shader";
 import { InstancedBufferAttribute, InstancedMesh, MathUtils, Matrix4, Quaternion, type Scene, type Texture, Vector3 } from "three";
-import type { MundoLeitura } from "../../mundo/mundo";
+import type { ReadonlyWorld } from "../../mundo/world";
 import { esculpirPenitente } from "./escultura";
 import { criarMateriais } from "./movimento";
 
@@ -35,7 +35,7 @@ interface Penitente {
 }
 
 /** Desenha todos os inimigos comuns. Devolve a função que os atualiza a cada quadro. */
-export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLeitura, dt: number) => void {
+export function criarPenitentes(cena: Scene, ambiente: Texture): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const { corpo, sombra } = criarMateriais(relogio, ambiente);
   const forma = esculpirPenitente();
@@ -71,34 +71,34 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (mundo: MundoLe
     gelo.setXY(i, p.gelo ?? 0, p.pausa ?? 0);
   }
 
-  return (mundo, dt) => {
+  return (world, dt) => {
     relogio.value += dt;
-    const [jogador] = mundo.with("jogador", "posicao");
+    const [player] = world.with("player", "position");
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
-    const gela = haNevasca(mundo);
-    for (const entidade of mundo.with("posicao", "velocidade", "vida", "aparencia")) {
-      if (entidade.aparencia !== "comum" || i >= MAXIMO) continue;
+    const gela = haNevasca(world);
+    for (const entidade of world.with("position", "velocity", "health", "appearance")) {
+      if (entidade.appearance !== "common" || i >= MAXIMO) continue;
       sumidos.delete(entidade);
-      const { posicao, velocidade, vida } = entidade;
+      const { position, velocity, health } = entidade;
       let p = vivos.get(entidade);
       if (!p) {
-        p = { x: 0, z: 0, giro: 0, sorte: Math.random(), vida: vida.resta, clarao: 0, bote: 0, morte: 0 };
+        p = { x: 0, z: 0, giro: 0, sorte: Math.random(), vida: health.remaining, clarao: 0, bote: 0, morte: 0 };
         vivos.set(entidade, p);
       }
-      const longe = virar(p, posicao, jogador?.posicao, dt);
-      flutuar(p, posicao, velocidade, relogio.value);
+      const longe = virar(p, position, player?.position, dt);
+      flutuar(p, position, velocity, relogio.value);
       darBote(p, longe < PERTO, dt);
-      p.clarao = vida.resta < p.vida ? CLARAO : Math.max(0, p.clarao - dt);
-      p.vida = vida.resta;
-      congelar(p, gela ? (entidade.frio?.nivel ?? 0) : 0, relogio.value, dt);
+      p.clarao = health.remaining < p.vida ? CLARAO : Math.max(0, p.clarao - dt);
+      p.vida = health.remaining;
+      congelar(p, gela ? (entidade.cold?.level ?? 0) : 0, relogio.value, dt);
       pintar(i, p, 1 - smoothstep(longe, 2, 4));
       i += 1;
     }
 
     // Só cai quem morreu de fato: ao reiniciar a partida, todos somem de uma vez.
-    const houveMorte = [...mundo.with("evento")].some(({ evento }) => evento.tipo === "morte" && evento.quem === "comum");
+    const houveMorte = [...world.with("event")].some(({ event }) => event.kind === "death" && event.who === "common");
     for (const entidade of sumidos) {
       const p = vivos.get(entidade);
       vivos.delete(entidade);
@@ -128,10 +128,10 @@ interface Ponto {
 }
 
 /** Vira o Penitente aos poucos para o jogador e devolve a distância entre os dois. */
-function virar(p: Penitente, daqui: Ponto, jogador: Ponto | undefined, dt: number): number {
-  if (!jogador) return Infinity;
-  const x = jogador.x - daqui.x;
-  const z = jogador.z - daqui.z;
+function virar(p: Penitente, daqui: Ponto, player: Ponto | undefined, dt: number): number {
+  if (!player) return Infinity;
+  const x = player.x - daqui.x;
+  const z = player.z - daqui.z;
   // Pelo caminho mais curto: de 170° para -170° gira 20°, não 340°.
   const falta = Math.atan2(Math.sin(Math.atan2(x, z) - p.giro), Math.cos(Math.atan2(x, z) - p.giro));
   p.giro = damp(p.giro, p.giro + falta, 8, dt);

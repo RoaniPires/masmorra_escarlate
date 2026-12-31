@@ -48,8 +48,8 @@ const importacoes = {
       }
       if (SO_LEITURA.includes(camada) && destino === "mundo") {
         const nomes = no.specifiers?.map((s) => s.imported?.name) ?? [];
-        if (nomes.length === 0 || nomes.some((nome) => nome !== "MundoLeitura")) {
-          context.report({ node: no, message: `ECS: ${camada}/ só lê o mundo; de mundo/, importe apenas MundoLeitura.` });
+        if (nomes.length === 0 || nomes.some((nome) => nome !== "ReadonlyWorld")) {
+          context.report({ node: no, message: `ECS: ${camada}/ só lê o mundo; de mundo/, importe apenas ReadonlyWorld.` });
         }
       }
     }
@@ -160,8 +160,8 @@ export default [
       "no-restricted-syntax": [
         "error",
         { selector: "ClassDeclaration, ClassExpression", message: "ECS: sem classes. Dado vira componente, regra vira sistema." },
-        { selector: "UnaryExpression[operator='delete']", message: "ECS: tire componente com mundo.removeComponent." },
-        { selector: "CallExpression[callee.object.name='Object'][callee.property.name=/^(assign|defineProperty)$/]", message: "ECS: ponha componente com mundo.addComponent." },
+        { selector: "UnaryExpression[operator='delete']", message: "ECS: tire componente com world.removeComponent." },
+        { selector: "CallExpression[callee.object.name='Object'][callee.property.name=/^(assign|defineProperty)$/]", message: "ECS: ponha componente com world.addComponent." },
       ],
     },
   },
@@ -173,11 +173,11 @@ export default [
       "ecs/sem-estado-global": "error",
       "no-restricted-globals": [
         "error",
-        ...doNavegador.map((name) => ({ name, message: "ECS: esta camada roda sem navegador. Tempo e entrada chegam pelo quadro." })),
+        ...doNavegador.map((name) => ({ name, message: "ECS: esta camada roda sem navegador. Tempo e entrada chegam pelo frame." })),
       ],
       "no-restricted-properties": [
         "error",
-        { object: "Math", property: "random", message: "ECS: use quadro.sortear(), para o teste poder fixar o valor." },
+        { object: "Math", property: "random", message: "ECS: use frame.random(), para o teste poder fixar o valor." },
       ],
     },
   },

@@ -1,24 +1,24 @@
 import { SEMEADOR } from "../calculo/inimigos";
 import { avisar } from "../entidades/evento";
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 /** Faz quem semeia cuspir bolotas no lugar onde o jogador vai estar quando elas caírem. */
-export function sistemaSemear(mundo: Mundo, { dt }: Quadro): void {
-  const jogador = mundo.with("jogador", "posicao").first;
-  if (!jogador) return;
-  const rumo = jogador.velocidade ?? { x: 0, z: 0 };
+export function sistemaSemear(world: GameWorld, { dt }: Frame): void {
+  const player = world.with("player", "position").first;
+  if (!player) return;
+  const rumo = player.velocity ?? { x: 0, z: 0 };
 
-  for (const { semeia, posicao } of mundo.with("semeia", "posicao").without("paralisado")) {
-    semeia.falta -= dt;
-    if (semeia.falta > 0) continue;
-    semeia.falta += semeia.intervalo;
+  for (const { seeding, position } of world.with("seeding", "position").without("paralyzed")) {
+    seeding.timeLeft -= dt;
+    if (seeding.timeLeft > 0) continue;
+    seeding.timeLeft += seeding.interval;
 
     const { voo } = SEMEADOR;
-    mundo.add({
-      bolota: { x: posicao.x, z: posicao.z, falta: voo, total: voo },
-      posicao: { x: jogador.posicao.x + rumo.x * voo, z: jogador.posicao.z + rumo.z * voo },
+    world.add({
+      blob: { x: position.x, z: position.z, timeLeft: voo, total: voo },
+      position: { x: player.position.x + rumo.x * voo, z: player.position.z + rumo.z * voo },
     });
-    avisar(mundo, { tipo: "semear" }, posicao);
+    avisar(world, { kind: "seed" }, position);
   }
 }

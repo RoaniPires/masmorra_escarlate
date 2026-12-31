@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 import { LIMITE } from "../calculo/arena";
-import { criarMundo } from "../mundo/mundo";
+import { createWorld } from "../mundo/world";
 import { sistemaSumirTiros } from "./sumir-tiros";
 
 function tirosEm(x: number, z: number) {
-  const mundo = criarMundo();
-  mundo.add({ tiro: true, posicao: { x, z } });
-  sistemaSumirTiros(mundo);
-  return mundo.with("tiro").size;
+  const world = createWorld();
+  world.add({ shot: true, position: { x, z } });
+  sistemaSumirTiros(world);
+  return world.with("shot").size;
 }
 
 test("o tiro some ao bater na parede", () => {
@@ -20,15 +20,15 @@ test("dentro da arena o tiro continua", () => {
 });
 
 test("só os tiros somem", () => {
-  const mundo = criarMundo();
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 999, z: 0 } });
-  sistemaSumirTiros(mundo);
-  expect(mundo.with("persegue").size).toBe(1);
+  const world = createWorld();
+  world.add({ chase: 2, radius: 0.4, position: { x: 999, z: 0 } });
+  sistemaSumirTiros(world);
+  expect(world.with("chase").size).toBe(1);
 });
 
 test("a bala do chefe também some na parede", () => {
-  const mundo = criarMundo();
-  mundo.add({ bala: true, posicao: { x: LIMITE + 0.1, z: 0 } });
-  sistemaSumirTiros(mundo);
-  expect(mundo.with("bala").size).toBe(0);
+  const world = createWorld();
+  world.add({ bullet: true, position: { x: LIMITE + 0.1, z: 0 } });
+  sistemaSumirTiros(world);
+  expect(world.with("bullet").size).toBe(0);
 });

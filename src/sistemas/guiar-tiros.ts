@@ -1,5 +1,5 @@
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 /** Quanto o tiro guiado vira logo que sai, em radianos por segundo. */
 const VIRADA = 5;
@@ -10,23 +10,23 @@ const FECHA = 25;
  * Vira o tiro guiado aos poucos na direção do seu inimigo, sem mudar a rapidez. Se o inimigo some,
  * deixa de ser alvo ou o tiro é devolvido pela pá, o tiro segue reto.
  */
-export function sistemaGuiarTiros(mundo: Mundo, { dt }: Quadro): void {
-  for (const tiro of [...mundo.with("guiado", "posicao", "velocidade")]) {
-    const { guiado, posicao, velocidade } = tiro;
-    const { alvo } = guiado;
-    if (tiro.refletido || alvo.persegue === undefined || !alvo.posicao || !mundo.has(alvo)) {
-      mundo.removeComponent(tiro, "guiado");
+export function sistemaGuiarTiros(world: GameWorld, { dt }: Frame): void {
+  for (const tiro of [...world.with("homing", "position", "velocity")]) {
+    const { homing, position, velocity } = tiro;
+    const { target } = homing;
+    if (tiro.reflected || target.chase === undefined || !target.position || !world.has(target)) {
+      world.removeComponent(tiro, "homing");
       continue;
     }
-    guiado.idade += dt;
-    const rapidez = Math.hypot(velocidade.x, velocidade.z);
-    const rumo = Math.atan2(velocidade.z, velocidade.x);
-    const falta = Math.atan2(alvo.posicao.z - posicao.z, alvo.posicao.x - posicao.x) - rumo;
+    homing.age += dt;
+    const rapidez = Math.hypot(velocity.x, velocity.z);
+    const rumo = Math.atan2(velocity.z, velocity.x);
+    const falta = Math.atan2(target.position.z - position.z, target.position.x - position.x) - rumo;
     // A diferença de ângulo entre -π e π, para virar pelo lado mais curto.
     const curta = Math.atan2(Math.sin(falta), Math.cos(falta));
-    const limite = (VIRADA + FECHA * guiado.idade) * dt;
+    const limite = (VIRADA + FECHA * homing.age) * dt;
     const novo = rumo + Math.max(-limite, Math.min(limite, curta));
-    velocidade.x = Math.cos(novo) * rapidez;
-    velocidade.z = Math.sin(novo) * rapidez;
+    velocity.x = Math.cos(novo) * rapidez;
+    velocity.z = Math.sin(novo) * rapidez;
   }
 }

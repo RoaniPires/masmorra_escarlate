@@ -1,6 +1,6 @@
 import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import type { MundoLeitura } from "../../mundo/mundo";
+import type { ReadonlyWorld } from "../../mundo/world";
 import { sorte, type Particulas } from "../disparos/particulas";
 import { criarEscaravelhos as montar } from "./escultura";
 
@@ -16,7 +16,7 @@ const VIRADA = 10;
 interface Besouro { x: number; z: number; morte: number; giro: number; sorte: number; anda: number; empurra: number; recarga: number; ferido: number; quebra: number; clarao: number; ix: number; iy: number; tinhaPa: boolean }
 
 /** Desenha os escaravelhos. Devolve a função que os atualiza a cada quadro. */
-export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Particulas): (mundo: MundoLeitura, dt: number) => void {
+export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Particulas): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const { malhas, estado, escudo, morte } = montar(MAXIMO, relogio, ambiente);
   let morrendo: Besouro[] = [];
@@ -53,33 +53,33 @@ export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Partic
     morte.setX(i, b.morte);
   }
 
-  return (mundo, dt) => {
+  return (world, dt) => {
     relogio.value += dt;
-    const [jogador] = mundo.with("jogador", "posicao");
-    const eventos = [...mundo.with("evento", "posicao")];
+    const [player] = world.with("player", "position");
+    const eventos = [...world.with("event", "position")];
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
-    for (const entidade of mundo.with("escaravelho", "posicao")) {
+    for (const entidade of world.with("scarab", "position")) {
       if (i >= MAXIMO) break;
       sumidos.delete(entidade);
-      const { escaravelho, posicao, velocidade, pa } = entidade;
+      const { scarab, position, velocity, shovel } = entidade;
       let b = vivos.get(entidade);
       if (!b) {
-        b = { x: posicao.x, z: posicao.z, morte: 0, giro: escaravelho.rumo, sorte: Math.random(), anda: 0, empurra: -1, recarga: 0, ferido: pa ? 0 : 1, quebra: pa ? 0 : 1, clarao: 0, ix: 0, iy: 0.75, tinhaPa: pa !== undefined };
+        b = { x: position.x, z: position.z, morte: 0, giro: scarab.heading, sorte: Math.random(), anda: 0, empurra: -1, recarga: 0, ferido: shovel ? 0 : 1, quebra: shovel ? 0 : 1, clarao: 0, ix: 0, iy: 0.75, tinhaPa: shovel !== undefined };
         vivos.set(entidade, b);
       }
-      b.x = posicao.x;
-      b.z = posicao.z;
-      b.giro += Math.atan2(Math.sin(escaravelho.rumo - b.giro), Math.cos(escaravelho.rumo - b.giro)) * Math.min(1, dt * VIRADA);
+      b.x = position.x;
+      b.z = position.z;
+      b.giro += Math.atan2(Math.sin(scarab.heading - b.giro), Math.cos(scarab.heading - b.giro)) * Math.min(1, dt * VIRADA);
       const fx = Math.sin(b.giro), fz = Math.cos(b.giro);
-      const mexe = velocidade !== undefined && Math.hypot(velocidade.x, velocidade.z) > 0.3 ? 1 : 0;
+      const mexe = velocity !== undefined && Math.hypot(velocity.x, velocity.z) > 0.3 ? 1 : 0;
       b.anda += (mexe - b.anda) * Math.min(1, dt * 6);
 
       // O empurrão: anima quando o jogador encosta de frente e é jogado para trás.
       b.recarga -= dt;
-      const perto = jogador !== undefined && Math.hypot(jogador.posicao.x - posicao.x, jogador.posicao.z - posicao.z) < 2.4;
-      if (pa && perto && b.empurra < 0 && b.recarga <= 0 && eventos.some(({ evento }) => evento.tipo === "repulsa")) b.empurra = 0;
+      const perto = player !== undefined && Math.hypot(player.position.x - position.x, player.position.z - position.z) < 2.4;
+      if (shovel && perto && b.empurra < 0 && b.recarga <= 0 && eventos.some(({ event }) => event.kind === "knockback")) b.empurra = 0;
       if (b.empurra >= 0) {
         b.empurra += dt / EMPURRAO;
         if (b.empurra >= 1) {
@@ -89,9 +89,9 @@ export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Partic
       }
 
       // O tiro que bateu na pá: o clarão nasce onde ele bateu.
-      for (const { evento, posicao: onde } of eventos) {
-        if (evento.tipo !== "reflexo") continue;
-        const rx = onde.x - posicao.x, rz = onde.z - posicao.z;
+      for (const { event, position: onde } of eventos) {
+        if (event.kind !== "reflection") continue;
+        const rx = onde.x - position.x, rz = onde.z - position.z;
         if (Math.hypot(rx, rz) > 2.5) continue;
         b.clarao = 1;
         b.ix = rx * fz - rz * fx;
@@ -101,9 +101,9 @@ export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Partic
       b.clarao = Math.max(0, b.clarao - dt * 3);
 
       // A pá quebrou: cai, e ele fica ferido.
-      if (b.tinhaPa && !pa) estilhacar(posicao.x, posicao.z, fx, fz);
-      b.tinhaPa = pa !== undefined;
-      if (!pa) {
+      if (b.tinhaPa && !shovel) estilhacar(position.x, position.z, fx, fz);
+      b.tinhaPa = shovel !== undefined;
+      if (!shovel) {
         b.quebra = Math.min(1, b.quebra + dt / QUEDA);
         b.ferido = Math.min(1, b.ferido + dt / 0.8);
       }
@@ -113,13 +113,13 @@ export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Partic
     }
 
     // Quem morreu de fato tomba e vira cinza; quem sumiu porque a partida recomeçou, some.
-    const morreu = eventos.some(({ evento }) => evento.tipo === "morte" && evento.quem === "escaravelho");
+    const morreu = eventos.some(({ event }) => event.kind === "death" && event.who === "scarab");
     for (const entidade of sumidos) {
       const b = vivos.get(entidade);
       vivos.delete(entidade);
       if (b && morreu) morrendo.push({ ...b, anda: 0, empurra: -1, clarao: 0, morte: 0.001 });
     }
-    if (jogador === undefined || (sumidos.size > 0 && !morreu)) morrendo = [];
+    if (player === undefined || (sumidos.size > 0 && !morreu)) morrendo = [];
     for (const b of morrendo) b.morte = Math.min(1, b.morte + dt / MORTE);
     morrendo = morrendo.filter((b) => b.morte < 1);
     for (const b of morrendo) {

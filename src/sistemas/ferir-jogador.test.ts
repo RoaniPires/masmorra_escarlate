@@ -1,153 +1,153 @@
 import { expect, test } from "vitest";
 import { EMPURRAO } from "../calculo/chefe";
 import { ESCARAVELHO } from "../calculo/inimigos";
-import { criarMundo } from "../mundo/mundo";
+import { createWorld } from "../mundo/world";
 import { sistemaFerirJogador } from "./ferir-jogador";
 
 function preparar(distancia: number, resta = 5) {
-  const mundo = criarMundo();
-  const vida = { resta, protecao: 0 };
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: distancia, z: 0 } });
+  const world = createWorld();
+  const vida = { remaining: resta, immunity: 0 };
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 }, health: vida });
+  world.add({ chase: 2, radius: 0.4, position: { x: distancia, z: 0 } });
   const passar = (dt: number) =>
-    sistemaFerirJogador(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  return { mundo, vida, passar };
+    sistemaFerirJogador(world, { dt, input: { x: 0, z: 0 }, random: () => 0 });
+  return { world, health: vida, passar };
 }
 
 test("o inimigo que encosta tira um de vida", () => {
-  const { vida, passar } = preparar(0.9);
+  const { health, passar } = preparar(0.9);
   passar(0.1);
-  expect(vida.resta).toBe(4);
+  expect(health.remaining).toBe(4);
 });
 
 test("o inimigo longe não fere", () => {
-  const { vida, passar } = preparar(1.5);
+  const { health, passar } = preparar(1.5);
   passar(0.1);
-  expect(vida.resta).toBe(5);
+  expect(health.remaining).toBe(5);
 });
 
 test("depois de um golpe, fica um segundo sem levar outro", () => {
-  const { vida, passar } = preparar(0.9);
+  const { health, passar } = preparar(0.9);
   passar(0.1);
   passar(0.5);
-  expect(vida.resta).toBe(4);
+  expect(health.remaining).toBe(4);
   passar(0.5);
-  expect(vida.resta).toBe(3);
+  expect(health.remaining).toBe(3);
 });
 
 test("cercado por vários, leva um golpe por vez", () => {
-  const { mundo, vida, passar } = preparar(0.9);
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: -0.9, z: 0 } });
+  const { world, health, passar } = preparar(0.9);
+  world.add({ chase: 2, radius: 0.4, position: { x: -0.9, z: 0 } });
   passar(0.1);
-  expect(vida.resta).toBe(4);
+  expect(health.remaining).toBe(4);
 });
 
 test("sem vida, o jogador sai do jogo", () => {
-  const { mundo, passar } = preparar(0.9, 1);
+  const { world, passar } = preparar(0.9, 1);
   passar(0.1);
-  expect(mundo.with("jogador").size).toBe(0);
+  expect(world.with("player").size).toBe(0);
 });
 
 test("avisa a dor e o fim", () => {
   const avisos = (resta: number) => {
-    const { mundo, passar } = preparar(0.9, resta);
+    const { world, passar } = preparar(0.9, resta);
     passar(0.1);
-    return [...mundo.with("evento")].map((e) => e.evento.tipo);
+    return [...world.with("event")].map((e) => e.event.kind);
   };
-  expect(avisos(5)).toEqual(["dor"]);
-  expect(avisos(1).sort()).toEqual(["dor", "fim"]);
+  expect(avisos(5)).toEqual(["hurt"]);
+  expect(avisos(1).sort()).toEqual(["gameOver", "hurt"]);
 });
 
 test("a bala do chefe fere e some", () => {
-  const { mundo, vida, passar } = preparar(5);
-  mundo.add({ bala: true, posicao: { x: 0.4, z: 0 } });
-  mundo.add({ bala: true, posicao: { x: 4, z: 0 } });
+  const { world, health, passar } = preparar(5);
+  world.add({ bullet: true, position: { x: 0.4, z: 0 } });
+  world.add({ bullet: true, position: { x: 4, z: 0 } });
   passar(0.1);
-  expect(vida.resta).toBe(4);
-  expect(mundo.with("bala").size).toBe(1);
+  expect(health.remaining).toBe(4);
+  expect(world.with("bullet").size).toBe(1);
 });
 
 function encostarNoChefe(protecao: number) {
-  const mundo = criarMundo();
-  const vida = { resta: 5, protecao };
+  const world = createWorld();
+  const vida = { remaining: 5, immunity: protecao };
   const empurrao = { x: 0, z: 0 };
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida, empurrao });
-  mundo.add({ persegue: 2, raio: 1.5, posicao: { x: 1.5, z: 0 }, chefe: { total: 10 } });
-  sistemaFerirJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  return { vida, empurrao, avisos: [...mundo.with("evento")].map((e) => e.evento.tipo) };
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 }, health: vida, knockback: empurrao });
+  world.add({ chase: 2, radius: 1.5, position: { x: 1.5, z: 0 }, boss: { total: 10 } });
+  sistemaFerirJogador(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  return { health: vida, knockback: empurrao, avisos: [...world.with("event")].map((e) => e.event.kind) };
 }
 
 test("encostar no chefe joga o jogador para trás e fere", () => {
-  const { vida, empurrao, avisos } = encostarNoChefe(0);
-  expect(empurrao.x).toBeCloseTo(-EMPURRAO);
-  expect(empurrao.z).toBeCloseTo(0);
-  expect(vida.resta).toBe(4);
-  expect(avisos).toContain("repulsa");
+  const { health, knockback, avisos } = encostarNoChefe(0);
+  expect(knockback.x).toBeCloseTo(-EMPURRAO);
+  expect(knockback.z).toBeCloseTo(0);
+  expect(health.remaining).toBe(4);
+  expect(avisos).toContain("knockback");
 });
 
 test("mesmo protegido, o chefe empurra, mas não fere", () => {
-  const { vida, empurrao } = encostarNoChefe(0.5);
-  expect(empurrao.x).toBeCloseTo(-EMPURRAO);
-  expect(vida.resta).toBe(5);
+  const { health, knockback } = encostarNoChefe(0.5);
+  expect(knockback.x).toBeCloseTo(-EMPURRAO);
+  expect(health.remaining).toBe(5);
 });
 
 function pisar(distancia: number) {
-  const mundo = criarMundo();
-  const vida = { resta: 5, protecao: 0 };
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida });
-  mundo.add({ poca: { raio: 1.3, resta: 2 }, posicao: { x: distancia, z: 0 } });
-  sistemaFerirJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  return vida.resta;
+  const world = createWorld();
+  const vida = { remaining: 5, immunity: 0 };
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 }, health: vida });
+  world.add({ puddle: { radius: 1.3, remaining: 2 }, position: { x: distancia, z: 0 } });
+  sistemaFerirJogador(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  return vida.remaining;
 }
 
 test("pisar numa poça fere", () => expect(pisar(1)).toBe(4));
 test("fora da poça, nada", () => expect(pisar(2)).toBe(5));
 
 test("encostar na água-viva não fere: o perigo dela é o veneno", () => {
-  const mundo = criarMundo();
-  const vida = { resta: 5, protecao: 0 };
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida });
-  mundo.add({ persegue: 2, raio: 0.8, posicao: { x: 0.5, z: 0 }, aguaViva: { tamanho: 0, forca: 9 } });
-  sistemaFerirJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  expect(vida.resta).toBe(5);
+  const world = createWorld();
+  const vida = { remaining: 5, immunity: 0 };
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 }, health: vida });
+  world.add({ chase: 2, radius: 0.8, position: { x: 0.5, z: 0 }, jellyfish: { size: 0, strength: 9 } });
+  sistemaFerirJogador(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  expect(vida.remaining).toBe(5);
 });
 
 function encostarNoEscaravelho(comPa: boolean) {
-  const mundo = criarMundo();
-  const vida = { resta: 5, protecao: 0 };
+  const world = createWorld();
+  const vida = { remaining: 5, immunity: 0 };
   const empurrao = { x: 0, z: 0 };
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, vida, empurrao });
-  const besouro = mundo.add({ persegue: 1.8, raio: 1.1, posicao: { x: 1.5, z: 0 }, escaravelho: { rumo: 0 } });
-  if (comPa) mundo.addComponent(besouro, "pa", { resta: 5, total: 5 });
-  sistemaFerirJogador(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  return { vida, empurrao };
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 }, health: vida, knockback: empurrao });
+  const besouro = world.add({ chase: 1.8, radius: 1.1, position: { x: 1.5, z: 0 }, scarab: { heading: 0 } });
+  if (comPa) world.addComponent(besouro, "shovel", { remaining: 5, total: 5 });
+  sistemaFerirJogador(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  return { health: vida, knockback: empurrao };
 }
 
 test("o escaravelho com a pá empurra para longe dele, sem ferir", () => {
-  const { vida, empurrao } = encostarNoEscaravelho(true);
-  expect(vida.resta).toBe(5);
-  expect(empurrao.x).toBeCloseTo(-ESCARAVELHO.empurrao);
+  const { health, knockback } = encostarNoEscaravelho(true);
+  expect(health.remaining).toBe(5);
+  expect(knockback.x).toBeCloseTo(-ESCARAVELHO.empurrao);
 });
 
 test("sem a pá, o escaravelho fere ao encostar e não empurra", () => {
-  const { vida, empurrao } = encostarNoEscaravelho(false);
-  expect(vida.resta).toBe(4);
-  expect(empurrao.x).toBe(0);
+  const { health, knockback } = encostarNoEscaravelho(false);
+  expect(health.remaining).toBe(4);
+  expect(knockback.x).toBe(0);
 });
 
 test("o monstro paralisado ou congelado não fere ao encostar", () => {
-  const { mundo, vida, passar } = preparar(0.9);
-  for (const inimigo of [...mundo.with("persegue")]) mundo.addComponent(inimigo, "paralisado", { resta: 1 });
+  const { world, health, passar } = preparar(0.9);
+  for (const inimigo of [...world.with("chase")]) world.addComponent(inimigo, "paralyzed", { remaining: 1 });
   passar(0.1);
-  expect(vida.resta).toBe(5);
+  expect(health.remaining).toBe(5);
 });
 
 test("o chefe paralisado continua ferindo quem encosta", () => {
-  const { mundo, vida, passar } = preparar(0.9);
-  for (const inimigo of [...mundo.with("persegue")]) {
-    mundo.addComponent(inimigo, "chefe", { total: 9 });
-    mundo.addComponent(inimigo, "paralisado", { resta: 1 });
+  const { world, health, passar } = preparar(0.9);
+  for (const inimigo of [...world.with("chase")]) {
+    world.addComponent(inimigo, "boss", { total: 9 });
+    world.addComponent(inimigo, "paralyzed", { remaining: 1 });
   }
   passar(0.1);
-  expect(vida.resta).toBe(4);
+  expect(health.remaining).toBe(4);
 });

@@ -1,6 +1,6 @@
-import type { Evento, Posicao } from "../componentes/componentes";
-import type { Mundo } from "../mundo/mundo";
+import type { GameEvent, Position } from "../componentes/components";
+import type { GameWorld } from "../mundo/world";
 
-export function avisar(mundo: Mundo, evento: Evento, { x, z }: Posicao): void {
-  mundo.add({ evento, posicao: { x, z } });
+export function avisar(world: GameWorld, evento: GameEvent, { x, z }: Position): void {
+  world.add({ event: evento, position: { x, z } });
 }

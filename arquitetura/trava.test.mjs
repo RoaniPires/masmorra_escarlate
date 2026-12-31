@@ -30,7 +30,7 @@ describe("recusa", () => {
     ["sistema com lista no topo", "sistemas/mover.ts", `const vistos = [];\n${SISTEMA}`, "não guarda estado"],
     ["sistema com nome diferente do arquivo", "sistemas/andar.ts", SISTEMA, "sistemaAndar"],
     ["dois sistemas no mesmo arquivo", "sistemas/mover.ts", `${SISTEMA}export function sistemaX() {}`, "deve exportar só"],
-    ["sistema com Math.random", "sistemas/mover.ts", "export function sistemaMover() { return Math.random(); }", "sortear"],
+    ["sistema com Math.random", "sistemas/mover.ts", "export function sistemaMover() { return Math.random(); }", "frame.random"],
     ["sistema com o relógio", "sistemas/mover.ts", "export function sistemaMover() { return Date.now(); }", "sem navegador"],
     ["sistema com a tela", "sistemas/mover.ts", "export function sistemaMover() { return document.title; }", "sem navegador"],
     ["componente com método", "componentes/vida.ts", "export interface Vida { ferir(): void }", "só dado"],
@@ -41,8 +41,8 @@ describe("recusa", () => {
     ["entidade importando sistema", "entidades/inimigo.ts", `import "../sistemas/mover";`, "de sistemas/"],
     ["entidade importando miniplex", "entidades/inimigo.ts", `import { World } from "miniplex"; export const w = World;`, "pacote"],
     ["estado global fora do mundo", "entidades/inimigo.ts", "export let total = 0;", "mora no mundo"],
-    ["render com acesso de escrita", "render/cena.ts", `import type { Mundo } from "../mundo/mundo"; export type M = Mundo;`, "só lê"],
-    ["render com o mundo inteiro", "render/cena.ts", `import * as m from "../mundo/mundo"; export const x = m;`, "só lê"],
+    ["render com acesso de escrita", "render/cena.ts", `import type { GameWorld } from "../mundo/world"; export type M = GameWorld;`, "só lê"],
+    ["render com o mundo inteiro", "render/cena.ts", `import * as m from "../mundo/world"; export const x = m;`, "só lê"],
     ["hud importando three", "hud/placar.ts", `import "three";`, "pacote"],
     ["entrada importando sistema", "entrada/teclado.ts", `import "../sistemas/mover";`, "de sistemas/"],
     ["import para fora de src", "main.ts", `import "../scripts/checar.mjs";`, "fora de src"],
@@ -57,9 +57,9 @@ describe("recusa", () => {
 
 describe("aceita", () => {
   test.each([
-    ["sistema comum", "sistemas/mover.ts", `import type { Sistema } from "../mundo/quadro";\nconst LIMITE = -20;\nexport function sistemaMover(...[mundo, quadro]: Parameters<Sistema>): void {\n  for (const { posicao } of mundo.with("posicao")) posicao.x = Math.max(LIMITE, posicao.x + quadro.dt);\n}`],
+    ["sistema comum", "sistemas/mover.ts", `import type { System } from "../mundo/frame";\nconst LIMITE = -20;\nexport function sistemaMover(...[world, frame]: Parameters<System>): void {\n  for (const { position } of world.with("position")) position.x = Math.max(LIMITE, position.x + frame.dt);\n}`],
     ["sistema de nome composto", "sistemas/perseguir-jogador.ts", "export function sistemaPerseguirJogador() {}"],
-    ["render que só lê", "render/cena.ts", `import { Scene } from "three";\nimport type { MundoLeitura } from "../mundo/mundo";\nexport function desenhar(cena: Scene, mundo: MundoLeitura) { for (const e of mundo.with("posicao")) cena.position.x = e.posicao.x; }`],
+    ["render que só lê", "render/cena.ts", `import { Scene } from "three";\nimport type { ReadonlyWorld } from "../mundo/world";\nexport function desenhar(cena: Scene, world: ReadonlyWorld) { for (const e of world.with("position")) cena.position.x = e.position.x; }`],
     ["main montando o jogo", "main.ts", `import { agenda } from "./agenda"; import { Scene } from "three"; export const x = [agenda, Scene];`],
   ])("%s", async (_nome, arquivo, codigo) => {
     expect(await erros(arquivo, codigo)).toBe("");
@@ -69,7 +69,7 @@ describe("aceita", () => {
 describe("estrutura", () => {
   function montar(arquivos) {
     const src = fs.mkdtempSync(path.join(os.tmpdir(), "masmorra-"));
-    for (const [nome, texto] of Object.entries({ "agenda.ts": "export const agenda: readonly Sistema[] = [];", ...arquivos })) {
+    for (const [nome, texto] of Object.entries({ "agenda.ts": "export const agenda: readonly System[] = [];", ...arquivos })) {
       fs.mkdirSync(path.dirname(path.join(src, nome)), { recursive: true });
       fs.writeFileSync(path.join(src, nome), texto);
     }
@@ -84,7 +84,7 @@ describe("estrutura", () => {
     }
   };
   const completo = {
-    "agenda.ts": "export const agenda: readonly Sistema[] = [\n  sistemaMover,\n];",
+    "agenda.ts": "export const agenda: readonly System[] = [\n  sistemaMover,\n];",
     "sistemas/mover.ts": "",
     "sistemas/mover.test.ts": "",
   };
@@ -96,5 +96,5 @@ describe("estrutura", () => {
   test("recusa subpasta de sistemas", () => expect(problemas({ "sistemas/x/a.ts": "" })).toContain("direto em"));
   test("recusa sistema sem teste", () => expect(problemas({ ...completo, "sistemas/b.ts": "" })).toContain("não tem teste"));
   test("recusa sistema fora da agenda", () =>
-    expect(problemas({ ...completo, "agenda.ts": "export const agenda: readonly Sistema[] = [\n  // sistemaMover,\n];" })).toContain("nunca rodaria"));
+    expect(problemas({ ...completo, "agenda.ts": "export const agenda: readonly System[] = [\n  // sistemaMover,\n];" })).toContain("nunca rodaria"));
 });

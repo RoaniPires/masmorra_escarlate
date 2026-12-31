@@ -70,7 +70,7 @@ export function criarCratera(): Cratera {
 
 /** Pedaços de laje levantados em volta do buraco. */
 function empilharPedras(): InstancedMesh {
-  const sortear = criarSorteio(23);
+  const random = criarSorteio(23);
   const quantas = 24;
   const pedras = new InstancedMesh(
     new DodecahedronGeometry(0.5, 0),
@@ -79,16 +79,16 @@ function empilharPedras(): InstancedMesh {
   );
   const giro = new Quaternion();
   for (let i = 0; i < quantas; i++) {
-    const volta = ((i + sortear() * 0.7) / quantas) * Math.PI * 2;
-    const longe = RAIO_DO_BURACO + sortear() * 0.45;
-    const tamanho = 0.45 + sortear() * 0.75;
-    giro.setFromEuler(new Euler(Math.sin(volta) * 0.7, sortear() * 6, -Math.cos(volta) * 0.7));
+    const volta = ((i + random() * 0.7) / quantas) * Math.PI * 2;
+    const longe = RAIO_DO_BURACO + random() * 0.45;
+    const tamanho = 0.45 + random() * 0.75;
+    giro.setFromEuler(new Euler(Math.sin(volta) * 0.7, random() * 6, -Math.cos(volta) * 0.7));
     pedras.setMatrixAt(i, new Matrix4().compose(
       new Vector3(Math.cos(volta) * longe, 0.05, Math.sin(volta) * longe),
       giro,
       new Vector3(tamanho, tamanho * 0.45, tamanho * 0.8),
     ));
-    pedras.setColorAt(i, new Color("#6d4d53").multiplyScalar(0.65 + sortear() * 0.5));
+    pedras.setColorAt(i, new Color("#6d4d53").multiplyScalar(0.65 + random() * 0.5));
   }
   pedras.castShadow = true;
   pedras.receiveShadow = true;
@@ -97,7 +97,7 @@ function empilharPedras(): InstancedMesh {
 
 /** Rachaduras que saem do centro, entortam e se dividem. */
 function desenharRachaduras(): CanvasTexture {
-  const sortear = criarSorteio(11);
+  const random = criarSorteio(11);
   const lado = 512;
   const tela = document.createElement("canvas");
   tela.width = lado;
@@ -106,8 +106,8 @@ function desenharRachaduras(): CanvasTexture {
 
   function rachar(x: number, y: number, rumo: number, largura: number): void {
     if (!c || largura < 0.8) return;
-    const passo = 9 + sortear() * 16;
-    const novoRumo = rumo + (sortear() - 0.5) * 0.95;
+    const passo = 9 + random() * 16;
+    const novoRumo = rumo + (random() - 0.5) * 0.95;
     const nx = x + Math.cos(novoRumo) * passo;
     const ny = y + Math.sin(novoRumo) * passo;
     c.lineWidth = largura;
@@ -115,7 +115,7 @@ function desenharRachaduras(): CanvasTexture {
     c.moveTo(x, y);
     c.lineTo(nx, ny);
     c.stroke();
-    if (sortear() < 0.24) rachar(nx, ny, novoRumo + (sortear() < 0.5 ? -0.8 : 0.8), largura * 0.65);
+    if (random() < 0.24) rachar(nx, ny, novoRumo + (random() < 0.5 ? -0.8 : 0.8), largura * 0.65);
     rachar(nx, ny, novoRumo * 0.8 + rumo * 0.2, largura * 0.93);
   }
 
@@ -124,8 +124,8 @@ function desenharRachaduras(): CanvasTexture {
     c.strokeStyle = "#fff";
     c.lineCap = "round";
     for (let i = 0; i < 11; i++) {
-      const rumo = ((i + sortear() * 0.6) / 11) * Math.PI * 2;
-      rachar(lado / 2, lado / 2, rumo, 7 + sortear() * 4);
+      const rumo = ((i + random() * 0.6) / 11) * Math.PI * 2;
+      rachar(lado / 2, lado / 2, rumo, 7 + random() * 4);
     }
   }
   return new CanvasTexture(tela);

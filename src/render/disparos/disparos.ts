@@ -1,5 +1,5 @@
 import type { Scene, Texture } from "three";
-import type { MundoLeitura } from "../../mundo/mundo";
+import type { ReadonlyWorld } from "../../mundo/world";
 import { VOO } from "../arcanista/arcanista";
 import { criarAdagas } from "./adagas";
 import { criarCirculo } from "./circulo";
@@ -18,7 +18,7 @@ function nivelDeForca(dano = 1): number {
  * Guardião como o Olho Arrancado.
  * Devolve a função que os atualiza a cada quadro.
  */
-export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (mundo: MundoLeitura, dt: number) => void {
+export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (world: ReadonlyWorld, dt: number) => void {
   const desenharEstrelas = criarEstrelas(cena, brilho);
   const desenharAdagas = criarAdagas(cena, brilho);
   const desenharOlhos = criarOlhos(cena, ambiente, brilho, fumaca);
@@ -27,41 +27,41 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
   let quem: object | undefined;
   let tinha = "";
 
-  return (mundo, dt) => {
-    const [jogador] = mundo.with("jogador", "posicao");
+  return (world, dt) => {
+    const [player] = world.with("player", "position");
     const estrelas: Disparo[] = [];
     const adagas: Disparo[] = [];
     const olhos: Disparo[] = [];
     // Partida nova: os disparos da anterior somem sem estourar.
-    const recomecou = jogador !== quem;
-    quem = jogador;
+    const recomecou = player !== quem;
+    quem = player;
     if (!recomecou) {
-      for (const entidade of mundo.with("aparencia", "posicao", "velocidade")) {
-        const { aparencia, posicao, velocidade } = entidade;
-        const disparo = { id: entidade, x: posicao.x, z: posicao.z, vx: velocidade.x, vz: velocidade.z, forca: nivelDeForca(entidade.dano) };
-        if (aparencia === "tiro") estrelas.push(disparo);
-        else if (aparencia === "adaga") adagas.push(disparo);
-        else if (aparencia === "bala") olhos.push(disparo);
+      for (const entidade of world.with("appearance", "position", "velocity")) {
+        const { appearance, position, velocity } = entidade;
+        const disparo = { id: entidade, x: position.x, z: position.z, vx: velocity.x, vz: velocity.z, forca: nivelDeForca(entidade.damage) };
+        if (appearance === "shot") estrelas.push(disparo);
+        else if (appearance === "dagger") adagas.push(disparo);
+        else if (appearance === "bullet") olhos.push(disparo);
       }
     }
     // A repulsa do chefe: uma onda vermelha que sai do jogador.
-    for (const { evento, posicao } of mundo.with("evento", "posicao")) {
-      if (evento.tipo !== "repulsa") continue;
-      brilho.soltar({ x: posicao.x, y: 0.6, z: posicao.z, vida: 0.35, tam: [0.4, 3.2], cor: ["#ff6a3a", "#7a0010"], alfa: [0.9, 0], forma: 2 });
-      brilho.soltar({ x: posicao.x, y: 0.6, z: posicao.z, vida: 0.15, tam: [1.6, 0.6], cor: ["#ffd0a0", "#ff2a2a"], alfa: [0.8, 0] });
+    for (const { event, position } of world.with("event", "position")) {
+      if (event.kind !== "knockback") continue;
+      brilho.soltar({ x: position.x, y: 0.6, z: position.z, vida: 0.35, tam: [0.4, 3.2], cor: ["#ff6a3a", "#7a0010"], alfa: [0.9, 0], forma: 2 });
+      brilho.soltar({ x: position.x, y: 0.6, z: position.z, vida: 0.15, tam: [1.6, 0.6], cor: ["#ffd0a0", "#ff2a2a"], alfa: [0.8, 0] });
     }
     // Com tiros demais no ar, eles viram riscos, e um círculo de runas gira em volta da arcanista.
-    const arma = jogador?.arma;
-    const comCoroa = arma !== undefined && !arma.pulso && pedeCoroa(arma);
+    const arma = player?.weapon;
+    const comCoroa = arma !== undefined && !arma.pulse && pedeCoroa(arma);
     // Ao trocar de ataque, o que some do desenho some sem estourar.
-    const ataque = comCoroa ? (arma.adaga ? "coroa de adagas" : "coroa de estrelas") : "";
+    const ataque = comCoroa ? (arma.dagger ? "coroa de adagas" : "coroa de estrelas") : "";
     const trocou = recomecou || ataque !== tinha;
     tinha = ataque;
-    if (jogador && comCoroa) {
-      const { posicao, velocidade } = jogador;
-      const voando = jogador.jogador.rapidez >= VOO && velocidade !== undefined && Math.hypot(velocidade.x, velocidade.z) > 0.1;
-      coroa.sairDe(posicao, circulo.girar(posicao, nivelDeForca(arma.dano), arma.adaga === true, voando, dt));
-      coroa.riscar([...estrelas, ...adagas], arma.adaga === true, dt, trocou);
+    if (player && comCoroa) {
+      const { position, velocity } = player;
+      const voando = player.player.speed >= VOO && velocity !== undefined && Math.hypot(velocity.x, velocity.z) > 0.1;
+      coroa.sairDe(position, circulo.girar(position, nivelDeForca(arma.damage), arma.dagger === true, voando, dt));
+      coroa.riscar([...estrelas, ...adagas], arma.dagger === true, dt, trocou);
       desenharEstrelas([], dt, trocou);
       desenharAdagas([], dt, trocou);
     } else {
@@ -70,6 +70,6 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
       desenharEstrelas(estrelas, dt, trocou);
       desenharAdagas(adagas, dt, trocou);
     }
-    desenharOlhos(olhos, jogador?.posicao ?? null, dt, recomecou);
+    desenharOlhos(olhos, player?.position ?? null, dt, recomecou);
   };
 }

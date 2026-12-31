@@ -1,6 +1,6 @@
-import type { Melhoria } from "../componentes/componentes";
+import type { Upgrade } from "../componentes/components";
 
-export const MELHORIAS: readonly Melhoria[] = ["cadencia", "rapidez", "vida", "tiros", "ima", "salto", "forca", "adaga", "pulso", "area", "frio"];
+export const MELHORIAS: readonly Upgrade[] = ["fireRate", "speed", "health", "shots", "magnet", "bounce", "power", "dagger", "pulse", "area", "cold"];
 
 /** Quantas gemas é preciso juntar para sair deste nível. */
 export function metaDoNivel(nivel: number): number {
