@@ -37,3 +37,12 @@ test("avisa quando coleta", () => {
   sistemaColetarGemas(mundo);
   expect([...mundo.with("evento")].map((e) => e.evento.tipo)).toEqual(["gema"]);
 });
+
+test("a gema puxada pelo Ímã vem de qualquer distância", () => {
+  const mundo = criarMundo();
+  const velocidade = { x: 0, z: 0 };
+  mundo.add({ posicao: { x: 0, z: 0 }, coleta: { alcance: 2 }, experiencia: { nivel: 1, pontos: 0, meta: 4 } });
+  mundo.add({ gema: true, puxada: true, posicao: { x: 40, z: 0 }, velocidade });
+  sistemaColetarGemas(mundo);
+  expect(velocidade.x).toBeLessThan(0);
+});

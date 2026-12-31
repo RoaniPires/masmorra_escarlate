@@ -11,13 +11,14 @@ function escolher(escolha: Melhoria | undefined, opcoes: Melhoria[] = ["cadencia
   const vida = { resta: 2, protecao: 0, maximo: 5 };
   const coleta = { alcance: 2 };
   mundo.add({ jogador, arma, vida, coleta, escolha: { opcoes } });
+  mundo.add({ gema: true, posicao: { x: 40, z: 0 }, velocidade: { x: 0, z: 0 } });
   sistemaEscolherMelhoria(mundo, { dt: 0, entrada: { x: 0, z: 0 }, escolha, sortear: () => 0 });
-  return { jogador, arma, vida, coleta, pendente: mundo.with("escolha").size === 1 };
+  return { mundo, jogador, arma, vida, coleta, pendente: mundo.with("escolha").size === 1 };
 }
 
 test("cadência: atira mais rápido", () => expect(escolher("cadencia").arma.intervalo).toBeLessThan(0.4));
 test("rapidez: anda mais rápido", () => expect(escolher("rapidez").jogador.rapidez).toBeGreaterThan(6));
-test("vida: ganha um de vida", () => expect(escolher("vida").vida.resta).toBe(3));
+test("vida: ganha um coração e cura todos os outros", () => expect(escolher("vida").vida.resta).toBe(6));
 test("vida: o máximo de corações sobe de vez", () => expect(escolher("vida").vida.maximo).toBe(6));
 test("tiros: um tiro a mais de cada vez", () => expect(escolher("tiros").arma.tiros).toBe(2));
 test("ímã: puxa gemas de mais longe", () => expect(escolher("ima").coleta.alcance).toBeGreaterThan(2));
@@ -51,3 +52,10 @@ test("não vale escolher o que não foi oferecido", () => {
   expect(pendente).toBe(true);
   expect(vida.resta).toBe(2);
 });
+
+test("ímã: puxa na hora todas as gemas do chão", () => {
+  expect(escolher("ima").mundo.with("gema", "puxada").size).toBe(1);
+  expect(escolher("vida").mundo.with("gema", "puxada").size).toBe(0);
+});
+test("ricochete: cada tiro salta mais uma vez", () => expect(escolher("salto", ["salto", "vida", "ima"]).arma.saltos).toBe(1));
+test("golpe forte: cada ataque fere metade a mais", () => expect(escolher("forca", ["forca", "vida", "ima"]).arma.dano).toBe(1.5));

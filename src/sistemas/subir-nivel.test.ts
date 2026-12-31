@@ -95,3 +95,21 @@ test("com o Pulso Glacial, a Nevasca maior e o Frio cortante podem aparecer", ()
   expect(ofertas).toContain("area");
   expect(ofertas).toContain("frio");
 });
+
+function todasAsOfertas(adaga: boolean, pulso: boolean) {
+  return Array.from({ length: 40 }, (_, i) => i / 40).flatMap((sorteio) => {
+    const { passar, escolhas } = preparar(4, sorteio, adaga, pulso);
+    passar();
+    return escolhas.first?.escolha.opcoes ?? [];
+  });
+}
+
+test("o Ricochete e o Golpe forte podem aparecer para quem atira", () => {
+  expect(todasAsOfertas(false, false)).toEqual(expect.arrayContaining(["salto", "forca"]));
+});
+
+test("com o Pulso Glacial, vem o Golpe forte, mas não o Ricochete", () => {
+  const ofertas = todasAsOfertas(false, true);
+  expect(ofertas).toContain("forca");
+  expect(ofertas).not.toContain("salto");
+});

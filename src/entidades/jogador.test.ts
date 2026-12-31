@@ -10,3 +10,9 @@ test("o jogador nasce parado no centro da arena", () => {
   expect(jogador?.posicao).toEqual({ x: 0, z: 0 });
   expect(jogador?.velocidade).toEqual({ x: 0, z: 0 });
 });
+
+test("a arcanista atira três vezes por segundo", () => {
+  const mundo = criarMundo();
+  criarJogador(mundo);
+  expect(mundo.with("arma").first?.arma.intervalo).toBeCloseTo(0.33);
+});
