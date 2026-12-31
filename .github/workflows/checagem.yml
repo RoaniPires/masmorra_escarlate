@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-# On main, a new run cancels the older one, so an old commit never publishes over a newer one.
-# Everywhere else each run has its own group and nothing is cancelled.
+# On main, a new run cancels the one in progress, so an old commit does not publish over a newer one.
+# Re-running an old run by hand still publishes its commit. Other branches never cancel anything.
 concurrency:
   group: ${{ github.ref == 'refs/heads/main' && 'main' || github.run_id }}
   cancel-in-progress: true
