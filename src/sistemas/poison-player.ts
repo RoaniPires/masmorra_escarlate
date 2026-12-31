@@ -1,6 +1,7 @@
 import { JELLYFISH, jellyfishShape } from "../calculo/enemies";
+import { isWithin } from "../calculo/geometry";
 import type { Position } from "../componentes/components";
-import { announce } from "../entidades/event";
+import { hurtPlayer } from "../entidades/player-damage";
 import type { GameWorld } from "../mundo/world";
 import type { Frame } from "../mundo/frame";
 
@@ -10,7 +11,7 @@ import type { Frame } from "../mundo/frame";
  */
 export function poisonPlayerSystem(world: GameWorld, { dt }: Frame): void {
   for (const player of world.with("player", "position", "health", "poison")) {
-    const { poison, health, position } = player;
+    const { poison, position } = player;
     if (isNearJellyfish(world, position)) {
       poison.time += dt;
       poison.away = 0;
@@ -23,12 +24,7 @@ export function poisonPlayerSystem(world: GameWorld, { dt }: Frame): void {
     if (poison.time < strike) continue;
 
     poison.time -= strike;
-    health.remaining -= 1;
-    announce(world, { kind: "hurt" }, position);
-    if (health.remaining <= 0) {
-      announce(world, { kind: "gameOver" }, position);
-      world.remove(player);
-    }
+    hurtPlayer(world, player);
   }
 }
 
@@ -36,7 +32,7 @@ export function poisonPlayerSystem(world: GameWorld, { dt }: Frame): void {
 function isNearJellyfish(world: GameWorld, place: Position): boolean {
   for (const { jellyfish, position } of world.with("jellyfish", "chase", "position")) {
     const range = JELLYFISH.range * jellyfishShape(jellyfish.size).scale;
-    if (Math.hypot(position.x - place.x, position.z - place.z) <= range) return true;
+    if (isWithin(position, place, range)) return true;
   }
   return false;
 }

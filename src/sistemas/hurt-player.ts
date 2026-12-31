@@ -1,7 +1,9 @@
 import { KNOCKBACK_SPEED } from "../calculo/boss";
 import { SCARAB } from "../calculo/enemies";
+import { isWithin } from "../calculo/geometry";
 import type { Position } from "../componentes/components";
 import { announce } from "../entidades/event";
+import { strikePlayer } from "../entidades/player-damage";
 import type { GameWorld } from "../mundo/world";
 import type { Frame } from "../mundo/frame";
 
@@ -9,7 +11,6 @@ import type { Frame } from "../mundo/frame";
 const TOUCH_MARGIN = 0.6;
 /** Distance, in tiles, at which a boss bullet hits the player. */
 const BULLET_RANGE = 0.6;
-const IMMUNITY_SECONDS = 1;
 
 /**
  * Takes health from a player touched by an enemy, a bullet or a puddle and, with no health left, removes
@@ -21,15 +22,8 @@ export function hurtPlayerSystem(world: GameWorld, { dt }: Frame): void {
     health.immunity = Math.max(0, health.immunity - dt);
     if (player.knockback) repel(world, position, player.knockback);
     const hitByBullet = consumeBullets(world, position);
-    if (health.immunity > 0 || !(hitByBullet || isOnPuddle(world, position) || isTouchedByEnemy(world, position))) continue;
-
-    health.remaining -= 1;
-    health.immunity = IMMUNITY_SECONDS;
-    announce(world, { kind: "hurt" }, position);
-    if (health.remaining <= 0) {
-      announce(world, { kind: "gameOver" }, position);
-      world.remove(player);
-    }
+    if (health.immunity > 0) continue;
+    if (hitByBullet || isOnPuddle(world, position) || isTouchedByEnemy(world, position)) strikePlayer(world, player);
   }
 }
 
@@ -53,7 +47,7 @@ function repel(world: GameWorld, place: Position, knockback: { x: number; z: num
 function consumeBullets(world: GameWorld, place: Position): boolean {
   let anyHit = false;
   for (const bullet of world.with("bullet", "position")) {
-    if (Math.hypot(bullet.position.x - place.x, bullet.position.z - place.z) > BULLET_RANGE) continue;
+    if (!isWithin(bullet.position, place, BULLET_RANGE)) continue;
     world.remove(bullet);
     anyHit = true;
   }
@@ -63,7 +57,7 @@ function consumeBullets(world: GameWorld, place: Position): boolean {
 /** Tells whether the player is inside a puddle of red matter. */
 function isOnPuddle(world: GameWorld, place: Position): boolean {
   for (const { puddle, position } of world.with("puddle", "position")) {
-    if (Math.hypot(position.x - place.x, position.z - place.z) <= puddle.radius) return true;
+    if (isWithin(position, place, puddle.radius)) return true;
   }
   return false;
 }
@@ -75,7 +69,7 @@ function isTouchedByEnemy(world: GameWorld, place: Position): boolean {
     if (jellyfish || shovel) continue;
     // Paralyzed or frozen, a monster does not attack. The boss is always dangerous.
     if (paralyzed && !boss) continue;
-    if (Math.hypot(position.x - place.x, position.z - place.z) <= TOUCH_MARGIN + radius) return true;
+    if (isWithin(position, place, TOUCH_MARGIN + radius)) return true;
   }
   return false;
 }
