@@ -1,4 +1,5 @@
 import * as T from "three";
+import { NOISE } from "../glsl";
 import { animeSkin } from "./anime-materials";
 
 /*
@@ -46,13 +47,6 @@ export function createCloth(width: number, rows: number, placeAt: (u: number, v:
   return { g, move };
 }
 
-const NOISE = `varying vec3 vLocal;
-float hash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
-`;
-
 type Fabric = "cloth" | "leather" | "metal";
 const ROUGHNESS: Record<Fabric, number> = { cloth: 0.88, leather: 0.6, metal: 0.34 };
 
@@ -65,7 +59,7 @@ export function createKit(environment: T.Texture) {
     const m = new T.MeshStandardMaterial({ color, roughness: ROUGHNESS[fabric], metalness: fabric === "metal" ? 0.75 : 0, envMap: environment, envMapIntensity: fabric === "metal" ? 2.4 : 0.7, ...extra });
     m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLocal;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = position;");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + NOISE)
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vLocal;${NOISE}`)
         .replace("#include <color_fragment>", `#include <color_fragment>
           float grain_ = ${fabric === "cloth" ? "noise(vLocal * vec3(38., 14., 38.)) * .6 + noise(vLocal * 95.) * .4" : "noise(vLocal * 42.)"};
           diffuseColor.rgb *= .72 + .5 * grain_;

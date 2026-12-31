@@ -1,7 +1,7 @@
 import * as T from "three";
 import { daggerGeometry, outlineMaterial, rippleMaterial, spectralMaterial } from "./dagger-model";
 import { dimming, STRENGTH_LEVELS, type Shot, type Particles } from "./particles";
-import { createTracker } from "./tracker";
+import { createTracker } from "../tracker";
 import { randomBetween } from "../math";
 
 /*

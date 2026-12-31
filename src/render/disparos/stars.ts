@@ -1,7 +1,7 @@
 import * as T from "three";
 import { dimming, type Shot, type Particles } from "./particles";
 import { LEVELS, outlineMaterial, starGeometry, type Level } from "./star-model";
-import { createTracker } from "./tracker";
+import { createTracker } from "../tracker";
 import { randomBetween } from "../math";
 
 /*
