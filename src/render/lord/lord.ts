@@ -16,6 +16,8 @@ import { type Slash, strike, warn } from "./slash-effects";
 /** Seconds from the slash coming down to the end of the move, and for the Lord to collapse. */
 const RECOVERY_TIME = 0.45;
 const DEATH_TIME = 2.2;
+/** Puffs of smoke it gives off while it collapses. */
+const SMOKE_PER_SECOND = 36;
 /** Height from which it comes down when it arrives, and the height at which it floats. */
 const SKY_HEIGHT = 9;
 const FLOAT_HEIGHT = 0.6;
@@ -73,21 +75,31 @@ function advanceStrike(progress: number, slash: Slash | undefined, dt: number): 
 function createBody(figure: Figure, glow: Particles, smoke: Particles) {
   const lord = { x: 0, z: 0, heading: 0, strike: REST, death: 0, haste: 0 };
   let onStage = false;
+  let who: object | undefined;
 
   const draw = (y: number) => {
     figure.draw(lord.x, y, lord.z, lord.heading, [SEED, Math.max(0, lord.strike), lord.death, Math.min(1, lord.haste)]);
   };
 
-  /** It collapses, and the place keeps smoking until it comes back. */
+  /** It collapses, giving off smoke until it is gone. */
   function die(dt: number): void {
     lord.death = Math.min(1, lord.death + dt / DEATH_TIME);
-    if (Math.random() < 0.6) smoke.release({ x: lord.x + randomBetween(-0.8, 0.8), y: randomBetween(0.5, 3.5), z: lord.z + randomBetween(-0.5, 0.5), vy: randomBetween(0.5, 1.5), life: randomBetween(0.8, 1.4), size: [0.4, 1.4], color: ["#3a0a10", "#100004"], alpha: [0.6, 0] });
-    if (lord.death < 1) draw(FLOAT_HEIGHT);
-    else figure.hide();
+    if (lord.death === 1) {
+      figure.hide();
+      return;
+    }
+    if (Math.random() < SMOKE_PER_SECOND * dt) smoke.release({ x: lord.x + randomBetween(-0.8, 0.8), y: randomBetween(0.5, 3.5), z: lord.z + randomBetween(-0.5, 0.5), vy: randomBetween(0.5, 1.5), life: randomBetween(0.8, 1.4), size: [0.4, 1.4], color: ["#3a0a10", "#100004"], alpha: [0.6, 0] });
+    draw(FLOAT_HEIGHT);
   }
 
   return (world: ReadonlyWorld, slash: Slash | undefined, landed: boolean, dt: number): void => {
     if (landed) lord.strike = Math.max(lord.strike, LANDED);
+    const [player] = world.with("player", "position");
+    if (player && player !== who) {
+      // New run: it does not finish collapsing in it.
+      who = player;
+      lord.death = 0;
+    }
     const [alive] = world.with("lord", "position");
     if (!alive) {
       if (onStage) {
@@ -109,7 +121,6 @@ function createBody(figure: Figure, glow: Particles, smoke: Particles) {
       lord.strike = REST;
       if (happened(world, "revive")) lord.haste = 1.5;
     }
-    const [player] = world.with("player", "position");
     faceTarget(lord, player?.position, dt * TURN_SPEED);
     lord.strike = advanceStrike(lord.strike, slash, dt);
     // When it arrives, it comes down from above with the rings racing.
