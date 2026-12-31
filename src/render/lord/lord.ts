@@ -78,12 +78,15 @@ function createBody(figure: Figure, glow: Particles, smoke: Particles) {
     figure.draw(lord.x, y, lord.z, lord.heading, [SEED, Math.max(0, lord.strike), lord.death, Math.min(1, lord.haste)]);
   };
 
-  /** It collapses, and the place keeps smoking until it comes back. */
+  /** It collapses in smoke, and both end together. */
   function die(dt: number): void {
     lord.death = Math.min(1, lord.death + dt / DEATH_TIME);
+    if (lord.death === 1) {
+      figure.hide();
+      return;
+    }
     if (Math.random() < 0.6) smoke.release({ x: lord.x + randomBetween(-0.8, 0.8), y: randomBetween(0.5, 3.5), z: lord.z + randomBetween(-0.5, 0.5), vy: randomBetween(0.5, 1.5), life: randomBetween(0.8, 1.4), size: [0.4, 1.4], color: ["#3a0a10", "#100004"], alpha: [0.6, 0] });
-    if (lord.death < 1) draw(FLOAT_HEIGHT);
-    else figure.hide();
+    draw(FLOAT_HEIGHT);
   }
 
   return (world: ReadonlyWorld, slash: Slash | undefined, landed: boolean, dt: number): void => {
