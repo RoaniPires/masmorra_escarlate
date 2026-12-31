@@ -1,5 +1,4 @@
-import type { Color as Cor, DirectionalLight, HemisphereLight } from "three";
-import { Color } from "three";
+import { Color, type DirectionalLight, type HemisphereLight } from "three";
 import type { ReadonlyWorld } from "../mundo/world";
 import type { Cleansing } from "./cleansing-shader";
 
@@ -17,7 +16,7 @@ const RUIN = { background: "#7aa6d8", sky: "#dfefff", floor: "#5a5040", sun: "#f
  * The Storm recedes with each defeated boss: the floor, the walls and the light go from the Storm to the
  * clean ruin in four steps. Each step arrives as a wave that starts where the boss fell.
  */
-export function createCleansing(cleansing: Cleansing, sky: HemisphereLight, sun: DirectionalLight, background: Cor): (world: ReadonlyWorld, dt: number) => void {
+export function createCleansing(cleansing: Cleansing, sky: HemisphereLight, sun: DirectionalLight, background: Color): (world: ReadonlyWorld, dt: number) => void {
   let step = 0;
   let wave = -1;
   const fall = { x: 0, z: 0 };

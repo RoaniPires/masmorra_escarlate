@@ -20,7 +20,8 @@ export type WallPlan = {
   chains: Matrix4[]; banners: Matrix4[]; crystals: Matrix4[]; tufts: Matrix4[];
 };
 
-function createRandom(seed: number) {
+/** Not the generator of noise.ts: this sequence is what defines the arena. */
+function createWallRandom(seed: number) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
@@ -175,7 +176,7 @@ const DECORATE: Partial<Record<Theme, (builder: Builder, gap: Gap) => void>> = {
 
 /** Builds everything that goes on the walls. The same seed always gives the same arena. */
 export function planWalls(M: number, seed = 7): WallPlan {
-  const r = createRandom(seed), plan: WallPlan = { blocks: [], torches: [], chains: [], banners: [], crystals: [], tufts: [] };
+  const r = createWallRandom(seed), plan: WallPlan = { blocks: [], torches: [], chains: [], banners: [], crystals: [], tufts: [] };
   for (const face of faces(M)) {
     const builder = createBuilder(M, plan, face, r);
     const pillars = layPillars(builder), gaps = gapsBetween(pillars, M);

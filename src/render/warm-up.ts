@@ -1,8 +1,9 @@
 import { type Camera, InstancedBufferGeometry, InstancedMesh, Mesh, type Scene, type WebGLRenderer } from "three";
 
 /**
- * Prepares every shader now, by drawing the scene once with everything visible. Compiling is not enough: the GPU only finishes preparing
- * each shader on its first real draw, and without this the boss arrival freezes.
+ * Prepares every shader now, by drawing the scene once with everything visible. Compiling is not enough:
+ * the GPU only finishes preparing each shader on its first real draw, and without this the boss arrival
+ * freezes.
  */
 export function warmUp(renderer: WebGLRenderer, scene: Scene, camera: Camera): void {
   renderer.compile(scene, camera);
