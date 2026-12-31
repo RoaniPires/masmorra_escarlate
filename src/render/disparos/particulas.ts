@@ -115,8 +115,6 @@ export interface Disparo {
   id: object; x: number; z: number; vx: number; vz: number;
   /** Quantas cartas de Golpe forte o tiro carrega, até NIVEIS_DE_FORCA: muda a cor e a forma dele. */
   forca: number;
-  /** Não é um tiro: é uma das armas que giram na coroa em volta da arcanista. */
-  coroa?: boolean;
 }
 /** Depois deste nível o dano continua subindo, mas o desenho do tiro para de mudar. */
 export const NIVEIS_DE_FORCA = 4;

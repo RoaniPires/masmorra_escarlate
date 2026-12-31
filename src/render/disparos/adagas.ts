@@ -21,8 +21,6 @@ const ECOS = 2;
 const PASSO_ECO = 0.16;
 /** Quanto tempo a adaga fica fincada no alvo. */
 const FINCADA = 0.55;
-/** As adagas da coroa são menores, para caber todas em volta da arcanista. */
-const NA_COROA = 0.72;
 /** Tamanho da adaga: maior que a estrela de antes, para se ler na câmera do jogo. */
 const TAM = 1.6;
 
@@ -198,11 +196,10 @@ export function criarAdagas(cena: T.Scene, brilho: Particulas) {
       const rumo = Math.atan2(d.vz, d.vx), n = Math.hypot(d.vx, d.vz) || 1, ux = d.vx / n, uz = d.vz / n;
       // Nasce crescendo: nos primeiros 0,08 s a lâmina se forma.
       const forma1 = Math.min(1, v.t / 0.08);
-      if (d.coroa) v.giro = 0;
       const y = ALTURA + 0.1 + Math.sin(t * 9 + v.onda) * 0.03;
       // Gira de pé, de ponta a cabo, como uma faca arremessada; os ecos são as posições de um instante atrás.
-      desenhar(d.x, y, d.z, rumo, 0, -v.giro, TAM * forma1 * (d.coroa ? NA_COROA : 1), 1, true, v.forca);
-      for (let k = 1; k <= ECOS && !d.coroa; k++) {
+      desenhar(d.x, y, d.z, rumo, 0, -v.giro, TAM * forma1, 1, true, v.forca);
+      for (let k = 1; k <= ECOS; k++) {
         const atras = PASSO_ECO * k * Math.min(1, v.t / (0.03 * k + 0.02));
         desenhar(d.x - ux * atras, y, d.z - uz * atras, rumo, 0, -(v.giro - k * 0.6), TAM * (1 - k * 0.1) * forma1, (0.28 / k) * leve, false, v.forca);
       }

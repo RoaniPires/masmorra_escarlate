@@ -1,6 +1,8 @@
 import type { Scene, Texture } from "three";
 import type { MundoLeitura } from "../../mundo/mundo";
+import { VOO } from "../arcanista/arcanista";
 import { criarAdagas } from "./adagas";
+import { criarCirculo } from "./circulo";
 import { criarCoroa, pedeCoroa } from "./coroa";
 import { criarEstrelas } from "./estrelas";
 import { criarOlhos } from "./olhos";
@@ -21,6 +23,7 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
   const desenharAdagas = criarAdagas(cena, brilho);
   const desenharOlhos = criarOlhos(cena, ambiente, brilho, fumaca);
   const coroa = criarCoroa(cena, brilho);
+  const circulo = criarCirculo(cena, brilho);
   let quem: object | undefined;
   let tinha = "";
 
@@ -47,7 +50,7 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
       brilho.soltar({ x: posicao.x, y: 0.6, z: posicao.z, vida: 0.35, tam: [0.4, 3.2], cor: ["#ff6a3a", "#7a0010"], alfa: [0.9, 0], forma: 2 });
       brilho.soltar({ x: posicao.x, y: 0.6, z: posicao.z, vida: 0.15, tam: [1.6, 0.6], cor: ["#ffd0a0", "#ff2a2a"], alfa: [0.8, 0] });
     }
-    // Com tiros demais no ar, eles viram riscos, e as armas passam a girar em volta da arcanista.
+    // Com tiros demais no ar, eles viram riscos, e um círculo de runas gira em volta da arcanista.
     const arma = jogador?.arma;
     const comCoroa = arma !== undefined && !arma.pulso && pedeCoroa(arma);
     // Ao trocar de ataque, o que some do desenho some sem estourar.
@@ -55,11 +58,14 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
     const trocou = recomecou || ataque !== tinha;
     tinha = ataque;
     if (jogador && comCoroa) {
-      const giram = coroa.girar(jogador.posicao, nivelDeForca(arma.dano), arma.adaga === true, dt);
+      const { posicao, velocidade } = jogador;
+      const voando = jogador.jogador.rapidez >= VOO && velocidade !== undefined && Math.hypot(velocidade.x, velocidade.z) > 0.1;
+      coroa.sairDe(posicao, circulo.girar(posicao, nivelDeForca(arma.dano), arma.adaga === true, voando, dt));
       coroa.riscar([...estrelas, ...adagas], arma.adaga === true, dt, trocou);
-      desenharEstrelas(arma.adaga ? [] : giram, dt, trocou);
-      desenharAdagas(arma.adaga ? giram : [], dt, trocou);
+      desenharEstrelas([], dt, trocou);
+      desenharAdagas([], dt, trocou);
     } else {
+      circulo.apagar();
       coroa.riscar([], false, dt, trocou);
       desenharEstrelas(estrelas, dt, trocou);
       desenharAdagas(adagas, dt, trocou);

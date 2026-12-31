@@ -9,7 +9,7 @@ const MIRA = 0.6;
 /** Rapidez com que ele vira para onde vai ou para onde atira. */
 const VIRADA = 14;
 /** Daqui para cima (duas cartas de Pés ligeiros) os passos ficam curtos e corridos demais: em vez de andar, ela voa. */
-const VOO = 7.4;
+export const VOO = 7.4;
 
 /** Desenha o jogador como o arcanista. Devolve a função que o atualiza a cada quadro. */
 export function criarArcanista(cena: Scene, tela: WebGLRenderer, ambiente: Texture): (mundo: MundoLeitura, dt: number) => void {
