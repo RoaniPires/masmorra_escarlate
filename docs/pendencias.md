@@ -40,11 +40,11 @@ As regras do jogo estão em `docs/jogo.md`.
 18. [x] Paredes vivas: todas da mesma altura, pedra por pedra, pilares (alguns tombados), trechos desabados, tochas, correntes, estandartes e cristais da Tormenta; a parede da frente se abre onde esconderia o herói (issue #3)
 19. [x] Ar da Tormenta: cinzas finas, brasas e névoa rasteira com clareira em volta do herói, que somem com a limpeza (issue #3)
 20. [x] Arena limpa no estilo ruína ao ar livre (o estilo masmorra saiu do código) (issue #3)
-21. [x] Adaga Mental: card que troca o tiro por adagas que paralisam e ferem um terço (issue #4)
+21. [x] Adaga Mental: card que troca o tiro por adagas que paralisam e saltam para outro inimigo (issue #4)
 22. [ ] Sinal visual do monstro paralisado pela Adaga Mental: hoje ele só para (issue #5)
 23. [ ] Desafios obrigatórios da masmorra, escolhidos em lápides; o visual está em `docs/visuais/lapides.html` (issue #6)
 24. [x] Cartas de melhoria de grimório: moldura dourada única, reaproveitada, e a Adaga Mental com arte própria (adaga fantasma em 3D)
-25. [ ] Arte própria para as outras cartas (Dedo leve, Pés ligeiros, Coração extra, Mira dividida, Ímã), uma por vez; hoje usam o símbolo padrão
+25. [ ] Arte própria para as outras cartas (Dedo leve, Pés ligeiros, Coração extra, Mira dividida, Ímã, Ricochete, Golpe forte), uma por vez; hoje usam o símbolo padrão
 26. [x] Pausa: o Esc alterna; trocar de aba, sair do navegador ou perder o foco pausa; tocar na tela retoma
 27. [ ] Sinal visual da pausa: hoje o jogo só congela
 28. [x] Tiro teleguiado: cada tiro vai num inimigo diferente e faz a curva até ele; a carta Leque virou Mira dividida
@@ -54,3 +54,4 @@ As regras do jogo estão em `docs/jogo.md`.
 32. [ ] Pulso Glacial: arte própria da carta
 33. [x] Fim do aspecto de plástico: piso de pedra irregular em relevo, luz por trás com sombras compridas, lanterna na arcanista e reflexo escuro no lugar do estúdio branco
 34. [x] Arcanista refeita: rosto e cabelo no estilo anime 3D, corpo mais alto, andar elegante, capa bordada e cabelo que balançam
+35. [x] Habilidades revistas: nenhuma carta piora mais a partida, com o Ricochete e o Golpe forte de novidade (issue #4)
