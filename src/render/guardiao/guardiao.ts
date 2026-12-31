@@ -5,8 +5,8 @@ import {
 import { ARRIVAL_SECONDS } from "../../calculo/boss";
 import type { Components } from "../../componentes/components";
 import type { ReadonlyWorld } from "../../mundo/world";
-import type { Estouro } from "../estilhacos";
-import { criarPoeira } from "../poeira";
+import type { Burst } from "../shards";
+import { createDust } from "../dust";
 import {
   esculpirChifres, esculpirCilios, esculpirGlobo, esculpirPalpebra, esculpirTentaculos,
 } from "./escultura";
@@ -28,7 +28,7 @@ const AVISO = 0.7;
 const PISCADA = 0.24;
 
 export interface Efeitos {
-  soltar: (estouro: Estouro) => void;
+  soltar: (estouro: Burst) => void;
   sacudir: (segundos: number) => void;
   /** De 0 (luz normal) a 1 (arena na penumbra). */
   escurecer: (quanto: number) => void;
@@ -54,7 +54,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
   const { corpo, cabeca, globo, cima, baixo, materiais, ondas } = montar(ambiente);
   const onda = criarOndaDeChoque();
   const cratera = criarCratera();
-  const poeira = criarPoeira(cena);
+  const poeira = createDust(cena);
   cratera.grupo.visible = false;
   corpo.visible = false;
   cena.add(corpo, onda.malha, cratera.grupo, cratera.luz);
@@ -115,7 +115,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
   const passou = (instante: number, dt: number) => t >= instante && t - dt < instante;
 
   function jogarPedras(x: number, z: number, quantos: number, forca: number, tamanho: number): void {
-    efeitos.soltar({ x, y: 0.2, z, cor: "#77575c", quantos, forca, tamanho });
+    efeitos.soltar({ x, y: 0.2, z, color: "#77575c", count: quantos, strength: forca, size: tamanho });
   }
 
   /** O chão racha e arrebenta, os tentáculos se agarram, o corpo se arrasta para fora e o olho abre. */
@@ -146,12 +146,12 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     for (const [i, pancada] of PANCADAS.entries()) {
       if (!passou(pancada, dt)) continue;
       jogarPedras(x, z, 5 + i * 3, 2 + i * 0.7, 0.6);
-      poeira.soltar({ x, z, quantos: 3, forca: 1.5, tamanho: 1.2 });
+      poeira.release({ x, z, count: 3, strength: 1.5, size: 1.2 });
       efeitos.sacudir(0.1 + i * 0.06);
     }
     if (passou(ROMPE, dt)) {
       jogarPedras(x, z, 46, 6.5, 2.1);
-      poeira.soltar({ x, z, quantos: 16, forca: 5, tamanho: 2.6 });
+      poeira.release({ x, z, count: 16, strength: 5, size: 2.6 });
       efeitos.sacudir(0.5);
     }
     for (const [i, batida] of BATIDAS.entries()) {
@@ -160,19 +160,19 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
       const px = x + Math.cos(volta) * 3;
       const pz = z + Math.sin(volta) * 3;
       jogarPedras(px, pz, 4, 2.6, 0.8);
-      poeira.soltar({ x: px, z: pz, quantos: 2, forca: 1.8, tamanho: 1.3 });
+      poeira.release({ x: px, z: pz, count: 2, strength: 1.8, size: 1.3 });
       efeitos.sacudir(0.13);
     }
     for (const puxao of PUXOES) {
       if (!passou(puxao, dt)) continue;
       const volta = Math.random() * 6.28;
       jogarPedras(x + Math.cos(volta) * 1.8, z + Math.sin(volta) * 1.8, 9, 3.4, 1.2);
-      poeira.soltar({ x, z, quantos: 4, forca: 3, tamanho: 1.6 });
+      poeira.release({ x, z, count: 4, strength: 3, size: 1.6 });
       efeitos.sacudir(0.2);
     }
     if (passou(URRO + 0.08, dt)) {
       onda.soltar(x, z);
-      poeira.soltar({ x, z, quantos: 10, forca: 6, tamanho: 1.6 });
+      poeira.release({ x, z, count: 10, strength: 6, size: 1.6 });
       efeitos.sacudir(0.55);
     }
   }
@@ -248,14 +248,14 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
       pulsos += 1;
       const volta = pulsos * 2.2;
       efeitos.soltar({
-        x: x + Math.cos(volta), y: 2.6, z: z + Math.sin(volta), cor: "#a02030", quantos: 10, forca: 3, tamanho: 1,
+        x: x + Math.cos(volta), y: 2.6, z: z + Math.sin(volta), color: "#a02030", count: 10, strength: 3, size: 1,
       });
       efeitos.sacudir(0.14);
     }
     if (t >= ESTOURO && cabeca.visible) {
       cabeca.visible = false;
       for (const [cor, quantos] of [["#8a1c2a", 60], ["#e8d3ac", 24], ["#f0ddd0", 20], ["#ff8a2b", 16]] as const) {
-        efeitos.soltar({ x, y: 2.4, z, cor, quantos, forca: 7, tamanho: 1.5 });
+        efeitos.soltar({ x, y: 2.4, z, color: cor, count: quantos, strength: 7, size: 1.5 });
       }
       onda.soltar(x, z);
       efeitos.sacudir(0.6);
@@ -282,7 +282,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     t += dt;
     relogio += dt;
     onda.desenhar(dt);
-    poeira.desenhar(dt);
+    poeira.draw(dt);
     cratera.atualizar();
     // Na fúria e na agonia, os tentáculos se debatem.
     ondas.tempo.value += dt * (1 + furia * 1.3 + (fase === "morrendo" ? 2.5 * (1 - ondas.murcho.value) : 0));

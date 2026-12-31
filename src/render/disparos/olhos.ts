@@ -100,9 +100,9 @@ export function criarOlhos(cena: T.Scene, ambiente: T.Texture | null, brilho: Pa
   const relogio = { value: 0 };
   const carneM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, envMap: ambiente, envMapIntensity: 0.3, side: T.DoubleSide });
   carneM.onBeforeCompile = (s) => {
-    s.uniforms["uT"] = relogio;
-    s.vertexShader = "attribute float aT; attribute float aFase; uniform float uT;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
-      float onda_ = uT * 13. + aFase * 6.283 - aT * 6.;
+    s.uniforms["uTime"] = relogio;
+    s.vertexShader = "attribute float aT; attribute float aFase; uniform float uTime;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+      float onda_ = uTime * 13. + aFase * 6.283 - aT * 6.;
       transformed.x += sin(onda_ + position.y * 20.) * aT * .09;
       transformed.y += cos(onda_ * .9 + position.x * 20.) * aT * .07;`);
   };

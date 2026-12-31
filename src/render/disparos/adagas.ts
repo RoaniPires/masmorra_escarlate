@@ -40,7 +40,7 @@ function geometriaAdaga() {
   const peca = (g: T.BufferGeometry, n: number) => {
     const ng = g.index ? g.toNonIndexed() : g;
     ng.deleteAttribute("uv");
-    ng.setAttribute("aPeca", new T.BufferAttribute(new Float32Array(ng.getAttribute("position").count).fill(n), 1));
+    ng.setAttribute("aPart", new T.BufferAttribute(new Float32Array(ng.getAttribute("position").count).fill(n), 1));
     return ng;
   };
   // Lâmina curta e larga de adaga, em folha: larga junto da guarda, afinando até a ponta (em +x).
@@ -65,19 +65,19 @@ function materialEspectral(relogio: { value: number }) {
     // Sem força, soma luz como vidro; com o Golpe forte, o alfa sobe e a lâmina vira corpo escuro.
     transparent: true, depthWrite: false, side: T.DoubleSide,
     blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
-    uniforms: { uT: relogio },
+    uniforms: { uTime: relogio },
     vertexShader: `
-      attribute float aPeca; attribute float aAlfa;
+      attribute float aPart; attribute float aAlfa;
       ${FORMA_DA_FORCA}
       varying float vPeca; varying float vAlfa; varying float vForca; varying vec3 vN; varying vec3 vV; varying vec3 vLocal;
       void main() {
-        vPeca = aPeca; vAlfa = aAlfa; vLocal = position; vForca = aForca;
-        vec4 mv = modelViewMatrix * instanceMatrix * vec4(comForca(position, aPeca), 1.);
+        vPeca = aPart; vAlfa = aAlfa; vLocal = position; vForca = aForca;
+        vec4 mv = modelViewMatrix * instanceMatrix * vec4(comForca(position, aPart), 1.);
         vN = normalize(normalMatrix * mat3(instanceMatrix) * normal); vV = normalize(-mv.xyz);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
-      uniform float uT;
+      uniform float uTime;
       varying float vPeca; varying float vAlfa; varying float vForca; varying vec3 vN; varying vec3 vV; varying vec3 vLocal;
       void main() {
         float p = floor(vPeca + .5);
@@ -86,7 +86,7 @@ function materialEspectral(relogio: { value: number }) {
         if (p < .5) {
           // Lâmina: um veio branco no meio, que corre da base à ponta, e fio rosa.
           float meio = exp(-pow(vLocal.y / .012, 2.));
-          float corre = .6 + .4 * sin(vLocal.x * 30. - uT * 25.);
+          float corre = .6 + .4 * sin(vLocal.x * 30. - uTime * 25.);
           cor = mix(vec3(.55, .3, 1.), vec3(1., .45, .85), smoothstep(.02, .05, abs(vLocal.y))) * (.5 + fres * 1.6) + vec3(1.) * meio * corre;
         } else if (p > 3.5) cor = vec3(1., .3, .85) * (.7 + fres * 1.4);
         else if (p < 1.5) cor = vec3(.7, .45, 1.) * (.6 + fres);
@@ -106,7 +106,7 @@ function materialEspectral(relogio: { value: number }) {
 /** O contorno escuro, para a adaga se ler sobre qualquer chão (mesmo jeito chibi do herói). */
 function materialContorno() {
   const m = new T.MeshBasicMaterial({ color: "#1a0838", side: T.BackSide, transparent: true, opacity: 0.95, depthWrite: false });
-  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nattribute float aPeca;${FORMA_DA_FORCA}`).replace("#include <begin_vertex>", "vec3 transformed = comForca(position, aPeca) + normal * (.014 + .012 * aForca);"); };
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nattribute float aPart;${FORMA_DA_FORCA}`).replace("#include <begin_vertex>", "vec3 transformed = comForca(position, aPart) + normal * (.014 + .012 * aForca);"); };
   m.customProgramCacheKey = () => "contorno-adaga";
   return m;
 }

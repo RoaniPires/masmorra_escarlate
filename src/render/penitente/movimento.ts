@@ -1,29 +1,29 @@
-import { congelavel } from "../gelo-shader";
+import { makeFreezable } from "../ice-shader";
 import { MeshDepthMaterial, MeshStandardMaterial, DoubleSide, type Material, RGBADepthPacking, type Texture } from "three";
 import { ALONGAR } from "./escultura";
 
 /*
  * Todo o movimento acontece na placa de vídeo, para caberem muitos Penitentes na tela.
- * aPeca: número da peça e brilho próprio. Os números estão em escultura.ts.
+ * aPart: número da peça e brilho próprio. Os números estão em escultura.ts.
  * aEstado, um por Penitente: sorte (0 a 1), máscara aberta (0 a 1), ataque (0 a 1) e morte (0 a 1).
  * aClarao, um por Penitente: 1 logo depois de levar um tiro.
  */
 const DOBRAR = `
-attribute vec2 aPeca; attribute vec4 aEstado; attribute float aClarao; uniform float uT;
+attribute vec2 aPart; attribute vec4 aEstado; attribute float aClarao; uniform float uTime;
 varying float vBrilho, vMorte, vPeca, vClarao; varying vec3 vLocal;
 float pulso(float x, float a, float b, float c, float d) { return smoothstep(a, b, x) - smoothstep(c, d, x); }
 float sorte(float n) { return fract(sin(n * 127.1) * 43758.5); }
 float tranco(float t) { float i = floor(t); return mix(sorte(i), sorte(i + 1.), smoothstep(0., .18, fract(t))) - .5; }
 void girar(inout vec2 a, inout vec2 b, vec2 eixo, float g) { mat2 m = mat2(cos(g), sin(g), -sin(g), cos(g)); a = m * (a - eixo) + eixo; b = m * b; }
-void dobrar(inout vec3 p, inout vec3 n) {
+void bend(inout vec3 p, inout vec3 n) {
   p.y /= ${ALONGAR};
-  float id = floor(aPeca.x + .5), t = uT + aEstado.x * 20., abre = aEstado.y, atq = aEstado.z, m = aEstado.w;
-  vBrilho = aPeca.y * (1. + .35 * sin(t * 3.)) ; vMorte = m; vClarao = aClarao; vLocal = p; vPeca = id;
+  float id = floor(aPart.x + .5), t = uTime + aEstado.x * 20., abre = aEstado.y, atq = aEstado.z, m = aEstado.w;
+  vBrilho = aPart.y * (1. + .35 * sin(t * 3.)) ; vMorte = m; vClarao = aClarao; vLocal = p; vPeca = id;
   // O bote: encolhe, rasga com o braço grande, rasga com os dois finos e morde.
   float agacha = pulso(atq, 0., .13, .17, .22), g1 = pulso(atq, .17, .22, .28, .4), prep2 = pulso(atq, .24, .34, .36, .4), g2 = pulso(atq, .36, .41, .47, .56);
   float prep3 = pulso(atq, .44, .55, .58, .61), morde = pulso(atq, .57, .62, .72, 1.), feroz = pulso(atq, .02, .1, .8, 1.);
   abre = max(abre, feroz);
-  if (id > 10.5) { // rastros das garras
+  if (id > 10.5) {
     float ini = id == 11. ? .18 : id == 12. ? .37 : .58, prog = (atq - ini) / .2;
     if (SOMBRA > .5 || prog < 0. || prog > 1.) { p = vec3(0.); return; }
     vMorte = .68 + .3 * prog; vBrilho = .75; p.xz *= .85 + .35 * prog;
@@ -48,7 +48,7 @@ void dobrar(inout vec3 p, inout vec3 n) {
     vec2 a = p.yz, b = n.yz; girar(a, b, o.yz, .22 * tranco(t * 3.3 + id) * (1. - feroz) - 1.5 * arma + .75 * golpe); p.yz = a; n.yz = b;
     a = p.zx; b = n.zx; girar(a, b, o.zx, lado * (.6 * arma - .8 * golpe)); p.zx = a; n.zx = b;
   }
-  if (cabeca) { p.z += .2 * morde; p.x += .014 * sin(uT * 78. + p.y * 9.) * feroz; }
+  if (cabeca) { p.z += .2 * morde; p.x += .014 * sin(uTime * 78. + p.y * 9.) * feroz; }
   if (roupa) {
     float solto = pow(clamp(1. - p.y / 1.45, 0., 1.), 1.4), v = atan(p.x, p.z);
     p.x += sin(t * 2.3 + p.y * 4.5 + v * 2.) * .11 * solto; p.z += cos(t * 1.9 + p.y * 4. + v * 2.) * .1 * solto - .16 * solto;
@@ -98,13 +98,13 @@ export interface Relogio {
 function ligar(material: Material, relogio: Relogio, sombra: boolean): void {
   material.customProgramCacheKey = () => `penitente-${sombra}`;
   material.onBeforeCompile = (programa) => {
-    programa.uniforms["uT"] = relogio;
+    programa.uniforms["uTime"] = relogio;
     const cabecalho = `#define SOMBRA ${sombra ? "1." : "0."}\n${DOBRAR}`;
     programa.vertexShader =
       cabecalho +
       programa.vertexShader
-        .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; dobrar(pD, objectNormal);")
-        .replace("#include <begin_vertex>", `#include <begin_vertex>\n${sombra ? "vec3 nD = vec3(0., 1., 0.); dobrar(transformed, nD);" : "transformed = pD;"}`);
+        .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; bend(pD, objectNormal);")
+        .replace("#include <begin_vertex>", `#include <begin_vertex>\n${sombra ? "vec3 nD = vec3(0., 1., 0.); bend(transformed, nD);" : "transformed = pD;"}`);
     programa.fragmentShader =
       ACABAMENTO +
       programa.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${DESFAZER}`);
@@ -126,8 +126,8 @@ export function criarMateriais(relogio: Relogio, ambiente: Texture): { corpo: Me
   const corpo = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, envMap: ambiente, envMapIntensity: 0.3 });
   const sombra = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   ligar(corpo, relogio, false);
-  congelavel(corpo);
+  makeFreezable(corpo, true);
   ligar(sombra, relogio, true);
-  congelavel(sombra);
+  makeFreezable(sombra, true);
   return { corpo, sombra };
 }

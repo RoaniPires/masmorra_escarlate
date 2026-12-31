@@ -8,7 +8,7 @@ import { createChoiceScreen } from "./hud/choice-screen";
 import { createPanel } from "./hud/panel";
 import { asReadonly } from "./mundo/world";
 import { createCardArts } from "./render/cartas/card-arts";
-import { createScene } from "./render/cena";
+import { createScene } from "./render/scene";
 import { createSound } from "./render/som/sound";
 
 const target = document.querySelector<HTMLElement>("#game");

@@ -1,4 +1,4 @@
-import { congelar, haNevasca } from "../gelo-shader";
+import { chill, hasBlizzard } from "../ice-shader";
 import { InstancedBufferAttribute, InstancedMesh, MathUtils, Matrix4, Quaternion, type Scene, type Texture, Vector3 } from "three";
 import type { ReadonlyWorld } from "../../mundo/world";
 import { esculpirPenitente } from "./escultura";
@@ -18,8 +18,8 @@ const BOTE = 0.62;
 const DESCANSO = 0.45;
 
 interface Penitente {
-  gelo?: number;
-  pausa?: number;
+  ice?: number;
+  frozenAt?: number;
   x: number;
   z: number;
   /** Para onde está virado, em radianos. */
@@ -43,8 +43,8 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (world: Readonl
   const clarao = new InstancedBufferAttribute(new Float32Array(MAXIMO), 1);
   forma.setAttribute("aEstado", estado);
   forma.setAttribute("aClarao", clarao);
-  const gelo = new InstancedBufferAttribute(new Float32Array(MAXIMO * 2), 2);
-  forma.setAttribute("aGelo", gelo);
+  const ice = new InstancedBufferAttribute(new Float32Array(MAXIMO * 2), 2);
+  forma.setAttribute("aIce", ice);
 
   const malha = new InstancedMesh(forma, corpo, MAXIMO);
   malha.customDepthMaterial = sombra;
@@ -68,7 +68,7 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (world: Readonl
     malha.setMatrixAt(i, matriz);
     estado.setXYZW(i, p.sorte, aberta, Math.min(1, p.bote / BOTE), p.morte);
     clarao.setX(i, p.clarao > 0 ? 1 : 0);
-    gelo.setXY(i, p.gelo ?? 0, p.pausa ?? 0);
+    ice.setXY(i, p.ice ?? 0, p.frozenAt ?? 0);
   }
 
   return (world, dt) => {
@@ -77,7 +77,7 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (world: Readonl
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
-    const gela = haNevasca(world);
+    const gela = hasBlizzard(world);
     for (const entidade of world.with("position", "velocity", "health", "appearance")) {
       if (entidade.appearance !== "common" || i >= MAXIMO) continue;
       sumidos.delete(entidade);
@@ -92,7 +92,7 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (world: Readonl
       darBote(p, longe < PERTO, dt);
       p.clarao = health.remaining < p.vida ? CLARAO : Math.max(0, p.clarao - dt);
       p.vida = health.remaining;
-      congelar(p, gela ? (entidade.cold?.level ?? 0) : 0, relogio.value, dt);
+      chill(p, gela ? (entidade.cold?.level ?? 0) : 0, relogio.value, dt);
       pintar(i, p, 1 - smoothstep(longe, 2, 4));
       i += 1;
     }
@@ -118,7 +118,7 @@ export function criarPenitentes(cena: Scene, ambiente: Texture): (world: Readonl
     malha.instanceMatrix.needsUpdate = true;
     estado.needsUpdate = true;
     clarao.needsUpdate = true;
-    gelo.needsUpdate = true;
+    ice.needsUpdate = true;
   };
 }
 

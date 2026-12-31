@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { relevo } from "../guardiao/ruido";
+import { relief } from "../noise";
 
 /*
  * O Escaravelho Rubro: um besouro do tamanho de uma carroça, com a carapaça furta-cor da
@@ -13,7 +13,7 @@ import { relevo } from "../guardiao/ruido";
 const { clamp } = T.MathUtils;
 const C = (h: string) => new T.Color(h);
 
-/** aPeca.x: 0 carapaça, 1 carne, 2 quitina escura, 3 brilho, 5 pá, 6 borda da pá. */
+/** aPart.x: 0 carapaça, 1 carne, 2 quitina escura, 3 brilho, 5 pá, 6 borda da pá. */
 const P = { casca: 0, carne: 1, quitina: 2, brilho: 3, osso: 4, pa: 5, borda: 6 };
 /** aRegiao: 0 corpo, 1 perna, 2 cabeça e pá, 3 élitro (aLado diz qual), 4 antena. */
 const R = { corpo: 0, perna: 1, cabeca: 2, elitro: 3, antena: 4 };
@@ -29,7 +29,7 @@ function tingir(g: T.BufferGeometry, peca: number, regiao: number, tinta: Tinta,
     dados.set([peca, tinta(p, c)], i * 2); c.toArray(cores, i * 3); reg[i] = regiao; lados.set([lado, onda ? onda(p) : 0], i * 2);
   }
   g.setAttribute("color", new T.BufferAttribute(cores, 3));
-  g.setAttribute("aPeca", new T.BufferAttribute(dados, 2));
+  g.setAttribute("aPart", new T.BufferAttribute(dados, 2));
   g.setAttribute("aRegiao", new T.BufferAttribute(reg, 1));
   g.setAttribute("aLado", new T.BufferAttribute(lados, 2));
   return g;
@@ -70,12 +70,12 @@ function membro(pontos: T.Vector3[], raio: (t: number) => number, lados = 8, par
 }
 
 const casca: Tinta = (p, c) => {
-  c.lerpColors(C("#0a0506"), C("#2e1612"), clamp(0.5 + relevo(p.x * 5, p.y * 5, p.z * 5, 3) * 1.6, 0, 1));
-  c.lerp(C("#4a0a10"), clamp(relevo(p.x * 9 + 2, p.y * 9, p.z * 9, 2) * 2.5 - 0.3, 0, 0.6));
+  c.lerpColors(C("#0a0506"), C("#2e1612"), clamp(0.5 + relief(p.x * 5, p.y * 5, p.z * 5, 3) * 1.6, 0, 1));
+  c.lerp(C("#4a0a10"), clamp(relief(p.x * 9 + 2, p.y * 9, p.z * 9, 2) * 2.5 - 0.3, 0, 0.6));
   return 0;
 };
-const quitina: Tinta = (p, c) => { c.lerpColors(C("#0c0608"), C("#2a1418"), clamp(0.5 + relevo(p.x * 8, p.y * 8, p.z * 8, 2) * 1.5, 0, 1)); return 0; };
-const carne: Tinta = (p, c) => { c.lerpColors(C("#2a0408"), C("#7a1018"), clamp(0.5 + relevo(p.x * 7, p.y * 7, p.z * 7, 2) * 1.5, 0, 1)); return 0.1; };
+const quitina: Tinta = (p, c) => { c.lerpColors(C("#0c0608"), C("#2a1418"), clamp(0.5 + relief(p.x * 8, p.y * 8, p.z * 8, 2) * 1.5, 0, 1)); return 0; };
+const carne: Tinta = (p, c) => { c.lerpColors(C("#2a0408"), C("#7a1018"), clamp(0.5 + relief(p.x * 7, p.y * 7, p.z * 7, 2) * 1.5, 0, 1)); return 0.1; };
 
 /** O topo do dorso, onde as duas asas duras se encontram. */
 const COSTURA = new T.Vector3(0, 1.18, -0.25);
@@ -86,7 +86,7 @@ function corpo() {
   for (const lado of [-1, 1]) {
     // Torto: um lado maior que o outro, cheio de caroços.
     const g = bolha(new T.Vector3(0, 0.62, -0.25), new T.Vector3(lado < 0 ? 1.04 : 0.94, lado < 0 ? 0.66 : 0.58, 1.18), 40,
-      (d) => 1 - 0.012 * Math.abs(Math.sin(d.x * 26)) + 0.05 * Math.max(0, -d.z - 0.6) + relevo(d.x * 2.2 + lado, d.y * 2.2, d.z * 2.2, 3) * 0.1,
+      (d) => 1 - 0.012 * Math.abs(Math.sin(d.x * 26)) + 0.05 * Math.max(0, -d.z - 0.6) + relief(d.x * 2.2 + lado, d.y * 2.2, d.z * 2.2, 3) * 0.1,
       (d) => d.y > -0.25 && d.x * lado >= -0.001);
     lista.push(tingir(g, P.casca, R.elitro, casca, lado));
   }
@@ -105,11 +105,11 @@ function corpo() {
   for (let k = 0; k < 22; k++) {
     d.set(sorte(k) * 2 - 1, 0.25 + sorte(k + 50) * 0.75, sorte(k + 99) * 2 - 1.2).normalize();
     const lado = d.x < 0 ? -1 : 1;
-    const raio = 1 + relevo(d.x * 2.2 + lado, d.y * 2.2, d.z * 2.2, 3) * 0.1;
+    const raio = 1 + relief(d.x * 2.2 + lado, d.y * 2.2, d.z * 2.2, 3) * 0.1;
     const ponto = new T.Vector3(d.x * raio * (lado < 0 ? 1.04 : 0.94), d.y * raio * (lado < 0 ? 0.66 : 0.58), d.z * raio * 1.18).add(centro);
     if (k < 8) {
       const r = 0.1 + sorte(k + 7) * 0.1;
-      lista.push(tingir(bolha(ponto, new T.Vector3(r, r * 0.8, r), 10, (q) => 1 + relevo(q.x * 3 + k, q.y * 3, q.z * 3, 1) * 0.25), P.carne, R.corpo, carne));
+      lista.push(tingir(bolha(ponto, new T.Vector3(r, r * 0.8, r), 10, (q) => 1 + relief(q.x * 3 + k, q.y * 3, q.z * 3, 1) * 0.25), P.carne, R.corpo, carne));
     } else {
       const r = 0.035 + sorte(k + 3) * 0.05, olhar = d.clone().add(new T.Vector3(sorte(k + 5) - 0.5, 0, sorte(k + 6) - 0.5)).normalize();
       lista.push(tingir(bolha(ponto, new T.Vector3(r * 1.5, r * 1.3, r * 1.5), 6, () => 1), P.carne, R.corpo, carne));
@@ -186,12 +186,12 @@ export function esculpirEscudo() {
   const U = 64, V = 20, pos: number[] = [], idx: number[] = [];
   const ponto = (u: number, v: number, folga: number) => {
     // u de -1 a 1 em volta do leque; v de 0 (base) a 1 (borda).
-    const a = u * 1.25, dente = v > 0.999 ? 0.07 * Math.max(0, Math.sin(u * 22 * Math.PI)) - 0.12 * Math.max(0, relevo(u * 4, 1, 0, 2) * 3 - 0.3) : 0;
+    const a = u * 1.25, dente = v > 0.999 ? 0.07 * Math.max(0, Math.sin(u * 22 * Math.PI)) - 0.12 * Math.max(0, relief(u * 4, 1, 0, 2) * 3 - 0.3) : 0;
     const r = v * (1 + dente) + folga;
     const x = Math.sin(a) * r * largura / 2, y = (Math.cos(a) * r) * altura - 0.1;
     // Côncava como uma colher, e inclinada para trás.
     // Sulcos que saem do meio, e a borda roída, desigual.
-    const z = -0.25 * (x * x + (y * 0.6) ** 2) - y * 0.35 + 0.03 * Math.sin(u * 14) * v + relevo(x * 3, y * 3, 0, 2) * 0.05;
+    const z = -0.25 * (x * x + (y * 0.6) ** 2) - y * 0.35 + 0.03 * Math.sin(u * 14) * v + relief(x * 3, y * 3, 0, 2) * 0.05;
     return new T.Vector3(x, y + centro.y - 0.35, z + centro.z);
   };
   for (const face of [0, 1]) {
@@ -205,15 +205,15 @@ export function esculpirEscudo() {
     }
   }
   const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  lista.push(tingir(g, P.pa, R.cabeca, (p, c) => { casca(p, c); c.lerp(C("#5a1a12"), clamp(relevo(p.x * 6, p.y * 6, 1, 2) * 2, 0, 0.5)); return 0; }));
+  lista.push(tingir(g, P.pa, R.cabeca, (p, c) => { casca(p, c); c.lerp(C("#5a1a12"), clamp(relief(p.x * 6, p.y * 6, 1, 2) * 2, 0, 0.5)); return 0; }));
   // O olho enorme no meio da pá, sem pálpebra, molhado, com a carne em volta.
   const meio = ponto(0, 0.42, 0).add(new T.Vector3(0, 0, 0.06)), frente = new T.Vector3(0, -0.25, 1).normalize();
-  lista.push(tingir(bolha(meio.clone().add(new T.Vector3(0, 0, -0.04)), new T.Vector3(0.3, 0.22, 0.12), 14, (q) => 1 + relevo(q.x * 4, q.y * 4, q.z * 4, 1) * 0.2), P.carne, R.cabeca, carne));
+  lista.push(tingir(bolha(meio.clone().add(new T.Vector3(0, 0, -0.04)), new T.Vector3(0.3, 0.22, 0.12), 14, (q) => 1 + relief(q.x * 4, q.y * 4, q.z * 4, 1) * 0.2), P.carne, R.cabeca, carne));
   lista.push(tingir(new T.SphereGeometry(0.19, 36, 24).scale(1, 0.85, 0.75).translate(meio.x, meio.y, meio.z + 0.04), P.brilho, R.cabeca, (p, c) => {
     const q = p.clone().sub(meio).normalize(), f = q.dot(frente), x = Math.abs(q.x);
     if (f > 0.8 && x < 0.08 + (f - 0.8) * 0.3) { c.set("#050000"); return 0; }
     if (f > 0.6) { c.lerpColors(C("#ff6a1a"), C("#8a0808"), 1 - clamp((f - 0.6) / 0.35, 0, 1)); return 1.1; }
-    c.lerpColors(C("#a88a78"), C("#5a1010"), clamp(-f + 0.5 + relevo(p.x * 20, p.y * 20, p.z * 20, 1), 0, 1)); return 0;
+    c.lerpColors(C("#a88a78"), C("#5a1010"), clamp(-f + 0.5 + relief(p.x * 20, p.y * 20, p.z * 20, 1), 0, 1)); return 0;
   }));
   // A borda grossa, de quitina escura, seguindo o serrilhado.
   const aro: T.Vector3[] = [];
@@ -224,12 +224,12 @@ export function esculpirEscudo() {
 }
 
 const DOBRAR = `
-attribute vec2 aPeca, aLado; attribute float aRegiao, aMorte; attribute vec4 aEstado, aEscudo; uniform float uT;
+attribute vec2 aPart, aLado; attribute float aRegiao, aMorte; attribute vec4 aEstado, aEscudo; uniform float uTime;
 varying float vBrilho, vPeca, vFerido, vClarao, vQuebra, vAbre, vMorte; varying vec3 vLocal; varying vec2 vImpacto;
-void dobrar(inout vec3 p, inout vec3 n) {
-  float reg = floor(aRegiao + .5), t = uT + aEstado.x * 20., anda = aEstado.y, empurra = aEstado.z, ferido = aEstado.w;
-  vPeca = floor(aPeca.x + .5); vLocal = p; vFerido = ferido; vClarao = aEscudo.x; vQuebra = aEscudo.y; vImpacto = aEscudo.zw;
-  vBrilho = aPeca.y * (1. + .35 * sin(t * 3. + p.x * 5.));
+void bend(inout vec3 p, inout vec3 n) {
+  float reg = floor(aRegiao + .5), t = uTime + aEstado.x * 20., anda = aEstado.y, empurra = aEstado.z, ferido = aEstado.w;
+  vPeca = floor(aPart.x + .5); vLocal = p; vFerido = ferido; vClarao = aEscudo.x; vQuebra = aEscudo.y; vImpacto = aEscudo.zw;
+  vBrilho = aPart.y * (1. + .35 * sin(t * 3. + p.x * 5.));
   float e = sin(clamp(empurra, 0., 1.) * 3.1416);
   // O passo acompanha a rapidez: cada ciclo avança 0,7 casa (1,8 casa/s sadio, 1 ferido).
   float passo = t * (16.2 - 7.2 * ferido);
@@ -285,7 +285,7 @@ void dobrar(inout vec3 p, inout vec3 n) {
 
 const ACABAMENTO = `
 varying float vBrilho, vPeca, vFerido, vClarao, vQuebra, vAbre, vMorte; varying vec3 vLocal; varying vec2 vImpacto;
-uniform float uT;
+uniform float uTime;
 float s3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float grao3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(mix(s3(i), s3(i + vec3(1,0,0)), f.x), mix(s3(i + vec3(0,1,0)), s3(i + vec3(1,1,0)), f.x), f.y),
@@ -303,11 +303,11 @@ export interface Relogio { value: number }
 function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string, escudo: boolean): void {
   m.customProgramCacheKey = () => chave;
   m.onBeforeCompile = (s) => {
-    s.uniforms["uT"] = relogio;
+    s.uniforms["uTime"] = relogio;
     const def = escudo ? "#define ESCUDO_\n" : "";
     s.vertexShader = def + DOBRAR + s.vertexShader
-      .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; dobrar(pD, objectNormal);")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (sombra ? "vec3 nD = vec3(0., 1., 0.); dobrar(transformed, nD);" : "transformed = pD;"));
+      .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; bend(pD, objectNormal);")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (sombra ? "vec3 nD = vec3(0., 1., 0.); bend(transformed, nD);" : "transformed = pD;"));
     s.fragmentShader = def + ACABAMENTO + s.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
       // A peça vem interpolada: arredonda antes de comparar.
       float pc_ = floor(vPeca + .5);
@@ -345,7 +345,7 @@ function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string, 
           totalEmissiveRadiance += vec3(1., .2, .08) * costura_ * (.5 + 4. * vAbre);
           // Ferido: a carapaça racha e as rachaduras queimam.
           float racha_ = pow(1. - abs(grao3(vLocal * 4.5) * 2. - 1.), 22.);
-          totalEmissiveRadiance += vec3(1., .18, .04) * racha_ * (.12 + vFerido * 2.) * (.8 + .2 * sin(uT * 3. + vLocal.z * 4.));
+          totalEmissiveRadiance += vec3(1., .18, .04) * racha_ * (.12 + vFerido * 2.) * (.8 + .2 * sin(uTime * 3. + vLocal.z * 4.));
         }
         if (pc_ == 5.) {
           float racha2_ = pow(1. - abs(grao3(vLocal * 5.) * 2. - 1.), 26.);

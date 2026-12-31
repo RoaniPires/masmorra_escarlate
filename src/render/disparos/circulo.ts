@@ -70,12 +70,12 @@ function lote(cena: Scene, forma: BufferGeometry) {
 
 export function criarCirculo(cena: Scene, brilho: Particulas) {
   const joias = lote(cena, joia()), adagas = lote(cena, adaguinha());
-  const u = { uT: { value: 0 }, uCor: { value: new Color() }, uSombra: { value: new Color() }, uLuz: { value: new Color() }, uLados: { value: 3 } };
+  const u = { uTime: { value: 0 }, uCor: { value: new Color() }, uSombra: { value: new Color() }, uLuz: { value: new Color() }, uLados: { value: 3 } };
   const circulo = new Mesh(new PlaneGeometry(3.6, 3.6).rotateX(-Math.PI / 2), new ShaderMaterial({
     transparent: true, depthWrite: false,
     uniforms: u,
     vertexShader: `varying vec2 vP; void main() { vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `varying vec2 vP; uniform float uT, uLados; uniform vec3 uCor, uSombra, uLuz;
+    fragmentShader: `varying vec2 vP; uniform float uTime, uLados; uniform vec3 uCor, uSombra, uLuz;
       float anel(float r, float raio, float g) { return 1. - smoothstep(g, g + .018, abs(r - raio)); }
       vec2 gira(vec2 p, float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c) * p; }
       float seg(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0., 1.)); }
@@ -85,14 +85,14 @@ export function criarCirculo(cena: Scene, brilho: Particulas) {
         float r = length(vP), t = 0.;
         t = max(anel(r, 1.5, .012), anel(r, 1.2, .008));
         // Runas: tracinhos sorteados em vinte e quatro casas, entre os dois aros.
-        vec2 g = gira(vP, uT * .45); float casa = (atan(g.y, g.x) + 3.14159) / 6.28318 * 24., k = floor(casa);
+        vec2 g = gira(vP, uTime * .45); float casa = (atan(g.y, g.x) + 3.14159) / 6.28318 * 24., k = floor(casa);
         vec2 c = vec2((fract(casa) - .5) * .36, r - 1.35);
         float d = seg(c, vec2(-.06 * sorteio(k), -.08), vec2(.06, .08 * (sorteio(k + 3.) * 2. - 1.)));
         d = min(d, seg(c, vec2(.0, -.08), vec2(0., .08)));
         d = min(d, seg(c, vec2(-.06, .08 * (sorteio(k + 7.) * 2. - 1.)), vec2(.05, .07)));
         t = max(t, (1. - smoothstep(.008, .026, d)) * .9);
         // A estrela de dentro gira ao contrário; ganha pontas com a força.
-        vec2 e = gira(vP, -uT * .6);
+        vec2 e = gira(vP, -uTime * .6);
         float p = min(poligono(e, uLados, 1.2), poligono(gira(e, 3.14159 / uLados), uLados, 1.2));
         t = max(t, (1. - smoothstep(.006, .026, p)) * step(r, 1.21) * .75);
         float faixa = smoothstep(1.16, 1.22, r) * (1. - smoothstep(1.48, 1.54, r));
@@ -122,7 +122,7 @@ export function criarCirculo(cena: Scene, brilho: Particulas) {
       const paleta = adaga ? DA_ADAGA : DA_ESTRELA, cores = paleta[forca] ?? paleta[0];
       circulo.visible = true;
       circulo.position.set(centro.x, 0.06, centro.z);
-      u.uT.value = t;
+      u.uTime.value = t;
       // Com o Golpe forte, a estrela do meio ganha pontas.
       u.uLados.value = 3 + Math.floor(forca / 2);
       u.uSombra.value.set(cores[0]);

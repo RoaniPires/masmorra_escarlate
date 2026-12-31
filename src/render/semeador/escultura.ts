@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { relevo } from "../guardiao/ruido";
+import { relief } from "../noise";
 import { entre, type Marca } from "../guardiao/tempo";
 
 /*
@@ -13,7 +13,7 @@ const { clamp } = T.MathUtils;
 const C = (h: string) => new T.Color(h);
 const morro = (d: number, l: number) => Math.exp(-((d / l) ** 2));
 
-/** aPeca.x: 0 bolsa, 1 placas de osso, 2 chaminé, 3 boca acesa da chaminé, 4 filamentos, 5 olhos. aPeca.y: brilho próprio. */
+/** aPart.x: 0 bolsa, 1 placas de osso, 2 chaminé, 3 boca acesa da chaminé, 4 filamentos, 5 olhos. aPart.y: brilho próprio. */
 const P = { bolsa: 0, placa: 1, chamine: 2, boca: 3, filamento: 4, olho: 5 };
 type Tinta = (p: T.Vector3, c: T.Color, i: number) => number;
 
@@ -26,7 +26,7 @@ function tingir(g: T.BufferGeometry, peca: number, tinta: Tinta, ondula?: (p: T.
     c.toArray(cores, i * 3); dados.set([peca, b], i * 2); onda[i] = ondula ? ondula(p) : 0;
   }
   g.setAttribute("color", new T.BufferAttribute(cores, 3));
-  g.setAttribute("aPeca", new T.BufferAttribute(dados, 2));
+  g.setAttribute("aPart", new T.BufferAttribute(dados, 2));
   g.setAttribute("aOnda", new T.BufferAttribute(onda, 1));
   g.deleteAttribute("uv");
   return g;
@@ -49,15 +49,15 @@ function bolsa() {
     const a = Math.atan2(p.x, p.z), s = Math.sin(a), c = Math.cos(a);
     // Gomos como numa cabaça, caroços e uma costura funda na frente; o lábio de baixo dobra para fora.
     const gomo = Math.abs(Math.sin(a * 3 + 0.3 * Math.sin(p.y * 3))) ** 0.6;
-    const k = 1 + relevo(s * 1.4, p.y * 1.4, c * 1.4, 3) * 0.12 + (gomo - 0.6) * 0.08 * clamp((p.y - 0.7) * 2, 0, 1) - 0.06 * morro(a, 0.07) * morro(p.y - 1.1, 0.35);
-    pos.setXYZ(i, p.x * k, p.y + relevo(s * 3, p.y * 3, c * 3, 2) * 0.025, p.z * k + curva(p.y));
+    const k = 1 + relief(s * 1.4, p.y * 1.4, c * 1.4, 3) * 0.12 + (gomo - 0.6) * 0.08 * clamp((p.y - 0.7) * 2, 0, 1) - 0.06 * morro(a, 0.07) * morro(p.y - 1.1, 0.35);
+    pos.setXYZ(i, p.x * k, p.y + relief(s * 3, p.y * 3, c * 3, 2) * 0.025, p.z * k + curva(p.y));
   }
   g.computeVertexNormals();
   return tingir(g, P.bolsa, (q, cor) => {
     const a = Math.atan2(q.x, q.z), s = Math.sin(a), c = Math.cos(a);
     // As veias vêm no shader, ponto a ponto; aqui só a cor de fundo, carne escura e barriga mais clara.
     const barriga = morro(q.y - 1.05, 0.3) * clamp(c, 0, 1);
-    cor.lerpColors(C("#120204"), C("#3a0810"), clamp(0.5 + relevo(s * 3, q.y * 3, c * 3, 3) * 1.3, 0, 1));
+    cor.lerpColors(C("#120204"), C("#3a0810"), clamp(0.5 + relief(s * 3, q.y * 3, c * 3, 3) * 1.3, 0, 1));
     cor.lerp(C("#6a1822"), barriga * 0.5);
     if (q.y < 0.64) cor.lerp(C("#0c0103"), 0.75);
     return 0;
@@ -76,7 +76,7 @@ function placas() {
     g.computeVertexNormals();
     g.rotateX(-0.4 - i * 0.05).translate(0, y, -r + curva(y));
     return tingir(g, P.placa, (p, cor) => {
-      cor.lerpColors(C("#5a4a38"), C("#d2c3a8"), clamp(0.6 + relevo(p.x * 12, p.y * 12, p.z * 12, 2) * 1.5, 0, 1));
+      cor.lerpColors(C("#5a4a38"), C("#d2c3a8"), clamp(0.6 + relief(p.x * 12, p.y * 12, p.z * 12, 2) * 1.5, 0, 1));
       return 0;
     });
   });
@@ -96,7 +96,7 @@ function chamine() {
   const ajeitar = (g: T.BufferGeometry) => { g.rotateX(INCLINA); g.translate(BASE_DA_CHAMINE.x, BASE_DA_CHAMINE.y, BASE_DA_CHAMINE.z); return g; };
   const osso = tingir(ajeitar(new T.LatheGeometry(fora, 28)), P.chamine, (p, cor) => {
     const gomo = Math.max(0, Math.sin((p.y - 1.7) * 34));
-    cor.lerpColors(C("#3a2c20"), C("#bfae8e"), clamp(0.35 + gomo * 0.55 + relevo(p.x * 10, p.y * 10, p.z * 10, 2), 0, 1));
+    cor.lerpColors(C("#3a2c20"), C("#bfae8e"), clamp(0.35 + gomo * 0.55 + relief(p.x * 10, p.y * 10, p.z * 10, 2), 0, 1));
     return 0;
   });
   const boca = tingir(ajeitar(new T.LatheGeometry(dentro, 20)), P.boca, (p, cor) => {
@@ -111,7 +111,7 @@ function chamine() {
     return tingir(ajeitar(g), P.chamine, (_p, cor) => { cor.set("#d8c9ad"); return 0; });
   });
   const colar = new T.TorusGeometry(0.23, 0.06, 8, 20); colar.rotateX(Math.PI / 2).translate(0, 0.04, 0);
-  const anel = tingir(ajeitar(colar), P.chamine, (p, cor) => { cor.lerpColors(C("#3a2a1e"), C("#a8967a"), clamp(0.5 + relevo(p.x * 14, p.y * 14, p.z * 14, 2) * 1.5, 0, 1)); return 0; });
+  const anel = tingir(ajeitar(colar), P.chamine, (p, cor) => { cor.lerpColors(C("#3a2a1e"), C("#a8967a"), clamp(0.5 + relief(p.x * 14, p.y * 14, p.z * 14, 2) * 1.5, 0, 1)); return 0; });
   return [osso, boca, anel, ...espinhos];
 }
 

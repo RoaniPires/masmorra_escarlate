@@ -1,5 +1,5 @@
 import { CanvasTexture, MathUtils, RepeatWrapping, SRGBColorSpace, type Texture } from "three";
-import { relevo, ruido } from "./ruido";
+import { relief, noise } from "../noise";
 
 const { smoothstep: suave, lerp, clamp } = MathUtils;
 
@@ -42,7 +42,7 @@ export function pintarOlho(): { cor: Texture; brilho: Texture } {
 
 function iris(longe: number, x: number, y: number): Ponto {
   const t = longe / IRIS;
-  const fibra = 0.75 + relevo(x * 16, y * 16, longe * 4, 3) * 1.3;
+  const fibra = 0.75 + relief(x * 16, y * 16, longe * 4, 3) * 1.3;
   const calor = suave(1 - t, 0.1, 0.75);
   const contorno = 1 - suave(t, 0.82, 1) * 0.9;
   const pupila = suave(((longe * x) / 0.1) ** 2 + ((longe * y) / 0.44) ** 2, 0.85, 1.25);
@@ -60,9 +60,9 @@ function branco(longe: number, volta: number, altura: number): Ponto {
   const x = Math.sin(longe) * volta;
   const y = Math.sin(longe) * altura;
   const z = Math.cos(longe);
-  const torcida = relevo(x * 3, y * 3, z * 3, 2) * 2;
-  const grossa = (1 - Math.abs(ruido(x * 4 + torcida, y * 4 + torcida, z * 4))) ** 14;
-  const fina = (1 - Math.abs(ruido(x * 9 - torcida, y * 9, z * 9 + torcida))) ** 16 * 0.7;
+  const torcida = relief(x * 3, y * 3, z * 3, 2) * 2;
+  const grossa = (1 - Math.abs(noise(x * 4 + torcida, y * 4 + torcida, z * 4))) ** 14;
+  const fina = (1 - Math.abs(noise(x * 9 - torcida, y * 9, z * 9 + torcida))) ** 16 * 0.7;
   const veia = clamp((grossa + fina) * suave(longe, IRIS, 1.1), 0, 1);
   const sujo = suave(longe, 0.7, 1.5);
   const borda = suave(longe, IRIS, IRIS + 0.07);

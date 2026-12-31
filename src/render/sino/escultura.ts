@@ -1,6 +1,6 @@
 import { BufferAttribute, type BufferGeometry, CatmullRomCurve3, Color, LatheGeometry, MathUtils, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { relevo, ruido } from "../guardiao/ruido";
+import { relief, noise } from "../noise";
 import { entre, type Marca } from "../guardiao/tempo";
 
 const { clamp, smoothstep: suave } = MathUtils;
@@ -28,7 +28,7 @@ function tingir(forma: BufferGeometry, peca: number, tinta: Tinta): BufferGeomet
     dados.set([peca, brilho], i * 2);
   }
   forma.setAttribute("color", new BufferAttribute(cores, 3));
-  forma.setAttribute("aPeca", new BufferAttribute(dados, 2));
+  forma.setAttribute("aPart", new BufferAttribute(dados, 2));
   forma.deleteAttribute("uv");
   return forma;
 }
@@ -58,7 +58,7 @@ function esculpirSino(): BufferGeometry {
   for (let i = 0; i < pontos.count; i++) {
     p.fromBufferAttribute(pontos, i);
     const volta = Math.atan2(p.x, p.z);
-    const amassado = 1 - 0.07 * morro(volta - 0.9, 0.3) * morro(p.y - 0.35, 0.25) + relevo(Math.sin(volta) * 2, p.y * 2, Math.cos(volta) * 2, 2) * 0.03;
+    const amassado = 1 - 0.07 * morro(volta - 0.9, 0.3) * morro(p.y - 0.35, 0.25) + relief(Math.sin(volta) * 2, p.y * 2, Math.cos(volta) * 2, 2) * 0.03;
     const torto = p.y < 0.05 ? 0.03 * Math.sin(volta) : 0;
     pontos.setXYZ(i, p.x * amassado, p.y + BASE + torto, p.z * amassado);
   }
@@ -74,11 +74,11 @@ function esculpirSino(): BufferGeometry {
     const s = Math.sin(volta);
     const c = Math.cos(volta);
     // A corrosão vermelha da Tormenta sobe da boca.
-    const ferrugem = suave(relevo(s * 2.5, y * 2.5, c * 2.5, 4) + (0.75 - y) * 0.35, 0.05, 0.35);
-    cor.lerpColors(new Color("#3a2612"), new Color("#8a6232"), clamp(0.4 + relevo(s * 6, y * 6, c * 6, 3) * 1.4, 0, 1));
+    const ferrugem = suave(relief(s * 2.5, y * 2.5, c * 2.5, 4) + (0.75 - y) * 0.35, 0.05, 0.35);
+    cor.lerpColors(new Color("#3a2612"), new Color("#8a6232"), clamp(0.4 + relief(s * 6, y * 6, c * 6, 3) * 1.4, 0, 1));
     cor.lerp(new Color("#2a2a1c"), clamp(morro(y - 0.16, 0.05) + morro(y - 0.98, 0.06), 0, 0.5));
     cor.lerp(new Color("#22040a"), ferrugem * 0.95);
-    const veia = (1 - Math.abs(ruido(s * 5, y * 5, c * 5))) ** 26 * ferrugem;
+    const veia = (1 - Math.abs(noise(s * 5, y * 5, c * 5))) ** 26 * ferrugem;
     cor.lerp(new Color("#8a0e1c"), veia * 0.8);
     return veia * 0.35;
   });
@@ -90,7 +90,7 @@ function esculpirAlcas(): BufferGeometry[] {
     const alca = new TorusGeometry(0.17, 0.045, 6, 14, Math.PI * (inteira ? 1 : 0.6));
     alca.rotateY(giro).rotateZ(inclina * 0.3).translate(0, BASE + 1.36, 0);
     return tingir(alca, PECA.alca, (p, cor) => {
-      cor.lerpColors(new Color("#3a2410"), new Color("#9a6a34"), clamp(0.5 + relevo(p.x * 12, p.y * 12, p.z * 12, 2) * 1.5, 0, 1));
+      cor.lerpColors(new Color("#3a2410"), new Color("#9a6a34"), clamp(0.5 + relief(p.x * 12, p.y * 12, p.z * 12, 2) * 1.5, 0, 1));
       return 0;
     });
   });
@@ -117,7 +117,7 @@ function esculpirCarne(): BufferGeometry {
   const dobras: number[] = [];
   for (let i = 0; i < pontos.count; i++) {
     d.fromBufferAttribute(pontos, i).normalize();
-    const caroco = relevo(d.x * 2.2, d.y * 2.2, d.z * 2.2, 4);
+    const caroco = relief(d.x * 2.2, d.y * 2.2, d.z * 2.2, 4);
     const dobra = Math.sin(d.y * 20 + caroco * 8) * 0.02;
     dobras.push(caroco + dobra * 3);
     const r = 1 + caroco * 0.3 + dobra;
@@ -127,7 +127,7 @@ function esculpirCarne(): BufferGeometry {
   }
   carne.computeVertexNormals();
   return tingir(carne, PECA.carne, (p, cor, i) => {
-    const veia = (1 - Math.abs(ruido(p.x * 7, p.y * 7, p.z * 7))) ** 12;
+    const veia = (1 - Math.abs(noise(p.x * 7, p.y * 7, p.z * 7))) ** 12;
     cor.lerpColors(new Color("#120104"), new Color("#6e1420"), clamp(0.5 + (dobras[i] ?? 0) * 1.6, 0, 1)).lerp(new Color("#d0283a"), veia * 0.6);
     return veia * 0.5 + (p.y < 0.06 ? 0.15 : 0);
   });

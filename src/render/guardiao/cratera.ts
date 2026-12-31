@@ -2,7 +2,7 @@ import {
   CanvasTexture, Color, DodecahedronGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   PlaneGeometry, PointLight, Quaternion, ShaderMaterial, Vector3, Euler,
 } from "three";
-import { criarSorteio } from "./ruido";
+import { createRandom } from "../noise";
 
 /** Lado do desenho no chão, em casas. O buraco ocupa pouco mais de um terço. */
 const LADO = 10;
@@ -70,7 +70,7 @@ export function criarCratera(): Cratera {
 
 /** Pedaços de laje levantados em volta do buraco. */
 function empilharPedras(): InstancedMesh {
-  const random = criarSorteio(23);
+  const random = createRandom(23);
   const quantas = 24;
   const pedras = new InstancedMesh(
     new DodecahedronGeometry(0.5, 0),
@@ -97,7 +97,7 @@ function empilharPedras(): InstancedMesh {
 
 /** Rachaduras que saem do centro, entortam e se dividem. */
 function desenharRachaduras(): CanvasTexture {
-  const random = criarSorteio(11);
+  const random = createRandom(11);
   const lado = 512;
   const tela = document.createElement("canvas");
   tela.width = lado;

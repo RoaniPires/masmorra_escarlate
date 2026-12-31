@@ -1,20 +1,20 @@
-import { congelavel } from "../gelo-shader";
+import { makeFreezable } from "../ice-shader";
 import { DoubleSide, type Material, MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking } from "three";
 import { BOCA } from "./escultura";
 
 /*
  * Todo o movimento acontece na placa de vídeo, para caberem muitos Querubins na tela.
- * aPeca: número da peça e brilho próprio. Os números estão em escultura.ts.
+ * aPart: número da peça e brilho próprio. Os números estão em escultura.ts.
  * aEstado, um por Querubim: sorte (0 a 1), mergulho (0 a 1), morte (0 a 1) e um valor sem uso.
  * aClarao, um por Querubim: 1 logo depois de levar um tiro.
  */
 const DOBRAR = `
-attribute vec2 aPeca; attribute vec4 aEstado; attribute float aClarao; uniform float uT;
+attribute vec2 aPart; attribute vec4 aEstado; attribute float aClarao; uniform float uTime;
 varying float vBrilho, vMorte, vPeca, vClarao; varying vec3 vLocal;
 void girar(inout vec2 a, inout vec2 b, vec2 eixo, float g) { mat2 m = mat2(cos(g), sin(g), -sin(g), cos(g)); a = m * (a - eixo) + eixo; b = m * b; }
-void dobrar(inout vec3 p, inout vec3 n) {
-  float id = floor(aPeca.x + .5), t = uT + aEstado.x * 20., atq = aEstado.y, m = aEstado.z;
-  vPeca = id; vLocal = p; vMorte = m; vClarao = aClarao; vBrilho = aPeca.y * (1. + .35 * sin(t * 5.));
+void bend(inout vec3 p, inout vec3 n) {
+  float id = floor(aPart.x + .5), t = uTime + aEstado.x * 20., atq = aEstado.y, m = aEstado.z;
+  vPeca = id; vLocal = p; vMorte = m; vClarao = aClarao; vBrilho = aPart.y * (1. + .35 * sin(t * 5.));
   // O mergulho: recua, abre a boca além do normal e se joga.
   float recua = smoothstep(0., .18, atq) - smoothstep(.18, .3, atq), bote = smoothstep(.15, .32, atq) - smoothstep(.6, 1., atq);
   if (id < 2.5) vBrilho *= 1. + (recua + bote) * 2.5;
@@ -65,12 +65,12 @@ export interface Relogio {
 function ligar(material: Material, relogio: Relogio, sombra: boolean, chave: string): void {
   material.customProgramCacheKey = () => chave;
   material.onBeforeCompile = (programa) => {
-    programa.uniforms["uT"] = relogio;
+    programa.uniforms["uTime"] = relogio;
     programa.vertexShader =
       DOBRAR +
       programa.vertexShader
-        .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; dobrar(pD, objectNormal);")
-        .replace("#include <begin_vertex>", `#include <begin_vertex>\n${sombra ? "vec3 nD = vec3(0., 1., 0.); dobrar(transformed, nD);" : "transformed = pD;"}`);
+        .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; bend(pD, objectNormal);")
+        .replace("#include <begin_vertex>", `#include <begin_vertex>\n${sombra ? "vec3 nD = vec3(0., 1., 0.); bend(transformed, nD);" : "transformed = pD;"}`);
     programa.fragmentShader =
       ACABAMENTO +
       programa.fragmentShader.replace(
@@ -111,12 +111,12 @@ export function criarMateriais(relogio: Relogio): Materiais {
   const sombraDoCorpo = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   const sombraDasAsas = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   ligar(corpo, relogio, false, "querubim-corpo");
-  congelavel(corpo);
+  makeFreezable(corpo);
   ligar(asas, relogio, false, "querubim-asas");
-  congelavel(asas);
+  makeFreezable(asas);
   ligar(sombraDoCorpo, relogio, true, "querubim-sombra-corpo");
-  congelavel(sombraDoCorpo);
+  makeFreezable(sombraDoCorpo);
   ligar(sombraDasAsas, relogio, true, "querubim-sombra-asas");
-  congelavel(sombraDasAsas);
+  makeFreezable(sombraDasAsas);
   return { corpo, asas, sombraDoCorpo, sombraDasAsas };
 }
