@@ -69,9 +69,11 @@ function pisouNumaPoca(mundo: Mundo, lugar: Posicao): boolean {
 }
 
 function temInimigoEncostado(mundo: Mundo, lugar: Posicao): boolean {
-  for (const { posicao, raio, aguaViva, pa } of mundo.with("persegue", "posicao", "raio")) {
+  for (const { posicao, raio, aguaViva, pa, paralisado, chefe } of mundo.with("persegue", "posicao", "raio")) {
     // A água-viva não fere no toque: o perigo dela é o veneno. O escaravelho com a pá só empurra.
     if (aguaViva || pa) continue;
+    // Paralisado ou congelado, o monstro não ataca. O chefe é perigoso sempre.
+    if (paralisado && !chefe) continue;
     if (Math.hypot(posicao.x - lugar.x, posicao.z - lugar.z) <= FOLGA + raio) return true;
   }
   return false;

@@ -35,7 +35,7 @@ export function sistemaEsfriarNaNevasca(mundo: Mundo, { dt, sortear }: Quadro): 
   if (nevasca.arma.falta > 1e-9) return;
   nevasca.arma.falta += PULSO.tique;
   for (const inimigo of [...mundo.with("persegue", "posicao", "raio")]) {
-    if (naNevasca(nevasca.posicao, inimigo.posicao, inimigo.raio, raioDaNevasca)) ferirInimigo(mundo, inimigo, PULSO.dano * PULSO.tique, sortear);
+    if (naNevasca(nevasca.posicao, inimigo.posicao, inimigo.raio, raioDaNevasca)) ferirInimigo(mundo, inimigo, PULSO.dano * (nevasca.arma.dano ?? 1) * PULSO.tique, sortear);
   }
 }
 

@@ -5,13 +5,13 @@
  */
 export const PULSO = {
   /** Casas do centro da arcanista até a borda da nevasca. */
-  raio: 3,
+  raio: 3.5,
   /** Segundos seguidos dentro da nevasca até congelar. */
-  ateCongelar: 2,
+  ateCongelar: 1.2,
   /** Segundos fora da nevasca para descongelar de todo. */
   degelo: 2,
-  /** Vida por segundo que a nevasca tira de quem está dentro: uma estrela por segundo. */
-  dano: 1,
+  /** Vida por segundo que a nevasca tira de quem está dentro: uma estrela e meia por segundo. */
+  dano: 1.5,
   /** De quanto em quanto tempo o dano é cobrado, em segundos. */
   tique: 0.5,
   /** Cartas de melhoria: Nevasca maior aumenta o raio; Frio cortante encurta o tempo até congelar. */
