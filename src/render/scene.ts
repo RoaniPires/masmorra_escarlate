@@ -16,14 +16,14 @@ import { createShots } from "./disparos/shots";
 import { createParticles } from "./disparos/particles";
 import { createShards } from "./shards";
 import { criarGuardiao } from "./guardiao/guardiao";
-import { criarPenitentes } from "./penitente/penitentes";
-import { criarQuerubins } from "./querubim/querubins";
-import { criarBolotas } from "./semeador/bolotas";
-import { criarSemeadores } from "./semeador/semeadores";
-import { criarEscaravelhos } from "./escaravelho/escaravelhos";
+import { createPenitents } from "./penitente/penitents";
+import { createCherubs } from "./querubim/cherubs";
+import { createBlobs } from "./semeador/blobs";
+import { createSowers } from "./semeador/sowers";
+import { createScarabs } from "./escaravelho/scarabs";
 import { criarLorde } from "./lorde/lorde";
-import { criarSinos } from "./sino/sinos";
-import { criarVivas } from "./viva/vivas";
+import { createBells } from "./sino/bells";
+import { createJellyfish } from "./viva/jellyfish";
 import { createCameraShake } from "./camera-shake";
 import { createContactShadows } from "./contact-shadows";
 import { createBlizzard } from "./blizzard";
@@ -129,17 +129,17 @@ export function createScene(target: HTMLElement): Draw {
     createCleansing(cleansing, sky, sun, background),
     createContactShadows(scene),
     shards.draw,
-    criarPenitentes(scene, environment),
-    criarQuerubins(scene),
-    criarSinos(scene, environment),
-    criarSemeadores(scene, environment),
+    createPenitents(scene, environment),
+    createCherubs(scene),
+    createBells(scene, environment),
+    createSowers(scene, environment),
     createArcanist(scene, renderer, environment),
     createShots(scene, environment, glow, smoke),
     createGems(scene, environment, glow),
     criarCoracaoCaido(scene, environment, glow),
-    criarBolotas(scene, glow, smoke),
-    criarVivas(scene, environment, glow, smoke),
-    criarEscaravelhos(scene, environment, glow),
+    createBlobs(scene, glow, smoke),
+    createJellyfish(scene, environment, glow, smoke),
+    createScarabs(scene, environment, glow),
     criarLorde(scene, environment, glow, smoke),
     createBlizzard(scene, smoke),
     (_, dt) => { glow.draw(dt); },
