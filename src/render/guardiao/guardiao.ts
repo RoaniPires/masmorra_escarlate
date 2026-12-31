@@ -2,7 +2,7 @@ import {
   AdditiveBlending, type BufferGeometry, Color, DoubleSide, Group, type Material, MathUtils, Mesh, MeshBasicMaterial,
   MeshPhysicalMaterial, RingGeometry, type Scene, type Texture,
 } from "three";
-import { CHEGADA } from "../../calculo/chefe";
+import { ARRIVAL_SECONDS } from "../../calculo/boss";
 import type { Components } from "../../componentes/components";
 import type { ReadonlyWorld } from "../../mundo/world";
 import type { Estouro } from "../estilhacos";
@@ -274,7 +274,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     }
     else if (!chefe && caiu && (fase === "chegando" || fase === "vivo")) entrar("morrendo");
     else if (!chefe && !caiu && (fase === "chegando" || fase === "vivo")) entrar("ausente");
-    else if (fase === "chegando" && t >= CHEGADA) {
+    else if (fase === "chegando" && t >= ARRIVAL_SECONDS) {
       entrar("vivo");
       falta = chefe?.spit.timeLeft ?? 0;
     }
@@ -292,7 +292,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
       cratera.grupo.position.copy(corpo.position);
     }
     // Enquanto sai do chão, ele não flutua.
-    const flutua = fase === "chegando" ? passo(t, 4.4, CHEGADA) : 1;
+    const flutua = fase === "chegando" ? passo(t, 4.4, ARRIVAL_SECONDS) : 1;
     corpo.position.y = ALTURA + Math.sin(relogio * (1.5 + furia * 2)) * 0.12 * flutua;
 
     if (fase === "chegando") chegar(dt);

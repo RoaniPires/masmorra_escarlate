@@ -110,7 +110,7 @@ export interface Burst {
   angle: number;
 }
 
-/** A whirlwind bullet: moves away from the centre while circling it. */
+/** A whirlwind bullet: moves away from the center while circling it. */
 export interface Spiral {
   x: number;
   z: number;
@@ -147,7 +147,7 @@ export interface Components {
   player: Player;
   /** Marks whoever runs after the player. The number is the speed, in tiles per second. */
   chase: number;
-  /** From the enemy's centre to its edge, in tiles. */
+  /** From the enemy's center to its edge, in tiles. */
   radius: number;
   /** How many gems the enemy leaves when it dies. */
   reward: number;

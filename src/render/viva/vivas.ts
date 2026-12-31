@@ -1,6 +1,6 @@
 import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { AGUA_VIVA, tamanhoDaViva } from "../../calculo/inimigos";
+import { JELLYFISH, jellyfishShape } from "../../calculo/enemies";
 import type { ReadonlyWorld } from "../../mundo/world";
 import { sorte, type Particulas } from "../disparos/particulas";
 import { criarAguasVivas } from "./escultura";
@@ -56,12 +56,12 @@ export function criarVivas(cena: Scene, ambiente: Texture, brilho: Particulas, f
   }
 
   function pintar(i: number, v: Viva, dt: number): void {
-    const e = tamanhoDaViva(v.tamanho).escala;
+    const e = jellyfishShape(v.tamanho).scale;
     matriz.compose(lugar.set(v.x, 0, v.z), rotacao.setFromAxisAngle(eixo, v.giro), tamanho.setScalar(e));
     for (const malha of malhas) malha.setMatrixAt(i, matriz);
     estado.setXYZW(i, v.sorte, v.rasga, v.morte, v.anda);
     const forca = v.morte > 0 ? Math.max(0, 1 - v.morte * 1.6) : Math.max(0, 1 - v.rasga * 1.2);
-    if (nuvens.desenhar(i, v.x, v.z, AGUA_VIVA.alcance * e, forca, dt)) estouro(v.x, v.z, e);
+    if (nuvens.desenhar(i, v.x, v.z, JELLYFISH.range * e, forca, dt)) estouro(v.x, v.z, e);
     if (forca > 0.5 && Math.random() < dt * 14 * e) garoa(v.x, v.z, e);
   }
 
@@ -83,8 +83,8 @@ export function criarVivas(cena: Scene, ambiente: Texture, brilho: Particulas, f
       }
       v.x = position.x;
       v.z = position.z;
-      const rasga = mitosis ? 1 - Math.max(0, mitosis.remaining) / AGUA_VIVA.mitose : 0;
-      if (rasga > 0 && v.rasga === 0) centelhas(v.x, v.z, tamanhoDaViva(v.tamanho).escala);
+      const rasga = mitosis ? 1 - Math.max(0, mitosis.remaining) / JELLYFISH.mitosis : 0;
+      if (rasga > 0 && v.rasga === 0) centelhas(v.x, v.z, jellyfishShape(v.tamanho).scale);
       v.rasga = rasga;
       // De frente para o jogador, menos quando está se dividindo.
       if (player && !mitosis) {
@@ -105,7 +105,7 @@ export function criarVivas(cena: Scene, ambiente: Texture, brilho: Particulas, f
       if (!v || v.rasga > 0) continue;
       if (houveMorte) {
         morrendo.push({ ...v, anda: 0, morte: 0.001 });
-        centelhas(v.x, v.z, tamanhoDaViva(v.tamanho).escala);
+        centelhas(v.x, v.z, jellyfishShape(v.tamanho).scale);
       } else morrendo = [];
     }
     for (const v of morrendo) v.morte += dt / MORTE;

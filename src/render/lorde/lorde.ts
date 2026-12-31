@@ -1,6 +1,6 @@
 import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { CHEGADA, LORDE } from "../../calculo/chefe";
+import { ARRIVAL_SECONDS, LORD } from "../../calculo/boss";
 import type { GameEvent } from "../../componentes/components";
 import type { ReadonlyWorld } from "../../mundo/world";
 import { sorte, type Particulas } from "../disparos/particulas";
@@ -39,7 +39,7 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
   /** Aviso no chão: faíscas no arco por onde o corte vai passar. */
   function avisar(c: Corte, forca: number): void {
     for (let i = 0; i < 3; i++) {
-      const a = c.angulo + sorte(-LORDE.corte.abertura, LORDE.corte.abertura), r = LORDE.corte.alcance * sorte(0.92, 1);
+      const a = c.angulo + sorte(-LORD.slash.halfAngle, LORD.slash.halfAngle), r = LORD.slash.range * sorte(0.92, 1);
       brilho.soltar({ x: c.x + Math.cos(a) * r, y: 0.06, z: c.z + Math.sin(a) * r, vy: 0.3, vida: 0.25, tam: [0.16 * forca, 0.04], cor: ["#ff4a2a", "#a0000a"], alfa: [0.9, 0] });
     }
   }
@@ -48,7 +48,7 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
   function cortar(c: Corte): void {
     const forca = c.eco ? 0.8 : 1;
     for (let i = 0; i < 46; i++) {
-      const a = c.angulo + sorte(-LORDE.corte.abertura, LORDE.corte.abertura), r = sorte(1.2, LORDE.corte.alcance);
+      const a = c.angulo + sorte(-LORD.slash.halfAngle, LORD.slash.halfAngle), r = sorte(1.2, LORD.slash.range);
       const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
       brilho.soltar({ x, y: sorte(0.05, 0.4), z, vx: Math.cos(a) * 2, vy: sorte(0.5, 2.5), vz: Math.sin(a) * 2, gravidade: -8, vida: sorte(0.3, 0.7), tam: [0.18 * forca, 0.03], cor: ["#ffd0a0", "#ff1a1a"], alfa: [1, 0.4] });
       if (i % 3 === 0) fumaca.soltar({ x, y: 0.1, z, vx: sorte(-0.5, 0.5), vy: sorte(0.2, 0.8), vz: sorte(-0.5, 0.5), vida: sorte(0.6, 1), tam: [0.4, 1.2], cor: ["#6a0a14", "#200006"], alfa: [0.45, 0] });
@@ -73,7 +73,7 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
       vistos.add(entidade);
       const { slash, position } = entidade;
       cortes.set(entidade, { x: position.x, z: position.z, angulo: slash.angle, eco: slash.echo, falta: slash.timeLeft });
-      if (slash.timeLeft < LORDE.corte.preparo) avisar({ x: position.x, z: position.z, angulo: slash.angle, eco: slash.echo, falta: slash.timeLeft }, slash.echo ? 0.8 : 1);
+      if (slash.timeLeft < LORD.slash.windup) avisar({ x: position.x, z: position.z, angulo: slash.angle, eco: slash.echo, falta: slash.timeLeft }, slash.echo ? 0.8 : 1);
     }
     for (const [entidade, c] of cortes) {
       if (vistos.has(entidade)) continue;
@@ -98,11 +98,11 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
         const alvo = Math.atan2(player.position.x - L.x, player.position.z - L.z);
         L.giro += Math.atan2(Math.sin(alvo - L.giro), Math.cos(alvo - L.giro)) * Math.min(1, dt * 3);
       }
-      if (principal) L.golpe = 0.5 * Math.max(0, 1 - principal.falta / LORDE.corte.preparo);
+      if (principal) L.golpe = 0.5 * Math.max(0, 1 - principal.falta / LORD.slash.windup);
       else if (L.golpe >= 0.5) L.golpe += dt / (DEPOIS_DO_CORTE * 2);
       if (L.golpe >= 1) L.golpe = -1;
       // Na chegada, desce do alto com os anéis disparados.
-      const chegando = vivo.arriving ? 1 - vivo.arriving.timeLeft / CHEGADA : 1;
+      const chegando = vivo.arriving ? 1 - vivo.arriving.timeLeft / ARRIVAL_SECONDS : 1;
       const desce = 1 - (1 - chegando) ** 3;
       L.pressa = Math.max(L.pressa - dt * 0.8, vivo.arriving ? 1 : 0);
       if (vivo.arriving && Math.random() < 0.8) brilho.soltar({ x: L.x + sorte(-2, 2), y: sorte(0.5, 4), z: L.z + sorte(-2, 2), vy: sorte(-1, 1), vida: sorte(0.5, 1), tam: [0.12, 0.03], cor: ["#ff8a5a", "#c0101a"], alfa: [1, 0] });
@@ -125,7 +125,7 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
     // O eco: aparece congelado onde o Lorde estava e repete o golpe; depois some.
     if (doEco) {
       E.x = doEco.x; E.z = doEco.z; E.giro = giroDe(doEco.angulo); E.some = 0;
-      E.golpe = 0.5 * Math.max(0, 1 - doEco.falta / LORDE.corte.preparo);
+      E.golpe = 0.5 * Math.max(0, 1 - doEco.falta / LORD.slash.windup);
     } else if (E.golpe >= 0.5) {
       E.golpe += dt / (DEPOIS_DO_CORTE * 2);
       if (E.golpe >= 1) E.golpe = -1;

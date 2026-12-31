@@ -18,5 +18,8 @@ export const PURAS = ["componentes", "mundo", "calculo", "entidades", "sistemas"
 /** Camadas que só leem o mundo. */
 export const SO_LEITURA = ["render", "hud"];
 
+/** A função que um arquivo de sistemas/ exporta: chase-player.ts exporta chasePlayerSystem. */
+export const nomeDoSistema = (base) => `${base.replace(/-(.)/g, (_, letra) => letra.toUpperCase())}System`;
+
 /** Arquivos permitidos direto em src. */
-export const RAIZ = ["main.ts", "agenda.ts"];
+export const RAIZ = ["main.ts", "schedule.ts"];

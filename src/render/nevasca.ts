@@ -2,7 +2,7 @@ import {
   CanvasTexture, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, NormalBlending, PlaneGeometry, ShaderMaterial,
   type Scene,
 } from "three";
-import { PULSO } from "../calculo/pulso";
+import { GLACIAL_PULSE } from "../calculo/glacial-pulse";
 import type { ReadonlyWorld } from "../mundo/world";
 import type { Particulas } from "./disparos/particulas";
 import { haNevasca } from "./gelo-shader";
@@ -69,7 +69,7 @@ export function criarNevasca(cena: Scene, fumaca: Particulas): (world: ReadonlyW
 
   // Geada no chão, com a borda irregular: sem anel marcado.
   const chaoMat = new ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { uR: { value: PULSO.raio } },
+    transparent: true, depthWrite: false, uniforms: { uR: { value: GLACIAL_PULSE.radius } },
     vertexShader: `varying vec2 vP; void main() { vP = position.xy * 7.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: RUIDO + `varying vec2 vP; uniform float uR;
       void main() {
@@ -177,9 +177,9 @@ export function criarNevasca(cena: Scene, fumaca: Particulas): (world: ReadonlyW
     }
     const { x: px, z: pz } = player.position;
     const [arcanista] = world.with("player", "weapon");
-    const R = arcanista?.weapon.pulseRadius ?? PULSO.raio;
+    const R = arcanista?.weapon.pulseRadius ?? GLACIAL_PULSE.radius;
     // A geada cresce junto: o desenho dela é feito para o raio normal.
-    chao.scale.setScalar(R / PULSO.raio);
+    chao.scale.setScalar(R / GLACIAL_PULSE.radius);
 
     // Neve solta o tempo todo, girando.
     for (let i = 0; i < 2; i++) {

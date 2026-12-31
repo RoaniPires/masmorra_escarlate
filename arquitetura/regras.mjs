@@ -1,6 +1,6 @@
 // Regras de ESLint que travam o ECS. A explicação de cada uma está em docs/arquitetura.md.
 import path from "node:path";
-import { CAMADAS, PURAS, SO_LEITURA } from "./camadas.mjs";
+import { CAMADAS, nomeDoSistema, PURAS, SO_LEITURA } from "./camadas.mjs";
 
 const SRC = path.resolve(import.meta.dirname, "..", "src");
 
@@ -97,9 +97,7 @@ const literal = (no) =>
 
 const formatoDoSistema = {
   create(context) {
-    const base = path.basename(context.filename, ".ts");
-    const esperado =
-      "sistema" + base.split("-").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
+    const esperado = nomeDoSistema(path.basename(context.filename, ".ts"));
     return {
       Program(programa) {
         const exportados = [];

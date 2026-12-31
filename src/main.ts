@@ -1,5 +1,5 @@
-import { agenda, agendaDaPausa } from "./agenda";
-import { criarPartida } from "./entidades/partida";
+import { schedule, pausedSchedule } from "./schedule";
+import { createRun } from "./entidades/run";
 import { escutarControles } from "./entrada/controles";
 import type { Upgrade } from "./componentes/components";
 import { criarBotaoDeMusica, criarBotaoDeSom } from "./hud/botao-som";
@@ -14,12 +14,12 @@ import { createSound } from "./render/som/sound";
 const alvo = document.querySelector<HTMLElement>("#jogo");
 if (!alvo) throw new Error("A página não tem o elemento #jogo.");
 
-let world = criarPartida();
+let world = createRun();
 
 const lerEntrada = escutarControles(alvo);
 const desenharCena = criarCena(alvo);
 const desenharPainel = criarPainel(() => {
-  world = criarPartida();
+  world = createRun();
 });
 
 const som = createSound();
@@ -49,7 +49,7 @@ function quadro(agora: number): void {
     world.with("paused").size > 0 ||
     world.with("choice").size > 0 ||
     world.with("arriving").size > 0;
-  for (const sistema of parado ? agendaDaPausa : agenda) {
+  for (const sistema of parado ? pausedSchedule : schedule) {
     sistema(world, { dt, input: entrada, choice: escolha, random: Math.random });
   }
   escolha = undefined;
