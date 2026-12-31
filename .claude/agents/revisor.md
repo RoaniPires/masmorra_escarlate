@@ -31,9 +31,9 @@ Confira, nesta ordem:
 5. **Código limpo.** Uma função faz uma coisa e cabe na cabeça. Nomes dizem o que a coisa é. Sem código
    morto, sem cópia da mesma lógica em dois lugares, sem número solto que precise de explicação, sem
    abstração que ninguém usa.
-6. **Inglês no código.** Variáveis, funções, tipos, textos internos e comentários em inglês. Ficam em
-   português: a documentação (`docs/`, `README.md`, `CLAUDE.md`), as mensagens de commit, tudo o que o
-   jogador lê na tela e as mensagens da checagem. Nome novo em português é bloqueante, menos em arquivo
+6. **Inglês no código.** Variáveis, funções, tipos, arquivos, textos internos e comentários em inglês.
+   Ficam em português: a documentação (`docs/`, `README.md`, `CLAUDE.md`), as mensagens de commit, tudo o
+   que o jogador lê na tela e as mensagens da checagem. Nome novo em português é bloqueante, menos em arquivo
    ainda não traduzido, que segue a língua dele, e nos nomes que a trava exige.
 7. **Comentários.** Aponte para remover todo comentário que não fale do jogo ou do código: conversa,
    opinião, recado, nome de pessoa, história de como se chegou ali, número de tarefa. Aponte também o que
