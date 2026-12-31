@@ -15,7 +15,7 @@ import { criarCoracaoCaido } from "./coracao/caido";
 import { createShots } from "./disparos/shots";
 import { createParticles } from "./disparos/particles";
 import { createShards } from "./shards";
-import { criarGuardiao } from "./guardiao/guardiao";
+import { createGuardian } from "./guardiao/guardian";
 import { createPenitents } from "./penitente/penitents";
 import { createCherubs } from "./querubim/cherubs";
 import { createBlobs } from "./semeador/blobs";
@@ -146,7 +146,7 @@ export function createScene(target: HTMLElement): Draw {
     createBlizzard(scene, smoke),
     (_, dt) => { glow.draw(dt); },
     (_, dt) => { smoke.draw(dt); },
-    criarGuardiao(scene, environment, { soltar: shards.release, sacudir: cameraShake.shake, escurecer: darken }),
+    createGuardian(scene, environment, { release: shards.release, shake: cameraShake.shake, darken }),
   ];
   const followAction = createCameraFollow(camera, sun, walls.focus);
 
