@@ -1,4 +1,5 @@
 import { LORDE } from "../calculo/chefe";
+import { vidaDoCoracao } from "../calculo/forca";
 import { AGUA_VIVA, CHANCE_DE_CORACAO, ESPERA_DO_CORACAO, ULTIMO_TAMANHO } from "../calculo/inimigos";
 import type { Componentes, Posicao } from "../componentes/componentes";
 import type { Mundo } from "../mundo/mundo";
@@ -40,7 +41,10 @@ export function ferirInimigo(mundo: Mundo, inimigo: Partial<Componentes>, dano: 
 
 /** Põe o Coração da Tormenta onde o Lorde caiu. */
 function deixarCoracao(mundo: Mundo, { x, z }: Posicao, total: number, volta: number): void {
-  const resistencia = Math.round(total * LORDE.coracao.fracao);
+  const cheio = Math.round(total * LORDE.coracao.fracao);
+  const arma = mundo.with("jogador", "arma").first?.arma;
+  // Ele tem hora para acabar: não pode aguentar mais do que a arma do jogador destrói a tempo.
+  const resistencia = arma ? Math.min(cheio, vidaDoCoracao(arma)) : cheio;
   mundo.add({
     posicao: { x, z },
     velocidade: { x: 0, z: 0 },

@@ -20,9 +20,9 @@ export function ataquesDaVolta(volta: number): readonly Ataque[] {
   return volta >= 1 ? ["roda", "redemoinho"] : ["roda"];
 }
 
-/** Segundos entre um ataque e outro: 15% menos a cada volta, nunca abaixo de 1,2. */
-export function intervaloDoCuspe(volta: number): number {
-  return Math.max(1.2, 2.2 * 0.85 ** volta);
+/** Segundos entre um ataque e outro: 15% menos a cada volta, e menos ainda contra o jogador forte (ritmo), nunca abaixo de 1,2. */
+export function intervaloDoCuspe(volta: number, ritmo = 1): number {
+  return Math.max(1.2, 2.2 * 0.85 ** volta * ritmo);
 }
 
 /**
@@ -44,7 +44,7 @@ export function vezDoLorde(chamados: number): boolean {
   return chamados % 2 === 1;
 }
 
-/** Segundos entre um golpe do Lorde e outro: 12% menos a cada volta, nunca abaixo de 1,4. */
-export function intervaloDoGolpe(volta: number): number {
-  return Math.max(1.4, 2.6 * 0.88 ** volta);
+/** Segundos entre um golpe do Lorde e outro: 12% menos a cada volta, e menos ainda contra o jogador forte (ritmo), nunca abaixo de 1,4. */
+export function intervaloDoGolpe(volta: number, ritmo = 1): number {
+  return Math.max(1.4, 2.6 * 0.88 ** volta * ritmo);
 }

@@ -1,14 +1,17 @@
 import { ataquesDaVolta, CHEGADA, intervaloDoCuspe, intervaloDoGolpe, REDEMOINHO } from "../calculo/chefe";
-import type { Posicao } from "../componentes/componentes";
+import { ritmoDoChefe, vidaDoChefe } from "../calculo/forca";
+import type { Arma, Posicao } from "../componentes/componentes";
 import type { Mundo } from "../mundo/mundo";
 
-const RESISTENCIA = 240;
-/** Cada volta do chefe tem 75% da vida do primeiro a mais. */
-const REFORCO = 0.75;
+/** A arma do jogador quando o chefe chega: é por ela que ele mede a própria vida e o ritmo. */
+function armaDoJogador(mundo: Mundo): Arma | undefined {
+  return mundo.with("jogador", "arma").first?.arma;
+}
 
 /** "volta": 0 no primeiro chefe, 1 no segundo, e assim por diante. */
 export function criarChefe(mundo: Mundo, posicao: Posicao, volta = 0): void {
-  const resistencia = Math.round(RESISTENCIA * (1 + REFORCO * volta));
+  const arma = armaDoJogador(mundo);
+  const resistencia = vidaDoChefe(arma, volta);
   mundo.add({
     posicao,
     velocidade: { x: 0, z: 0 },
@@ -18,7 +21,7 @@ export function criarChefe(mundo: Mundo, posicao: Posicao, volta = 0): void {
     vida: { resta: resistencia, protecao: 0 },
     chefe: { total: resistencia },
     chegando: { falta: CHEGADA },
-    cuspe: { falta: 2, intervalo: intervaloDoCuspe(volta), ataques: ataquesDaVolta(volta), vez: 0 },
+    cuspe: { falta: 2, intervalo: intervaloDoCuspe(volta, ritmoDoChefe(arma)), ataques: ataquesDaVolta(volta), vez: 0 },
     aparencia: "chefe",
   });
 }
@@ -28,7 +31,8 @@ export function criarChefe(mundo: Mundo, posicao: Posicao, volta = 0): void {
  * Quem volta do coração traz a vida que lhe resta e a vida cheia que tinha.
  */
 export function criarLorde(mundo: Mundo, posicao: Posicao, volta: number, resta?: number, cheia?: number): void {
-  const total = cheia ?? Math.round(RESISTENCIA * (1 + REFORCO * volta));
+  const arma = armaDoJogador(mundo);
+  const total = cheia ?? vidaDoChefe(arma, volta);
   const lorde = mundo.add({
     posicao,
     velocidade: { x: 0, z: 0 },
@@ -38,7 +42,7 @@ export function criarLorde(mundo: Mundo, posicao: Posicao, volta: number, resta?
     vida: { resta: resta ?? total, protecao: 0 },
     chefe: { total },
     lorde: { volta },
-    golpe: { falta: 2, intervalo: intervaloDoGolpe(volta) },
+    golpe: { falta: 2, intervalo: intervaloDoGolpe(volta, ritmoDoChefe(arma)) },
     aparencia: "lorde",
   });
   // Quem volta do coração não tem chegada: aparece e já luta.
