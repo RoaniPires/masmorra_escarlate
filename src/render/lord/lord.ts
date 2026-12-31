@@ -73,12 +73,13 @@ function advanceStrike(progress: number, slash: Slash | undefined, dt: number): 
 function createBody(figure: Figure, glow: Particles, smoke: Particles) {
   const lord = { x: 0, z: 0, heading: 0, strike: REST, death: 0, haste: 0 };
   let onStage = false;
+  let who: object | undefined;
 
   const draw = (y: number) => {
     figure.draw(lord.x, y, lord.z, lord.heading, [SEED, Math.max(0, lord.strike), lord.death, Math.min(1, lord.haste)]);
   };
 
-  /** It collapses in smoke, and both end together. */
+  /** It collapses, giving off smoke until it is gone. */
   function die(dt: number): void {
     lord.death = Math.min(1, lord.death + dt / DEATH_TIME);
     if (lord.death === 1) {
@@ -91,6 +92,12 @@ function createBody(figure: Figure, glow: Particles, smoke: Particles) {
 
   return (world: ReadonlyWorld, slash: Slash | undefined, landed: boolean, dt: number): void => {
     if (landed) lord.strike = Math.max(lord.strike, LANDED);
+    const [player] = world.with("player", "position");
+    if (player && player !== who) {
+      // New run: it does not finish collapsing in it.
+      who = player;
+      lord.death = 0;
+    }
     const [alive] = world.with("lord", "position");
     if (!alive) {
       if (onStage) {
@@ -112,7 +119,6 @@ function createBody(figure: Figure, glow: Particles, smoke: Particles) {
       lord.strike = REST;
       if (happened(world, "revive")) lord.haste = 1.5;
     }
-    const [player] = world.with("player", "position");
     faceTarget(lord, player?.position, dt * TURN_SPEED);
     lord.strike = advanceStrike(lord.strike, slash, dt);
     // When it arrives, it comes down from above with the rings racing.
