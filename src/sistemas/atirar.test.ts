@@ -158,3 +158,40 @@ test("a adaga já ricocheteia uma vez, e o Ricochete soma", () => {
   expect(atirarCom({ adaga: true, saltos: 2 })?.salto?.resta).toBe(3);
 });
 test("com Golpe forte, o tiro leva o dano da arma", () => expect(atirarCom({ dano: 1.5 })?.dano).toBe(1.5));
+
+/** Os ângulos entre os lugares vizinhos de onde os tiros nascem, em volta da arcanista, do menor para o maior. */
+function vaosDaSaida(tiros: number, inimigos: { x: number; z: number }[]) {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 2, z: 1 }, arma: { falta: 0, intervalo: 1, tiros } });
+  for (const { x, z } of inimigos) mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 2 + x, z: 1 + z } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  const saidas = [...mundo.with("tiro", "posicao")].map(({ posicao }) => ({ x: posicao.x - 2, z: posicao.z - 1 }));
+  const angulos = saidas.map(({ x, z }) => Math.atan2(z, x)).sort((a, b) => a - b);
+  const vaos = angulos.map((a, i) => (angulos[i + 1] ?? (angulos[0] ?? 0) + Math.PI * 2) - a).sort((a, b) => a - b);
+  return { saidas, vaos };
+}
+
+test("vários tiros nascem numa roda em volta da arcanista, e não no mesmo ponto", () => {
+  const { saidas } = vaosDaSaida(4, [{ x: 6, z: 0 }]);
+  for (const { x, z } of saidas) expect(Math.hypot(x, z)).toBeCloseTo(0.9);
+});
+
+test("mesmo com os inimigos todos do mesmo lado, nenhum tiro nasce em cima de outro", () => {
+  const { vaos } = vaosDaSaida(6, [{ x: 6, z: 0 }, { x: 6, z: 0.2 }, { x: 6, z: -0.2 }, { x: 7, z: 0.1 }, { x: 7, z: -0.1 }, { x: 8, z: 0 }]);
+  expect(vaos[0]).toBeGreaterThan(0.35);
+});
+
+test("com tiros demais, eles dividem a roda por igual", () => {
+  const { vaos } = vaosDaSaida(20, [{ x: 6, z: 0 }]);
+  expect(vaos[0]).toBeGreaterThan(((Math.PI * 2) / 20) * 0.8);
+});
+
+test("num inimigo só, os tiros saem para o lado dele, nunca para trás", () => {
+  const { saidas } = vaosDaSaida(7, [{ x: 6, z: 0 }]);
+  for (const { x } of saidas) expect(x).toBeGreaterThan(0);
+});
+
+test("com o inimigo colado, os tiros nascem antes dele", () => {
+  const { saidas } = vaosDaSaida(3, [{ x: 1, z: 0 }]);
+  for (const { x, z } of saidas) expect(Math.hypot(x, z)).toBeLessThanOrEqual(0.5 + 1e-9);
+});
