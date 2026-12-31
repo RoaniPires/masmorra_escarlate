@@ -4,14 +4,16 @@ import { achar } from "./elemento";
 import { ICONES } from "./icones";
 
 const TEXTOS: Record<Melhoria, { titulo: string; efeito: string; valor: string }> = {
-  cadencia: { titulo: "Dedo leve", efeito: "Atira mais rápido", valor: "−15% de espera" },
-  rapidez: { titulo: "Pés ligeiros", efeito: "Anda mais rápido", valor: "+10% de velocidade" },
-  vida: { titulo: "Coração extra", efeito: "Mais um coração, para sempre, já cheio", valor: "+1 coração" },
+  cadencia: { titulo: "Dedo leve", efeito: "Atira mais rápido", valor: "−20% de espera" },
+  rapidez: { titulo: "Pés ligeiros", efeito: "Anda mais rápido", valor: "+12% de velocidade" },
+  vida: { titulo: "Coração extra", efeito: "Mais um coração, para sempre, e cura todos os outros", valor: "+1 coração" },
   tiros: { titulo: "Mira dividida", efeito: "Mais 1 tiro por vez, cada um num inimigo diferente", valor: "+1 tiro" },
-  ima: { titulo: "Ímã", efeito: "Puxa gemas de mais longe", valor: "+40% de alcance" },
-  adaga: { titulo: "Adaga Mental", efeito: "Troca o tiro por adagas que paralisam, mas ferem bem menos", valor: "Paralisa por 0,5 s" },
-  pulso: { titulo: "Pulso Glacial", efeito: "Troca o tiro por uma nevasca em volta de você: quem fica dentro esfria até congelar e perde vida", valor: "Congela em 2 s" },
+  ima: { titulo: "Ímã", efeito: "Puxa agora todas as gemas do chão e, depois, as de mais longe", valor: "+50% de alcance" },
+  adaga: { titulo: "Adaga Mental", efeito: "Troca o tiro por adagas mais lentas, que saltam para outro inimigo e paralisam quem aguenta", valor: "Paralisa por 0,8 s" },
+  pulso: { titulo: "Pulso Glacial", efeito: "Troca o tiro por uma nevasca em volta de você: quem fica dentro esfria até congelar e perde vida", valor: "Congela em 1,2 s" },
   area: { titulo: "Nevasca maior", efeito: "A nevasca alcança mais longe", valor: "+15% de raio" },
+  salto: { titulo: "Ricochete", efeito: "Cada tiro que acerta salta para outro inimigo", valor: "+1 salto" },
+  forca: { titulo: "Golpe forte", efeito: "Todo ataque fere mais", valor: "+50% de dano" },
   frio: { titulo: "Frio cortante", efeito: "Quem entra na nevasca congela mais rápido", valor: "−15% de tempo" },
 };
 

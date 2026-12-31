@@ -12,20 +12,28 @@ export function sistemaEscolherMelhoria(mundo: Mundo, { escolha: melhoria }: Qua
 
     switch (melhoria) {
       case "cadencia":
-        arma.intervalo *= 0.85;
+        arma.intervalo *= 0.8;
         break;
       case "rapidez":
-        jogador.rapidez *= 1.1;
+        jogador.rapidez *= 1.12;
         break;
       case "vida":
-        vida.resta += 1;
+        // Mais um coração, e todos voltam cheios.
         if (vida.maximo !== undefined) vida.maximo += 1;
+        vida.resta = vida.maximo ?? vida.resta + 1;
         break;
       case "tiros":
         arma.tiros += 1;
         break;
       case "ima":
-        coleta.alcance *= 1.4;
+        coleta.alcance *= 1.5;
+        for (const gema of [...mundo.with("gema").without("puxada")]) mundo.addComponent(gema, "puxada", true);
+        break;
+      case "salto":
+        arma.saltos = (arma.saltos ?? 0) + 1;
+        break;
+      case "forca":
+        arma.dano = (arma.dano ?? 1) + 0.5;
         break;
       case "adaga":
         arma.adaga = true;

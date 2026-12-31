@@ -53,4 +53,11 @@ export const ICONES: Record<Melhoria, string> = {
     <path d="M42 18 L50 26 L58 18 M42 82 L50 74 L58 82 M20 40 L31 43 L28 32 M80 60 L69 57 L72 68 M20 60 L31 57 L28 68 M80 40 L69 43 L72 32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="50" cy="50" r="9" fill="url(#g-cristal)"/>
     <path d="M4 22 H22 M0 34 H16 M6 78 H24" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>`,
+  salto:`<path d="M8 78 L34 34 L58 66 L82 24" stroke-width="2.2" stroke-dasharray="4 5" opacity=".75"/>
+    <circle cx="34" cy="34" r="9" stroke-width="1.4" opacity=".7"/><circle cx="58" cy="66" r="9" stroke-width="1.4" opacity=".7"/>
+    <circle cx="34" cy="34" r="3" fill="currentColor"/><circle cx="58" cy="66" r="3" fill="currentColor"/>
+    <g transform="translate(82 24)"><path fill="url(#g-cristal)" d="M0 -17 L3.5 -3.5 L17 0 L3.5 3.5 L0 17 L-3.5 3.5 L-17 0 L-3.5 -3.5Z"/><circle r="2.5" fill="currentColor"/></g>`,
+  forca:`<path fill="url(#g-cristal)" d="M50 8 L58 42 L92 50 L58 58 L50 92 L42 58 L8 50 L42 42Z"/>
+    <path d="M50 20 V80 M20 50 H80" stroke-width="1.2" opacity=".6"/><circle cx="50" cy="50" r="6" fill="currentColor"/>
+    <path d="M24 24 L34 34 M76 24 L66 34 M24 76 L34 66 M76 76 L66 66" stroke-width="3.4"/>`,
 };

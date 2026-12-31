@@ -75,7 +75,7 @@ export interface Experiencia {
   meta: number;
 }
 
-export type Melhoria = "cadencia" | "rapidez" | "vida" | "tiros" | "ima" | "adaga" | "pulso" | "area" | "frio";
+export type Melhoria = "cadencia" | "rapidez" | "vida" | "tiros" | "ima" | "adaga" | "pulso" | "area" | "frio" | "salto" | "forca";
 
 /** Quem tem isto subiu de nível e ainda não escolheu. Enquanto existir, o jogo fica parado. */
 export interface Escolha {
@@ -156,6 +156,8 @@ export interface Componentes {
   placar: Placar;
   /** Marca a experiência que o inimigo deixa no chão. */
   gema: true;
+  /** A gema que o Ímã puxou: vem para o jogador de qualquer distância. */
+  puxada: true;
   /** Coração caído de um monstro: devolve 1 de vida. */
   coracao: true;
   coleta: Coleta;

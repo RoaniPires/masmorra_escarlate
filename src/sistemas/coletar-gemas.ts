@@ -18,7 +18,7 @@ export function sistemaColetarGemas(mundo: Mundo): void {
         avisar(mundo, { tipo: "gema" }, posicao);
         continue;
       }
-      const vem = distancia <= coleta.alcance;
+      const vem = gema.puxada === true || distancia <= coleta.alcance;
       gema.velocidade.x = vem ? (x / distancia) * RAPIDEZ_DA_GEMA : 0;
       gema.velocidade.z = vem ? (z / distancia) * RAPIDEZ_DA_GEMA : 0;
     }
