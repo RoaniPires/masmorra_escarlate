@@ -56,3 +56,4 @@ As regras do jogo estão em `docs/jogo.md`.
 34. [x] Arcanista refeita: rosto e cabelo no estilo anime 3D, corpo mais alto, andar elegante, capa bordada e cabelo que balançam
 35. [x] Habilidades revistas: nenhuma carta piora mais a partida, com o Ricochete e o Golpe forte de novidade (issue #4)
 36. [x] Chefes na medida do jogador: vida e ritmo dos ataques conforme a arma dele ao chegar, e o Coração da Tormenta sempre dá tempo de destruir
+37. [x] Voo da arcanista: com duas cartas de Pés ligeiros ou mais, ela voa em vez de andar, e pousa ao parar
