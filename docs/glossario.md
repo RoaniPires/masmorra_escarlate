@@ -15,6 +15,8 @@ documentação aos que aparecem no código.
 | Guardião Escarlate | `boss`, no desenho `guardian` |
 | Lorde do Instante | `lord` |
 | Coração da Tormenta | `stormHeart` |
+| Coração que cai de um monstro | `heart` |
+| Centelha (gema de experiência) | `gem` |
 | Volta dos chefes | `lap` |
 | Roda e redemoinho (ataques do Guardião) | `wheel`, `whirlwind` |
 | Estrela Arcana | `star` |
