@@ -4,7 +4,7 @@ import {
 } from "three";
 import { GLACIAL_PULSE } from "../calculo/glacial-pulse";
 import type { ReadonlyWorld } from "../mundo/world";
-import type { Particulas } from "./disparos/particulas";
+import type { Particles } from "./disparos/particles";
 import { hasBlizzard } from "./ice-shader";
 
 const randomBetween = (a: number, b: number): number => a + Math.random() * (b - a);
@@ -173,7 +173,7 @@ function createFlakes() {
  * The Glacial Pulse blizzard around the arcanist: a transparent, swirling snow cloud, wind-blown flakes
  * and frost on the floor. Whoever thaws shakes the snow off.
  */
-export function createBlizzard(scene: Scene, smoke: Particulas): (world: ReadonlyWorld, dt: number) => void {
+export function createBlizzard(scene: Scene, smoke: Particles): (world: ReadonlyWorld, dt: number) => void {
   const { cloud, swirl } = createCloud();
   const frost = createFrost();
   const { flakes, release, moveFlakes } = createFlakes();
@@ -188,9 +188,9 @@ export function createBlizzard(scene: Scene, smoke: Particulas): (world: Readonl
       release({ x, y: randomBetween(0.3, 1) * radius * 2, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: randomBetween(0.5, 2.5), gravity: -5, life: randomBetween(0.4, 0.8), size: randomBetween(0.08, 0.14) });
     }
     for (let i = 0; i < 3; i++) {
-      smoke.soltar({
+      smoke.release({
         x: x + randomBetween(-0.2, 0.2), y: radius * randomBetween(0.8, 1.8), z: z + randomBetween(-0.2, 0.2), vx: randomBetween(-0.6, 0.6), vz: randomBetween(-0.6, 0.6), vy: 0.4,
-        vida: randomBetween(0.7, 1.1), tam: [radius * 1.8, radius * 3.4], cor: ["#f0fbff", "#a9d6e2"], alfa: [0.45, 0],
+        life: randomBetween(0.7, 1.1), size: [radius * 1.8, radius * 3.4], color: ["#f0fbff", "#a9d6e2"], alpha: [0.45, 0],
       });
     }
   }

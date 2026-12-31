@@ -2,7 +2,7 @@ import type { Scene } from "three";
 import { Vector3 } from "three";
 import { SOWER } from "../../calculo/enemies";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { sorte, type Particulas } from "../disparos/particulas";
+import { randomBetween, type Particles } from "../disparos/particles";
 import { criarAviso, criarBolota, criarPoca } from "./chao";
 import { BOCA } from "./escultura";
 
@@ -16,7 +16,7 @@ const ARCO = 1.6;
  * Desenha as bolotas no ar, o aviso no chão de onde cada uma vai cair e as poças.
  * As poças seguem as entidades: aparecem quando nascem e secam junto com elas.
  */
-export function criarBolotas(cena: Scene, brilho: Particulas, fumaca: Particulas): (world: ReadonlyWorld, dt: number) => void {
+export function criarBolotas(cena: Scene, brilho: Particles, fumaca: Particles): (world: ReadonlyWorld, dt: number) => void {
   const bolotas = Array.from({ length: BOLOTAS }, () => {
     const bolota = criarBolota();
     bolota.castShadow = true;
@@ -54,8 +54,8 @@ export function criarBolotas(cena: Scene, brilho: Particulas, fumaca: Particulas
       par.aviso.relogio.value = t;
       par.aviso.malha.visible = true;
       const { x, y, z } = par.bolota.position;
-      if (Math.random() < 0.8) fumaca.soltar({ x, y, z, vida: 0.5, tam: [0.22, 0.5], cor: ["#5a0a12", "#0d0406"], alfa: [0.6, 0] });
-      brilho.soltar({ x, y, z, vida: 0.15, tam: [0.5, 0.1], cor: ["#ffb060", "#ff1a1a"], alfa: [0.8, 0] });
+      if (Math.random() < 0.8) fumaca.release({ x, y, z, life: 0.5, size: [0.22, 0.5], color: ["#5a0a12", "#0d0406"], alpha: [0.6, 0] });
+      brilho.release({ x, y, z, life: 0.15, size: [0.5, 0.1], color: ["#ffb060", "#ff1a1a"], alpha: [0.8, 0] });
     }
     for (const par of bolotas.slice(i)) par.bolota.visible = par.aviso.malha.visible = false;
 
@@ -77,24 +77,24 @@ export function criarBolotas(cena: Scene, brilho: Particulas, fumaca: Particulas
       if (event.kind === "seed") {
         // O cuspe sai da chaminé, nas costas: um clarão e um rolo de fumaça.
         boca.set(position.x, BOCA.y, position.z);
-        brilho.soltar({ x: boca.x, y: boca.y, z: boca.z, vida: 0.2, tam: [1.2, 0.3], cor: ["#ffb060", "#ff2a10"], alfa: [0.9, 0] });
-        for (let k = 0; k < 6; k++) fumaca.soltar({ x: boca.x, y: boca.y, z: boca.z, vx: sorte(-0.5, 0.5), vy: sorte(1.5, 2.5), vz: sorte(-0.5, 0.5), vida: 0.8, tam: [0.3, 0.8], cor: ["#4a0a12", "#0d0406"], alfa: [0.6, 0] });
+        brilho.release({ x: boca.x, y: boca.y, z: boca.z, life: 0.2, size: [1.2, 0.3], color: ["#ffb060", "#ff2a10"], alpha: [0.9, 0] });
+        for (let k = 0; k < 6; k++) fumaca.release({ x: boca.x, y: boca.y, z: boca.z, vx: randomBetween(-0.5, 0.5), vy: randomBetween(1.5, 2.5), vz: randomBetween(-0.5, 0.5), life: 0.8, size: [0.3, 0.8], color: ["#4a0a12", "#0d0406"], alpha: [0.6, 0] });
       } else if (event.kind === "splash") {
         const { x, z } = position;
-        brilho.soltar({ x, y: 0.3, z, vida: 0.18, tam: [2.2, 0.8], cor: ["#ffb060", "#ff1a1a"], alfa: [0.9, 0] });
-        brilho.soltar({ x, y: 0.15, z, vida: 0.4, tam: [0.4, 3], cor: ["#ff5a3a", "#6a0010"], alfa: [0.9, 0], forma: 2 });
+        brilho.release({ x, y: 0.3, z, life: 0.18, size: [2.2, 0.8], color: ["#ffb060", "#ff1a1a"], alpha: [0.9, 0] });
+        brilho.release({ x, y: 0.15, z, life: 0.4, size: [0.4, 3], color: ["#ff5a3a", "#6a0010"], alpha: [0.9, 0], shape: 2 });
         for (let k = 0; k < 14; k++) {
-          const a = sorte(0, Math.PI * 2);
-          const v = sorte(1.5, 4.5);
-          fumaca.soltar({ x, y: 0.3, z, vx: Math.cos(a) * v, vy: sorte(2, 5), vz: Math.sin(a) * v, gravidade: -12, vida: sorte(0.5, 0.9), tam: [0.16, 0.08], cor: ["#8a0a18", "#2a0306"], alfa: [1, 0.6] });
+          const a = randomBetween(0, Math.PI * 2);
+          const v = randomBetween(1.5, 4.5);
+          fumaca.release({ x, y: 0.3, z, vx: Math.cos(a) * v, vy: randomBetween(2, 5), vz: Math.sin(a) * v, gravity: -12, life: randomBetween(0.5, 0.9), size: [0.16, 0.08], color: ["#8a0a18", "#2a0306"], alpha: [1, 0.6] });
         }
       } else if (event.kind === "death" && event.who === "sower") {
         const { x, z } = position;
-        brilho.soltar({ x, y: 0.8, z, vida: 0.3, tam: [0.5, 3.4], cor: ["#ff5a3a", "#6a0010"], alfa: [0.9, 0], forma: 2 });
+        brilho.release({ x, y: 0.8, z, life: 0.3, size: [0.5, 3.4], color: ["#ff5a3a", "#6a0010"], alpha: [0.9, 0], shape: 2 });
         for (let k = 0; k < 20; k++) {
-          const a = sorte(0, Math.PI * 2);
-          const v = sorte(1.5, 4);
-          fumaca.soltar({ x, y: 1, z, vx: Math.cos(a) * v, vy: sorte(1, 4), vz: Math.sin(a) * v, gravidade: -12, vida: sorte(0.6, 1), tam: [0.2, 0.1], cor: ["#8a0a18", "#2a0306"], alfa: [1, 0.6] });
+          const a = randomBetween(0, Math.PI * 2);
+          const v = randomBetween(1.5, 4);
+          fumaca.release({ x, y: 1, z, vx: Math.cos(a) * v, vy: randomBetween(1, 4), vz: Math.sin(a) * v, gravity: -12, life: randomBetween(0.6, 1), size: [0.2, 0.1], color: ["#8a0a18", "#2a0306"], alpha: [1, 0.6] });
         }
       }
     }
