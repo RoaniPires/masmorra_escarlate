@@ -1,6 +1,7 @@
-import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, CylinderGeometry, InstancedBufferAttribute, InstancedMesh, type Material, Matrix4, Group, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, Quaternion, SphereGeometry, type Texture, TorusGeometry, Vector3 } from "three";
+import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, CylinderGeometry, InstancedMesh, type Material, Matrix4, Group, MeshStandardMaterial, OctahedronGeometry, PlaneGeometry, Quaternion, SphereGeometry, type Texture, TorusGeometry, Vector3 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { createChunks } from "../chunks";
 import type { Cleansing } from "../cleansing-shader";
 import type { Torch, WallPlan } from "./plan";
 import { clothMaterial, crystalMaterial, flameMaterial, grassMaterial, stoneMaterial, type WallUniforms, withCutaway } from "./wall-materials";
@@ -41,10 +42,9 @@ function instantiate(geometry: BufferGeometry, material: Material, matrices: Mat
 }
 
 function createBlocks({ blocks }: WallPlan, u: WallUniforms, environment: Texture) {
-  const mesh = instantiate(new RoundedBoxGeometry(1, 1, 1, 2, 0.06), stoneMaterial(u, environment), blocks.map((b) => b.m));
-  mesh.geometry.setAttribute("aTone", new InstancedBufferAttribute(new Float32Array(blocks.map((b) => b.tone)), 1));
-  mesh.castShadow = mesh.receiveShadow = true;
-  return mesh;
+  const meshes = createChunks(new RoundedBoxGeometry(1, 1, 1, 2, 0.06), stoneMaterial(u, environment), blocks.map((b) => b.m), { aTone: blocks.map((b) => b.tone) });
+  for (const mesh of meshes) mesh.castShadow = mesh.receiveShadow = true;
+  return meshes;
 }
 
 /** The brackets, lit and unlit, and the flame of each lit torch. */
@@ -62,7 +62,7 @@ function createTorches({ torches }: WallPlan, u: WallUniforms, iron: Material) {
 function createChains({ chains }: WallPlan, u: WallUniforms, environment: Texture) {
   const link = tint(new TorusGeometry(0.06, 0.017, 5, 10).scale(1, 1.25, 1), "#2a2524");
   const metal = new MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.8, envMap: environment });
-  return instantiate(link, withCutaway(metal, u, "link"), chains);
+  return createChunks(link, withCutaway(metal, u, "link"), chains);
 }
 
 function createCrystals({ crystals }: WallPlan, u: WallUniforms, environment: Texture) {
@@ -94,9 +94,9 @@ export function createWalls(plan: WallPlan, cleansing: Cleansing, environment: T
   const iron = withCutaway(new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.5, envMap: environment }), u, "iron");
   const group = new Group();
   group.add(
-    createBlocks(plan, u, environment),
+    ...createBlocks(plan, u, environment),
     ...createTorches(plan, u, iron),
-    createChains(plan, u, environment),
+    ...createChains(plan, u, environment),
     createCrystals(plan, u, environment),
     createGrass(plan, cleansing),
     ...createBanners(plan, u, iron),

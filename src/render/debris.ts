@@ -1,11 +1,12 @@
-import { BoxGeometry, BufferAttribute, type BufferGeometry, CapsuleGeometry, Color, CylinderGeometry, IcosahedronGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, SphereGeometry, type Texture, Vector3 } from "three";
+import { BoxGeometry, BufferAttribute, type BufferGeometry, CapsuleGeometry, Color, CylinderGeometry, IcosahedronGeometry, type InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, SphereGeometry, type Texture, Vector3 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { createChunks } from "./chunks";
 import { relief } from "./noise";
 import { bindUniforms, type Cleansing, CLEANSING_GLSL, NOISE_GLSL } from "./cleansing-shader";
 
 /*
  * The debris scattered over the arena: bones, skulls, loose stones, broken swords and shields. Hundreds of
- * pieces, one mesh per kind, each drawn in a single call. In the Storm they are stained with blood; as the
+ * pieces, one mesh per kind and square of the arena. In the Storm they are stained with blood; as the
  * cleansing wave passes, the blood vanishes along with that of the floor.
  */
 
@@ -138,11 +139,13 @@ export function createDebris(size: number, cleansing: Cleansing, environment: Te
     { geometry: sword(), count: 45 }, { geometry: shield(), count: 30 }, { geometry: rib(), count: 140 },
   ];
   let k = 0;
-  return kinds.map(({ geometry, count, spread = 1, flatShading = false, tall = false }) => {
-    const mesh = new InstancedMesh(geometry, createMaterial(cleansing, environment, flatShading), count);
-    for (let i = 0; i < count; i++, k++) mesh.setMatrixAt(i, placeAt(k, size, spread));
-    mesh.receiveShadow = true;
-    mesh.castShadow = tall;
-    return mesh;
+  return kinds.flatMap(({ geometry, count, spread = 1, flatShading = false, tall = false }) => {
+    const places = Array.from({ length: count }, () => placeAt(k++, size, spread));
+    const meshes = createChunks(geometry, createMaterial(cleansing, environment, flatShading), places);
+    for (const mesh of meshes) {
+      mesh.receiveShadow = true;
+      mesh.castShadow = tall;
+    }
+    return meshes;
   });
 }
