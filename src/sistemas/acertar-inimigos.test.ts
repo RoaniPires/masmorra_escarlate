@@ -204,6 +204,17 @@ test("o Lorde que cai deixa o Coração da Tormenta no lugar, que também é che
   expect(coracao?.posicao).toEqual({ x: 2, z: 2 });
 });
 
+test("o Coração da Tormenta não passa do que a arma do jogador destrói a tempo", () => {
+  const mundo = criarMundo();
+  mundo.add({ jogador: { rapidez: 6 }, arma: { falta: 0, intervalo: 0.33, tiros: 1, pulso: true } });
+  mundo.add({ tiro: true, posicao: { x: 2, z: 2 } });
+  mundo.add({ persegue: 1.6, raio: 1.4, posicao: { x: 2, z: 2 }, vida: { resta: 1, protecao: 0 }, chefe: { total: 300 }, lorde: { volta: 1 }, aparencia: "lorde" });
+  sistemaAcertarInimigos(mundo, quadro());
+  const resta = mundo.with("coracaoTormenta", "vida").first?.vida.resta ?? 0;
+  expect(resta).toBeGreaterThan(0);
+  expect(resta / 1.5).toBeLessThan(LORDE.coracao.dura);
+});
+
 function matarComRelogio(ultimoCoracao?: number) {
   const mundo = criarMundo();
   const relogio = { segundos: 100, chefes: 0, derrotados: 0, proximoChefe: 120, ...(ultimoCoracao === undefined ? {} : { ultimoCoracao }) };
