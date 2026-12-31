@@ -10,6 +10,12 @@ const ALCANCE = 9;
 const RAPIDEZ_DO_TIRO = 16;
 /** Ângulo de saída entre dois tiros que vão no mesmo inimigo, em radianos: eles fazem a curva até ele. */
 const ABERTURA = 0.75;
+/** O máximo que se abre o leque inteiro num inimigo só, em radianos. */
+const LEQUE = 2.4;
+/** Vários tiros nascem numa roda em volta da arcanista, a esta distância dela, e não todos no mesmo ponto. */
+const RODA = 0.9;
+/** O menor ângulo entre dois tiros vizinhos na roda; com tiros demais para isso, eles a dividem por igual. */
+const VAO = 0.4;
 
 /**
  * Atira nos inimigos mais próximos de quem tem arma: cada tiro num inimigo diferente, do mais perto
@@ -27,6 +33,7 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
 
     const saltos = (arma.saltos ?? 0) + (arma.adaga ? ADAGA.saltos : 0);
     const rapidez = arma.adaga ? ADAGA.rapidez : RAPIDEZ_DO_TIRO;
+    const saidas = [];
     for (let i = 0; i < arma.tiros; i++) {
       const alvo = alvos[i % alvos.length];
       const destino = alvo?.posicao ?? posicao;
@@ -34,16 +41,53 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
       // Os tiros que vão no mesmo inimigo saem abertos em volta dele (com 3, desvios -1, 0 e 1) e se fecham nele.
       const noMesmo = Math.ceil((arma.tiros - (i % alvos.length)) / alvos.length);
       const ordem = Math.floor(i / alvos.length);
-      const angulo = mira + (ordem - (noMesmo - 1) / 2) * ABERTURA;
+      const abertura = Math.min(ABERTURA, LEQUE / Math.max(1, noMesmo - 1));
+      const longe = Math.hypot(destino.x - posicao.x, destino.z - posicao.z);
+      saidas.push({ alvo, longe, angulo: mira + (ordem - (noMesmo - 1) / 2) * abertura });
+    }
+    afastar(saidas);
+    for (const { alvo, longe, angulo } of saidas) {
+      // Quem já está colado não pode ficar para dentro da roda.
+      const raio = arma.tiros === 1 ? 0 : Math.min(RODA, longe / 2);
+      const x = Math.cos(angulo);
+      const z = Math.sin(angulo);
       criarTiro(
         mundo,
-        { x: posicao.x, z: posicao.z },
-        { x: Math.cos(angulo) * rapidez, z: Math.sin(angulo) * rapidez },
+        { x: posicao.x + x * raio, z: posicao.z + z * raio },
+        { x: x * rapidez, z: z * rapidez },
         { adaga: arma.adaga, alvo, dano: arma.dano, saltos },
       );
     }
     avisar(mundo, { tipo: "tiro" }, posicao);
     arma.falta = arma.intervalo;
+  }
+}
+
+/** Empurra os ângulos vizinhos na roda até ninguém sair em cima de ninguém, mexendo o mínimo em cada um. */
+function afastar(saidas: { angulo: number }[]): void {
+  if (saidas.length < 2) return;
+  const volta = Math.PI * 2;
+  for (const saida of saidas) saida.angulo = ((saida.angulo % volta) + volta) % volta;
+  if (saidas.length * VAO > volta * 0.8) {
+    // A roda está cheia: cada um fica com uma fatia igual, na mesma ordem.
+    saidas.sort((a, b) => a.angulo - b.angulo);
+    const inicio = saidas[0]?.angulo ?? 0;
+    saidas.forEach((saida, i) => (saida.angulo = inicio + (i / saidas.length) * volta));
+    return;
+  }
+  for (let passada = 0; passada < 40; passada++) {
+    saidas.sort((a, b) => a.angulo - b.angulo);
+    let mexeu = false;
+    saidas.forEach((saida, i) => {
+      const seguinte = saidas[(i + 1) % saidas.length];
+      if (!seguinte) return;
+      const falta = VAO - (seguinte.angulo + (i + 1 === saidas.length ? volta : 0) - saida.angulo);
+      if (falta < 1e-3) return;
+      saida.angulo -= falta / 2;
+      seguinte.angulo += falta / 2;
+      mexeu = true;
+    });
+    if (!mexeu) return;
   }
 }
 
