@@ -16,6 +16,8 @@ import { type Slash, strike, warn } from "./slash-effects";
 /** Seconds from the slash coming down to the end of the move, and for the Lord to collapse. */
 const RECOVERY_TIME = 0.45;
 const DEATH_TIME = 2.2;
+/** Puffs of smoke it gives off while it collapses. */
+const SMOKE_PER_SECOND = 36;
 /** Height from which it comes down when it arrives, and the height at which it floats. */
 const SKY_HEIGHT = 9;
 const FLOAT_HEIGHT = 0.6;
@@ -86,7 +88,7 @@ function createBody(figure: Figure, glow: Particles, smoke: Particles) {
       figure.hide();
       return;
     }
-    if (Math.random() < 0.6) smoke.release({ x: lord.x + randomBetween(-0.8, 0.8), y: randomBetween(0.5, 3.5), z: lord.z + randomBetween(-0.5, 0.5), vy: randomBetween(0.5, 1.5), life: randomBetween(0.8, 1.4), size: [0.4, 1.4], color: ["#3a0a10", "#100004"], alpha: [0.6, 0] });
+    if (Math.random() < SMOKE_PER_SECOND * dt) smoke.release({ x: lord.x + randomBetween(-0.8, 0.8), y: randomBetween(0.5, 3.5), z: lord.z + randomBetween(-0.5, 0.5), vy: randomBetween(0.5, 1.5), life: randomBetween(0.8, 1.4), size: [0.4, 1.4], color: ["#3a0a10", "#100004"], alpha: [0.6, 0] });
     draw(FLOAT_HEIGHT);
   }
 
