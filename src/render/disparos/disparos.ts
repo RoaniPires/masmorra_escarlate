@@ -22,7 +22,7 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
   const desenharOlhos = criarOlhos(cena, ambiente, brilho, fumaca);
   const coroa = criarCoroa(cena, brilho);
   let quem: object | undefined;
-  let tinhaCoroa = false;
+  let tinha = "";
 
   return (mundo, dt) => {
     const [jogador] = mundo.with("jogador", "posicao");
@@ -50,8 +50,10 @@ export function criarDisparos(cena: Scene, ambiente: Texture, brilho: Particulas
     // Com tiros demais no ar, eles viram riscos, e as armas passam a girar em volta da arcanista.
     const arma = jogador?.arma;
     const comCoroa = arma !== undefined && !arma.pulso && pedeCoroa(arma);
-    const trocou = recomecou || comCoroa !== tinhaCoroa;
-    tinhaCoroa = comCoroa;
+    // Ao trocar de ataque, o que some do desenho some sem estourar.
+    const ataque = comCoroa ? (arma.adaga ? "coroa de adagas" : "coroa de estrelas") : "";
+    const trocou = recomecou || ataque !== tinha;
+    tinha = ataque;
     if (jogador && comCoroa) {
       const giram = coroa.girar(jogador.posicao, nivelDeForca(arma.dano), arma.adaga === true, dt);
       coroa.riscar([...estrelas, ...adagas], arma.adaga === true, dt, trocou);

@@ -30,6 +30,10 @@ const MAX = 160;
 /** Dois riscos quase no mesmo lugar viram um só, e dois acertos quase juntos também. */
 const PERTO = 0.45;
 const DESCANSO = 0.12;
+/** Só o tiro que nasce a até esta distância da arcanista sai da coroa; o que ricocheteia sai do inimigo. */
+const DA_COROA = 1.6;
+/** Segundos que o risco leva para deixar a arma de onde saiu e entrar no caminho do tiro. */
+const SAIDA = 0.16;
 
 /** A cor do risco a cada carta de Golpe forte, da estrela e da adaga: a beira e o miolo. */
 const DA_ESTRELA = [["#12a8e0", "#eafdff"], ["#3355ff", "#e6ebff"], ["#7a1cff", "#f0ddff"], ["#c01cf0", "#ffd9ff"], ["#f01cc8", "#ffd6f8"]] as const;
@@ -65,7 +69,9 @@ export function criarCoroa(cena: Scene, brilho: Particulas) {
   cena.add(riscos);
 
   const armas: Disparo[] = Array.from({ length: ARMAS }, () => ({ id: {}, x: 0, z: 0, vx: 0, vz: 0, forca: 0, coroa: true }));
-  const voando = new Map<object, { d: Disparo; idade: number }>();
+  /** "desvio" leva do tiro até a arma de onde o risco saiu; "x" e "z", onde ele foi desenhado por último. */
+  const voando = new Map<object, { d: Disparo; idade: number; desvio: { x: number; z: number }; x: number; z: number; rumo: number; andou: number }>();
+  const centroDaCoroa = { x: 0, z: 0 };
   let acertos: { x: number; z: number; t: number }[] = [];
   const m4 = new Matrix4(), q = new Quaternion(), e = new Euler(), pos = new Vector3(), esc = new Vector3(), cor = new Color();
   let t = 0;
@@ -82,10 +88,21 @@ export function criarCoroa(cena: Scene, brilho: Particulas) {
     }
   }
 
+  /** Quanto falta do tiro que nasce até a arma da coroa mais próxima dele, que dá um lampejo ao disparar. */
+  function sairDaCoroa({ x, z }: Disparo, fora: string): { x: number; z: number } {
+    if (Math.hypot(x - centroDaCoroa.x, z - centroDaCoroa.z) > DA_COROA) return { x: 0, z: 0 };
+    const longe = (a: Disparo) => Math.hypot(a.x - x, a.z - z);
+    const arma = armas.reduce((perto, outra) => (longe(outra) < longe(perto) ? outra : perto));
+    brilho.soltar({ x: arma.x, y: ALTURA, z: arma.z, vida: 0.1, tam: [0.7, 0.3], cor: ["#ffffff", fora], alfa: [0.3, 0], forma: 1 });
+    return { x: arma.x - x, z: arma.z - z };
+  }
+
   return {
     /** As armas da coroa, já no lugar delas neste quadro, para quem desenha estrelas e adagas. */
     girar(centro: { x: number; z: number }, forca: number, deLado: boolean, dt: number): Disparo[] {
       t += dt;
+      centroDaCoroa.x = centro.x;
+      centroDaCoroa.z = centro.z;
       armas.forEach((arma, k) => {
         const a = (k / ARMAS) * Math.PI * 2 + t * 1.7;
         arma.x = centro.x + Math.cos(a) * RAIO;
@@ -102,22 +119,36 @@ export function criarCoroa(cena: Scene, brilho: Particulas) {
       acertos = acertos.filter((a) => (a.t += dt) < DESCANSO);
       const cores = adaga ? DA_ADAGA : DA_ESTRELA;
       const sumidos = new Set(voando.keys());
-      const postos: Disparo[] = [];
+      const postos: { x: number; z: number; vx: number; vz: number }[] = [];
       for (const d of lista) {
         sumidos.delete(d.id);
-        const antes = voando.get(d.id);
-        const idade = (antes?.idade ?? 0) + dt;
-        voando.set(d.id, { d, idade });
+        const fora = (cores[d.forca] ?? cores[0])[0];
+        let v = voando.get(d.id);
+        if (!v) {
+          const desvio = sairDaCoroa(d, fora);
+          v = { d, idade: 0, desvio, x: d.x + desvio.x, z: d.z + desvio.z, rumo: Math.atan2(d.vz, d.vx), andou: 0 };
+          voando.set(d.id, v);
+        }
+        v.idade += dt;
+        // O risco parte da arma e entra aos poucos no caminho do tiro.
+        const resta = Math.max(0, 1 - v.idade / SAIDA) ** 2;
+        const x = d.x + v.desvio.x * resta, z = d.z + v.desvio.z * resta;
+        const passo = Math.hypot(x - v.x, z - v.z);
+        if (passo > 0.02) v.rumo = Math.atan2(z - v.z, x - v.x);
+        v.andou += passo;
+        v.x = x;
+        v.z = z;
         const n = Math.hypot(d.vx, d.vz) || 1;
         // Junta os riscos que vão lado a lado para o mesmo rumo.
-        if (postos.some((p) => Math.hypot(p.x - d.x, p.z - d.z) < PERTO && p.vx * d.vx + p.vz * d.vz > 0.85 * n * n)) continue;
+        if (postos.some((p) => Math.hypot(p.x - x, p.z - z) < PERTO && p.vx * d.vx + p.vz * d.vz > 0.85 * n * n)) continue;
         if (postos.length >= MAX) continue;
         const i = postos.length;
-        postos.push(d);
-        const longo = Math.min(1.5, 0.35 + idade * n);
-        pos.set(d.x - (d.vx / n) * longo * 0.5, ALTURA, d.z - (d.vz / n) * longo * 0.5);
-        riscos.setMatrixAt(i, m4.compose(pos, q.setFromEuler(e.set(0, -Math.atan2(d.vz, d.vx), 0)), esc.set(longo, 1, 0.2 + d.forca * 0.035)));
-        const [fora, dentro] = cores[d.forca] ?? cores[0];
+        postos.push({ x, z, vx: d.vx, vz: d.vz });
+        // A cauda não passa para trás de onde o risco nasceu.
+        const longo = Math.min(1.5, Math.max(0.12, v.andou));
+        pos.set(x - Math.cos(v.rumo) * longo * 0.5, ALTURA, z - Math.sin(v.rumo) * longo * 0.5);
+        riscos.setMatrixAt(i, m4.compose(pos, q.setFromEuler(e.set(0, -v.rumo, 0)), esc.set(longo, 1, 0.2 + d.forca * 0.035)));
+        const [, dentro] = cores[d.forca] ?? cores[0];
         cor.set(fora).toArray(beira.array, i * 3);
         cor.set(dentro).toArray(miolo.array, i * 3);
       }
