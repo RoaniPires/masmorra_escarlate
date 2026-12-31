@@ -126,5 +126,5 @@ function nearestEnemies(world: GameWorld, origin: Position): Partial<Components>
     const distance = distanceBetween(enemy.position, origin);
     if (distance <= RANGE) near.push({ enemy, distance });
   }
-  return near.sort((a, b) => a.distance - b.distance).map((p) => p.enemy);
+  return near.sort((a, b) => a.distance - b.distance).map(({ enemy }) => enemy);
 }

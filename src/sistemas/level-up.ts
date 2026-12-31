@@ -16,7 +16,7 @@ export function levelUpSystem(world: GameWorld, { random }: Frame): void {
     experience.level += 1;
     experience.goal = levelGoal(experience.level);
     announce(world, { kind: "levelUp" }, entity.position ?? { x: 0, z: 0 });
-    const offers = UPGRADES.filter((m) => fits(m, entity.weapon));
+    const offers = UPGRADES.filter((upgrade) => fits(upgrade, entity.weapon));
     world.addComponent(entity, "choice", { options: drawUpgrades(offers, random) });
   }
 }

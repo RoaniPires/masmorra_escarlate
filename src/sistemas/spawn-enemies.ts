@@ -16,8 +16,8 @@ const ACCELERATION = 0.985;
 /** Spawns enemies around the player, faster and stronger as the run goes on. */
 export function spawnEnemiesSystem(world: GameWorld, { dt, random }: Frame): void {
   const player = world.with("player", "position").first?.position ?? { x: 0, z: 0 };
-  const spawn = (kind: () => EnemyKind, spawned: number) => {
-    if (world.with("chase").size < MAX_ENEMIES) createEnemy(world, pickPlace(random, player), kind(), spawned);
+  const spawn = (chooseKind: () => EnemyKind, spawned: number) => {
+    if (world.with("chase").size < MAX_ENEMIES) createEnemy(world, pickPlace(random, player), chooseKind(), spawned);
   };
 
   for (const { spawner } of world.with("spawner")) {
@@ -86,6 +86,6 @@ function pickKind(world: GameWorld, spawned: number, roll: number): EnemyKind {
   }
   if (kind === "scarab") return world.with("scarab").size < SCARAB.max ? kind : "common";
   if (kind !== "sower") return kind;
-  const alive = [...world.with("appearance", "chase")].filter((i) => i.appearance === "sower").length;
+  const alive = [...world.with("appearance", "chase")].filter(({ appearance }) => appearance === "sower").length;
   return alive < SOWER.max ? kind : "common";
 }

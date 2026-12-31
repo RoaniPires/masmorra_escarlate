@@ -1,7 +1,6 @@
-interface Place {
-  readonly x: number;
-  readonly z: number;
-}
+import type { Position } from "../componentes/components";
+
+type Place = Readonly<Position>;
 
 export function distanceBetween(a: Place, b: Place): number {
   return Math.hypot(a.x - b.x, a.z - b.z);

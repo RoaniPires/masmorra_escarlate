@@ -48,10 +48,8 @@ function pushSolidsAway(world: GameWorld, player: Position): void {
   for (const { position, radius } of world.with("solid", "position", "radius")) {
     const space = radius + PLAYER_RADIUS;
     if (!isWithin(position, player, space)) continue;
-    const x = position.x - player.x;
-    const z = position.z - player.z;
-    const distance = Math.hypot(x, z);
-    position.x = player.x + (distance > 0 ? x / distance : 1) * space;
-    position.z = player.z + (distance > 0 ? z / distance : 0) * space;
+    const distance = distanceBetween(position, player);
+    position.x = player.x + (distance > 0 ? (position.x - player.x) / distance : 1) * space;
+    position.z = player.z + (distance > 0 ? (position.z - player.z) / distance : 0) * space;
   }
 }

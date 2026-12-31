@@ -10,8 +10,8 @@ import type { Frame } from "../mundo/frame";
  * little by little. Outside, they thaw slowly. The boss only slows down. Runs before moving.
  */
 export function chillInBlizzardSystem(world: GameWorld, { dt, random }: Frame): void {
-  const [arcanist] = world.with("player", "weapon", "position");
-  const blizzard = arcanist?.weapon.pulse ? arcanist : undefined;
+  const [player] = world.with("player", "weapon", "position");
+  const blizzard = player?.weapon.pulse ? player : undefined;
   const blizzardRadius = blizzard?.weapon.pulseRadius ?? GLACIAL_PULSE.radius;
   const timeToFreeze = blizzard?.weapon.timeToFreeze ?? GLACIAL_PULSE.timeToFreeze;
 
