@@ -35,6 +35,8 @@ const WIDTH = 172;
 const HEIGHT = 142;
 
 const SMOKE_COUNT = 40;
+/** The longest step of the animation, in seconds. */
+const MAX_STEP = 0.1;
 
 /** Seconds between one full turn and the next, and how long each one takes. */
 const TURN_EVERY = 5.5;
@@ -145,7 +147,7 @@ function createDagger(time: { value: number }): T.Group {
 }
 
 /** The smoke dripping from the pommel, and the function that moves it one frame. */
-function createSmoke(pixelRatio: number): { points: T.Points; drip: (pommel: T.Vector3, seconds: number) => void } {
+function createSmoke(pixelRatio: number): { points: T.Points; drip: (pommel: T.Vector3, seconds: number, dt: number) => void } {
   const positions = new T.BufferAttribute(new Float32Array(SMOKE_COUNT * 3), 3);
   const ages = new T.BufferAttribute(new Float32Array(SMOKE_COUNT), 1);
   for (let i = 0; i < SMOKE_COUNT; i++) ages.setX(i, i / SMOKE_COUNT);
@@ -160,9 +162,9 @@ function createSmoke(pixelRatio: number): { points: T.Points; drip: (pommel: T.V
     fragmentShader: `varying float vAge; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,0.,d)*(1.-vAge)*.09; gl_FragColor=vec4(vec3(.75,1.,.9),a); }`,
   }));
 
-  const drip = (pommel: T.Vector3, seconds: number): void => {
+  const drip = (pommel: T.Vector3, seconds: number, dt: number): void => {
     for (let i = 0; i < SMOKE_COUNT; i++) {
-      let age = ages.getX(i) + 0.008 + (i % 5) * 0.001;
+      let age = ages.getX(i) + (0.48 + (i % 5) * 0.06) * dt;
       if (age > 1) age = 0;
       ages.setX(i, age);
       // starts at the pommel and spreads as it falls
@@ -211,10 +213,12 @@ function buildStage(): (artWindow: HTMLElement) => void {
     }
     if (start < 0) start = now;
     const seconds = (now - start) / 1000;
+    // A long pause between frames does not bunch the smoke together.
+    const dt = Math.min(MAX_STEP, Math.max(0, seconds - time.value));
     time.value = seconds;
     axis.position.y = Math.sin(seconds * 1.75) * 0.06;
     dagger.rotation.y = daggerAngle(seconds);
-    smoke.drip(dagger.localToWorld(pommel.set(0, -0.68, 0)), seconds);
+    smoke.drip(dagger.localToWorld(pommel.set(0, -0.68, 0)), seconds, dt);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   };
