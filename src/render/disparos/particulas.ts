@@ -111,6 +111,16 @@ export function criarParticulas(cena: T.Scene, maximo: number, aditiva: boolean)
 }
 
 /** O que os disparos recebem a cada quadro. */
-export interface Disparo { id: object; x: number; z: number; vx: number; vz: number }
+export interface Disparo {
+  id: object; x: number; z: number; vx: number; vz: number;
+  /** Quantas cartas de Golpe forte o tiro carrega, até NIVEIS_DE_FORCA: muda a cor e a forma dele. */
+  forca: number;
+  /** Não é um tiro: é uma das armas que giram na coroa em volta da arcanista. */
+  coroa?: boolean;
+}
+/** Depois deste nível o dano continua subindo, mas o desenho do tiro para de mudar. */
+export const NIVEIS_DE_FORCA = 4;
+/** Com muitos tiros no ar, cada um solta menos brilho, para um não apagar o outro. */
+export const leveza = (quantos: number) => Math.min(1, Math.max(0.35, 6 / Math.max(1, quantos)));
 export interface Ponto { x: number; z: number }
 export const sorte = (a: number, b: number) => a + Math.random() * (b - a);
