@@ -1,8 +1,9 @@
 import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { sorte, type Particulas } from "../disparos/particulas";
+import { type Particles } from "../disparos/particles";
 import { criarEscaravelhos as montar } from "./escultura";
+import { randomBetween } from "../math";
 
 /** Quantos cabem na tela ao mesmo tempo. */
 const MAXIMO = 4;
@@ -16,7 +17,7 @@ const VIRADA = 10;
 interface Besouro { x: number; z: number; morte: number; giro: number; sorte: number; anda: number; empurra: number; recarga: number; ferido: number; quebra: number; clarao: number; ix: number; iy: number; tinhaPa: boolean }
 
 /** Desenha os escaravelhos. Devolve a função que os atualiza a cada quadro. */
-export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Particulas): (world: ReadonlyWorld, dt: number) => void {
+export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Particles): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const { malhas, estado, escudo, morte } = montar(MAXIMO, relogio, ambiente);
   let morrendo: Besouro[] = [];
@@ -33,15 +34,15 @@ export function criarEscaravelhos(cena: Scene, ambiente: Texture, brilho: Partic
 
   /** Faíscas onde o tiro bate na pá. */
   function faiscas(x: number, z: number, fx: number, fz: number): void {
-    brilho.soltar({ x, y: 0.75, z, vida: 0.16, tam: [0.3, 1.2], cor: ["#fff0c0", "#ff3a2a"], alfa: [1, 0], forma: 2 });
-    for (let i = 0; i < 6; i++) brilho.soltar({ x, y: 0.75, z, vx: fx * sorte(1, 4) + sorte(-2, 2), vy: sorte(0, 3), vz: fz * sorte(1, 4) + sorte(-2, 2), gravidade: -9, vida: sorte(0.2, 0.4), tam: [0.07, 0.02], cor: ["#ffe08a", "#ff3a2a"], alfa: [1, 0.4] });
+    brilho.release({ x, y: 0.75, z, life: 0.16, size: [0.3, 1.2], color: ["#fff0c0", "#ff3a2a"], alpha: [1, 0], shape: 2 });
+    for (let i = 0; i < 6; i++) brilho.release({ x, y: 0.75, z, vx: fx * randomBetween(1, 4) + randomBetween(-2, 2), vy: randomBetween(0, 3), vz: fz * randomBetween(1, 4) + randomBetween(-2, 2), gravity: -9, life: randomBetween(0.2, 0.4), size: [0.07, 0.02], color: ["#ffe08a", "#ff3a2a"], alpha: [1, 0.4] });
   }
 
   /** Lascas de quitina e sangue quando a pá se parte. */
   function estilhacar(x: number, z: number, fx: number, fz: number): void {
     for (let i = 0; i < 30; i++) {
-      const a = Math.atan2(fx, fz) + sorte(-1.2, 1.2), v = sorte(2, 5);
-      brilho.soltar({ x: x + fx * 1.3, y: sorte(0.3, 1.1), z: z + fz * 1.3, vx: Math.sin(a) * v, vy: sorte(1, 4), vz: Math.cos(a) * v, gravidade: -14, vida: sorte(0.5, 1), tam: [0.12, 0.04], cor: ["#ff8a4a", "#5a0a10"], alfa: [1, 0.5] });
+      const a = Math.atan2(fx, fz) + randomBetween(-1.2, 1.2), v = randomBetween(2, 5);
+      brilho.release({ x: x + fx * 1.3, y: randomBetween(0.3, 1.1), z: z + fz * 1.3, vx: Math.sin(a) * v, vy: randomBetween(1, 4), vz: Math.cos(a) * v, gravity: -14, life: randomBetween(0.5, 1), size: [0.12, 0.04], color: ["#ff8a4a", "#5a0a10"], alpha: [1, 0.5] });
     }
   }
 

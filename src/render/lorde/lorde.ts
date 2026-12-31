@@ -3,8 +3,9 @@ import { Matrix4, Quaternion, Vector3 } from "three";
 import { ARRIVAL_SECONDS, LORD } from "../../calculo/boss";
 import type { GameEvent } from "../../componentes/components";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { sorte, type Particulas } from "../disparos/particulas";
+import { type Particles } from "../disparos/particles";
 import { montarLorde } from "./escultura";
+import { randomBetween } from "../math";
 
 /** Segundos que o corte leva da descida até o fim do movimento, e o Lorde para desabar. */
 const DEPOIS_DO_CORTE = 0.45;
@@ -16,7 +17,7 @@ const FLUTUA = 0.6;
 interface Corte { x: number; z: number; angulo: number; eco: boolean; falta: number }
 
 /** Desenha o Lorde do Instante, o eco dos golpes e o Coração da Tormenta. Devolve a função que os atualiza a cada quadro. */
-export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (world: ReadonlyWorld, dt: number) => void {
+export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particles, fumaca: Particles): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const { lorde, eco, coracao, estado, estadoEco, estadoCoracao } = montarLorde(relogio, ambiente);
   for (const malha of [lorde, eco, coracao]) {
@@ -39,8 +40,8 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
   /** Aviso no chão: faíscas no arco por onde o corte vai passar. */
   function avisar(c: Corte, forca: number): void {
     for (let i = 0; i < 3; i++) {
-      const a = c.angulo + sorte(-LORD.slash.halfAngle, LORD.slash.halfAngle), r = LORD.slash.range * sorte(0.92, 1);
-      brilho.soltar({ x: c.x + Math.cos(a) * r, y: 0.06, z: c.z + Math.sin(a) * r, vy: 0.3, vida: 0.25, tam: [0.16 * forca, 0.04], cor: ["#ff4a2a", "#a0000a"], alfa: [0.9, 0] });
+      const a = c.angulo + randomBetween(-LORD.slash.halfAngle, LORD.slash.halfAngle), r = LORD.slash.range * randomBetween(0.92, 1);
+      brilho.release({ x: c.x + Math.cos(a) * r, y: 0.06, z: c.z + Math.sin(a) * r, vy: 0.3, life: 0.25, size: [0.16 * forca, 0.04], color: ["#ff4a2a", "#a0000a"], alpha: [0.9, 0] });
     }
   }
 
@@ -48,10 +49,10 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
   function cortar(c: Corte): void {
     const forca = c.eco ? 0.8 : 1;
     for (let i = 0; i < 46; i++) {
-      const a = c.angulo + sorte(-LORD.slash.halfAngle, LORD.slash.halfAngle), r = sorte(1.2, LORD.slash.range);
+      const a = c.angulo + randomBetween(-LORD.slash.halfAngle, LORD.slash.halfAngle), r = randomBetween(1.2, LORD.slash.range);
       const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
-      brilho.soltar({ x, y: sorte(0.05, 0.4), z, vx: Math.cos(a) * 2, vy: sorte(0.5, 2.5), vz: Math.sin(a) * 2, gravidade: -8, vida: sorte(0.3, 0.7), tam: [0.18 * forca, 0.03], cor: ["#ffd0a0", "#ff1a1a"], alfa: [1, 0.4] });
-      if (i % 3 === 0) fumaca.soltar({ x, y: 0.1, z, vx: sorte(-0.5, 0.5), vy: sorte(0.2, 0.8), vz: sorte(-0.5, 0.5), vida: sorte(0.6, 1), tam: [0.4, 1.2], cor: ["#6a0a14", "#200006"], alfa: [0.45, 0] });
+      brilho.release({ x, y: randomBetween(0.05, 0.4), z, vx: Math.cos(a) * 2, vy: randomBetween(0.5, 2.5), vz: Math.sin(a) * 2, gravity: -8, life: randomBetween(0.3, 0.7), size: [0.18 * forca, 0.03], color: ["#ffd0a0", "#ff1a1a"], alpha: [1, 0.4] });
+      if (i % 3 === 0) fumaca.release({ x, y: 0.1, z, vx: randomBetween(-0.5, 0.5), vy: randomBetween(0.2, 0.8), vz: randomBetween(-0.5, 0.5), life: randomBetween(0.6, 1), size: [0.4, 1.2], color: ["#6a0a14", "#200006"], alpha: [0.45, 0] });
     }
   }
 
@@ -105,7 +106,7 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
       const chegando = vivo.arriving ? 1 - vivo.arriving.timeLeft / ARRIVAL_SECONDS : 1;
       const desce = 1 - (1 - chegando) ** 3;
       L.pressa = Math.max(L.pressa - dt * 0.8, vivo.arriving ? 1 : 0);
-      if (vivo.arriving && Math.random() < 0.8) brilho.soltar({ x: L.x + sorte(-2, 2), y: sorte(0.5, 4), z: L.z + sorte(-2, 2), vy: sorte(-1, 1), vida: sorte(0.5, 1), tam: [0.12, 0.03], cor: ["#ff8a5a", "#c0101a"], alfa: [1, 0] });
+      if (vivo.arriving && Math.random() < 0.8) brilho.release({ x: L.x + randomBetween(-2, 2), y: randomBetween(0.5, 4), z: L.z + randomBetween(-2, 2), vy: randomBetween(-1, 1), life: randomBetween(0.5, 1), size: [0.12, 0.03], color: ["#ff8a5a", "#c0101a"], alpha: [1, 0] });
       pintar(lorde, L.x, FLUTUA + DO_ALTO * (1 - desce), L.z, L.giro, 1);
       lorde.count = 1;
     } else if (L.ativo) {
@@ -116,7 +117,7 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
     }
     if (!vivo && L.morte > 0) {
       L.morte = Math.min(1, L.morte + dt / QUEDA);
-      if (Math.random() < 0.6) fumaca.soltar({ x: L.x + sorte(-0.8, 0.8), y: sorte(0.5, 3.5), z: L.z + sorte(-0.5, 0.5), vy: sorte(0.5, 1.5), vida: sorte(0.8, 1.4), tam: [0.4, 1.4], cor: ["#3a0a10", "#100004"], alfa: [0.6, 0] });
+      if (Math.random() < 0.6) fumaca.release({ x: L.x + randomBetween(-0.8, 0.8), y: randomBetween(0.5, 3.5), z: L.z + randomBetween(-0.5, 0.5), vy: randomBetween(0.5, 1.5), life: randomBetween(0.8, 1.4), size: [0.4, 1.4], color: ["#3a0a10", "#100004"], alpha: [0.6, 0] });
       lorde.count = L.morte < 1 ? 1 : 0;
     }
     estado.setXYZW(0, 0.3, Math.max(0, L.golpe), L.morte, Math.min(1, L.pressa));
@@ -141,7 +142,7 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
       if (!Co.ativo) { Co.ativo = true; Co.cresce = 0; Co.morre = 0; }
       Co.x = batendo.position.x; Co.z = batendo.position.z;
       Co.cresce = Math.min(1, Co.cresce + dt / 1.5);
-      if (Math.random() < 0.3) brilho.soltar({ x: Co.x + sorte(-1.5, 1.5), y: 0.05, z: Co.z + sorte(-1.5, 1.5), vy: sorte(0.5, 2), vida: sorte(0.6, 1.2), tam: [0.08, 0.02], cor: ["#ff6a3a", "#c0101a"], alfa: [1, 0] });
+      if (Math.random() < 0.3) brilho.release({ x: Co.x + randomBetween(-1.5, 1.5), y: 0.05, z: Co.z + randomBetween(-1.5, 1.5), vy: randomBetween(0.5, 2), life: randomBetween(0.6, 1.2), size: [0.08, 0.02], color: ["#ff6a3a", "#c0101a"], alpha: [1, 0] });
     } else if (Co.ativo) {
       Co.ativo = false;
       Co.morre = houve("death", "stormHeart") ? 0.001 : 1;

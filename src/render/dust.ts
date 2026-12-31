@@ -1,4 +1,5 @@
 import { CanvasTexture, Sprite, SpriteMaterial, type Scene } from "three";
+import { createSheet, withStops } from "./canvas";
 
 const MAX = 48;
 
@@ -58,18 +59,10 @@ export function createDust(scene: Scene): Dust {
 }
 
 function drawCloud(): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 64;
-  const c = canvas.getContext("2d");
-  if (c) {
-    for (const [x, y, r] of [[32, 32, 30], [24, 28, 18], [40, 36, 20]] as const) {
-      const g = c.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, "rgba(255,255,255,0.6)");
-      g.addColorStop(1, "rgba(255,255,255,0)");
-      c.fillStyle = g;
-      c.fillRect(0, 0, 64, 64);
-    }
+  const { canvas, g: c } = createSheet(64);
+  for (const [x, y, r] of [[32, 32, 30], [24, 28, 18], [40, 36, 20]] as const) {
+    c.fillStyle = withStops(c.createRadialGradient(x, y, 0, x, y, r), [[0, "rgba(255,255,255,0.6)"], [1, "rgba(255,255,255,0)"]]);
+    c.fillRect(0, 0, 64, 64);
   }
   return new CanvasTexture(canvas);
 }

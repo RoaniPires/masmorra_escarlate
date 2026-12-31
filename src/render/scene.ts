@@ -1,7 +1,7 @@
 import { ACESFilmicToneMapping, Color, DirectionalLight, Fog, HemisphereLight, MathUtils, PerspectiveCamera, Scene, type Vector3, WebGLRenderer } from "three";
 import type { ReadonlyWorld } from "../mundo/world";
 import { createEnvironment } from "./environment";
-import { criarArcanista } from "./arcanista/arcanista";
+import { createArcanist } from "./arcanista/arcanist";
 import { buildArena } from "./arena";
 import { createAir } from "./air";
 import { createWalls } from "./paredes/walls";
@@ -10,10 +10,10 @@ import { createFloor } from "./floor";
 import { createCleansing } from "./cleansing";
 import { createDebris } from "./debris";
 import { ARENA_HALF_SIZE } from "../calculo/arena";
-import { criarCentelhas } from "./centelha/centelhas";
+import { createGems } from "./centelha/gems";
 import { criarCoracaoCaido } from "./coracao/caido";
-import { criarDisparos } from "./disparos/disparos";
-import { criarParticulas } from "./disparos/particulas";
+import { createShots } from "./disparos/shots";
+import { createParticles } from "./disparos/particles";
 import { createShards } from "./shards";
 import { criarGuardiao } from "./guardiao/guardiao";
 import { criarPenitentes } from "./penitente/penitentes";
@@ -118,8 +118,8 @@ export function createScene(target: HTMLElement): Draw {
   const shards = createShards(scene);
   const cameraShake = createCameraShake(camera);
   // Particles shared by shots and gems: one batch that glows and one of smoke and blood.
-  const glow = criarParticulas(scene, 3000, true);
-  const smoke = criarParticulas(scene, 2000, false);
+  const glow = createParticles(scene, 3000, true);
+  const smoke = createParticles(scene, 2000, false);
   const darken = (amount: number): void => {
     sun.intensity = SUN_INTENSITY * (1 - amount * 0.6);
     sky.intensity = SKY_INTENSITY * (1 - amount * 0.66);
@@ -133,17 +133,17 @@ export function createScene(target: HTMLElement): Draw {
     criarQuerubins(scene),
     criarSinos(scene, environment),
     criarSemeadores(scene, environment),
-    criarArcanista(scene, renderer, environment),
-    criarDisparos(scene, environment, glow, smoke),
-    criarCentelhas(scene, environment, glow),
+    createArcanist(scene, renderer, environment),
+    createShots(scene, environment, glow, smoke),
+    createGems(scene, environment, glow),
     criarCoracaoCaido(scene, environment, glow),
     criarBolotas(scene, glow, smoke),
     criarVivas(scene, environment, glow, smoke),
     criarEscaravelhos(scene, environment, glow),
     criarLorde(scene, environment, glow, smoke),
     createBlizzard(scene, smoke),
-    (_, dt) => { glow.desenhar(dt); },
-    (_, dt) => { smoke.desenhar(dt); },
+    (_, dt) => { glow.draw(dt); },
+    (_, dt) => { smoke.draw(dt); },
     criarGuardiao(scene, environment, { soltar: shards.release, sacudir: cameraShake.shake, escurecer: darken }),
   ];
   const followAction = createCameraFollow(camera, sun, walls.focus);

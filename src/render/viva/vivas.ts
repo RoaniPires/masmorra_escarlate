@@ -2,9 +2,10 @@ import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { JELLYFISH, jellyfishShape } from "../../calculo/enemies";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { sorte, type Particulas } from "../disparos/particulas";
+import { type Particles } from "../disparos/particles";
 import { criarAguasVivas } from "./escultura";
 import { criarNuvens } from "./nuvem";
+import { randomBetween } from "../math";
 
 /** Vivas, se dividindo e morrendo, ao mesmo tempo na tela. */
 const MAXIMO = 16;
@@ -15,7 +16,7 @@ const VIRADA = 5;
 interface Viva { x: number; z: number; giro: number; sorte: number; tamanho: number; rasga: number; morte: number; anda: number }
 
 /** Desenha as águas-vivas e as nuvens delas. Devolve a função que as atualiza a cada quadro. */
-export function criarVivas(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (world: ReadonlyWorld, dt: number) => void {
+export function criarVivas(cena: Scene, ambiente: Texture, brilho: Particles, fumaca: Particles): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const { malhas, estado } = criarAguasVivas(MAXIMO, relogio, ambiente);
   for (const malha of malhas) {
@@ -35,23 +36,23 @@ export function criarVivas(cena: Scene, ambiente: Texture, brilho: Particulas, f
   /** Um sopro de névoa quando a nuvem estoura. */
   function estouro(x: number, z: number, e: number): void {
     for (let i = 0; i < 10; i++) {
-      const a = sorte(0, 6.28), v = sorte(2, 3.5) * e;
-      fumaca.soltar({ x, y: sorte(0.1, 0.5), z, vx: Math.cos(a) * v, vy: sorte(0, 0.3), vz: Math.sin(a) * v, vida: sorte(0.6, 0.9), tam: [0.4 * e, 1.3 * e], cor: ["#6a0a1c", "#1a0006"], alfa: [0.3, 0] });
+      const a = randomBetween(0, 6.28), v = randomBetween(2, 3.5) * e;
+      fumaca.release({ x, y: randomBetween(0.1, 0.5), z, vx: Math.cos(a) * v, vy: randomBetween(0, 0.3), vz: Math.sin(a) * v, life: randomBetween(0.6, 0.9), size: [0.4 * e, 1.3 * e], color: ["#6a0a1c", "#1a0006"], alpha: [0.3, 0] });
     }
   }
 
   /** Garoa ácida pingando dos tentáculos. */
   function garoa(x: number, z: number, e: number): void {
-    const a = sorte(0, 6.28), r = sorte(0, 0.7) * e;
-    brilho.soltar({ x: x + Math.cos(a) * r, y: 0.9 * e, z: z + Math.sin(a) * r, vy: -sorte(1.5, 2.5), gravidade: -10, vida: 0.35, tam: [0.05, 0.03], cor: ["#ff6a6a", "#c0102a"], alfa: [0.9, 0.5] });
+    const a = randomBetween(0, 6.28), r = randomBetween(0, 0.7) * e;
+    brilho.release({ x: x + Math.cos(a) * r, y: 0.9 * e, z: z + Math.sin(a) * r, vy: -randomBetween(1.5, 2.5), gravity: -10, life: 0.35, size: [0.05, 0.03], color: ["#ff6a6a", "#c0102a"], alpha: [0.9, 0.5] });
   }
 
   /** Pontinhos de luz que sobem quando ela se divide ou se apaga. */
   function centelhas(x: number, z: number, e: number): void {
-    brilho.soltar({ x, y: 1.3 * e, z, vida: 0.3, tam: [0.5 * e, 2.8 * e], cor: ["#ffc0c8", "#e0102a"], alfa: [0.8, 0], forma: 2 });
+    brilho.release({ x, y: 1.3 * e, z, life: 0.3, size: [0.5 * e, 2.8 * e], color: ["#ffc0c8", "#e0102a"], alpha: [0.8, 0], shape: 2 });
     for (let i = 0; i < 16; i++) {
-      const a = sorte(0, 6.28), v = sorte(0.3, 1.6);
-      brilho.soltar({ x: x + Math.cos(a) * 0.3 * e, y: sorte(0.6, 1.5) * e, z: z + Math.sin(a) * 0.3 * e, vx: Math.cos(a) * v, vy: sorte(0.4, 1.4), vz: Math.sin(a) * v, vida: sorte(0.8, 1.6), tam: [0.09 * e + 0.04, 0.02], cor: ["#ff8a6a", "#d0102a"], alfa: [1, 0] });
+      const a = randomBetween(0, 6.28), v = randomBetween(0.3, 1.6);
+      brilho.release({ x: x + Math.cos(a) * 0.3 * e, y: randomBetween(0.6, 1.5) * e, z: z + Math.sin(a) * 0.3 * e, vx: Math.cos(a) * v, vy: randomBetween(0.4, 1.4), vz: Math.sin(a) * v, life: randomBetween(0.8, 1.6), size: [0.09 * e + 0.04, 0.02], color: ["#ff8a6a", "#d0102a"], alpha: [1, 0] });
     }
   }
 

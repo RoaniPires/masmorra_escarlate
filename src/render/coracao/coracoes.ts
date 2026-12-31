@@ -3,7 +3,8 @@ import {
   PlaneGeometry, type Scene, Shape, type Texture,
 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { sorte, type Particulas } from "../disparos/particulas";
+import { type Particles } from "../disparos/particles";
+import { randomBetween } from "../math";
 
 /*
  * O coração que cai de um monstro: um coração de rubi, gordinho e brilhante, que bate (tum-tum)
@@ -36,7 +37,7 @@ function geometriaDoCoracao() {
   return g;
 }
 
-export function criarCoracoes(cena: Scene, ambiente: Texture | null, brilho: Particulas) {
+export function criarCoracoes(cena: Scene, ambiente: Texture | null, brilho: Particles) {
   const material = new MeshStandardMaterial({ color: "#a50c24", roughness: 0.12, metalness: 0.1, envMap: ambiente, envMapIntensity: 1.5, emissive: "#ff1638", emissiveIntensity: 0.3 });
   // O miolo acende a cada batida; as bordas ficam mais fundas, como num rubi.
   const batida = { value: 0 };
@@ -73,11 +74,11 @@ export function criarCoracoes(cena: Scene, ambiente: Texture | null, brilho: Par
   const rosa = new Color("#ff7a9a");
 
   function pegar(x: number, z: number) {
-    brilho.soltar({ x, y: ALTURA + 0.2, z, vida: 0.15, tam: [1.3, 0.5], cor: ["#ffffff", "#ff5a7a"], alfa: [0.9, 0] });
-    brilho.soltar({ x, y: ALTURA + 0.2, z, vida: 0.35, tam: [0.3, 1.4], cor: ["#ffd0dc", "#ff2448"], alfa: [0.9, 0], forma: 2 });
+    brilho.release({ x, y: ALTURA + 0.2, z, life: 0.15, size: [1.3, 0.5], color: ["#ffffff", "#ff5a7a"], alpha: [0.9, 0] });
+    brilho.release({ x, y: ALTURA + 0.2, z, life: 0.35, size: [0.3, 1.4], color: ["#ffd0dc", "#ff2448"], alpha: [0.9, 0], shape: 2 });
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2;
-      brilho.soltar({ x, y: ALTURA, z, vx: Math.cos(a) * 1.2, vy: sorte(2, 4), vz: Math.sin(a) * 1.2, vida: sorte(0.5, 0.8), tam: [0.26, 0.04], cor: ["#ffffff", `#${rosa.getHexString()}`], alfa: [1, 0], forma: 1, vgiro: sorte(-5, 5) });
+      brilho.release({ x, y: ALTURA, z, vx: Math.cos(a) * 1.2, vy: randomBetween(2, 4), vz: Math.sin(a) * 1.2, life: randomBetween(0.5, 0.8), size: [0.26, 0.04], color: ["#ffffff", `#${rosa.getHexString()}`], alpha: [1, 0], shape: 1, spinSpeed: randomBetween(-5, 5) });
     }
   }
 
@@ -113,8 +114,8 @@ export function criarCoracoes(cena: Scene, ambiente: Texture | null, brilho: Par
     chao.position.set(c.x, 0.025, c.z);
     chao.scale.setScalar(1.3 * aparece * (1 + bate * 0.3));
 
-    brilho.fixa({ x: c.x, y: coracao.position.y, z: c.z, vida: 1, tam: [1 + bate * 0.4, 0], cor: ["#ff3a5e", "#ff3a5e"], alfa: [0.3 + bate * 0.2, 0] });
-    if (puxado) brilho.soltar({ x: c.x, y: coracao.position.y, z: c.z, vida: 0.18, tam: [0.35, 0.04], cor: ["#ffd0dc", "#ff2448"], alfa: [0.9, 0] });
-    else if (Math.random() < dt * 2.5) brilho.soltar({ x: c.x + sorte(-0.25, 0.25), y: coracao.position.y + sorte(0, 0.25), z: c.z + sorte(-0.25, 0.25), vy: 0.6, vida: 0.6, tam: [0.22, 0], cor: ["#ffffff", "#ff7a9a"], alfa: [1, 0], forma: 1, vgiro: 3 });
+    brilho.showOnce({ x: c.x, y: coracao.position.y, z: c.z, life: 1, size: [1 + bate * 0.4, 0], color: ["#ff3a5e", "#ff3a5e"], alpha: [0.3 + bate * 0.2, 0] });
+    if (puxado) brilho.release({ x: c.x, y: coracao.position.y, z: c.z, life: 0.18, size: [0.35, 0.04], color: ["#ffd0dc", "#ff2448"], alpha: [0.9, 0] });
+    else if (Math.random() < dt * 2.5) brilho.release({ x: c.x + randomBetween(-0.25, 0.25), y: coracao.position.y + randomBetween(0, 0.25), z: c.z + randomBetween(-0.25, 0.25), vy: 0.6, life: 0.6, size: [0.22, 0], color: ["#ffffff", "#ff7a9a"], alpha: [1, 0], shape: 1, spinSpeed: 3 });
   };
 }

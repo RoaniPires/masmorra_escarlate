@@ -1,10 +1,10 @@
 import type { Scene, Texture } from "three";
 import type { ReadonlyWorld } from "../../mundo/world";
-import type { Particulas } from "../disparos/particulas";
+import type { Particles } from "../disparos/particles";
 import { type Coracao, criarCoracoes } from "./coracoes";
 
 /** Desenha o coração caído de um monstro. Devolve a função que o atualiza a cada quadro. */
-export function criarCoracaoCaido(cena: Scene, ambiente: Texture, brilho: Particulas): (world: ReadonlyWorld, dt: number) => void {
+export function criarCoracaoCaido(cena: Scene, ambiente: Texture, brilho: Particles): (world: ReadonlyWorld, dt: number) => void {
   const desenhar = criarCoracoes(cena, ambiente, brilho);
   let quem: object | undefined;
 
