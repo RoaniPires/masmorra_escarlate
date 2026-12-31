@@ -2,7 +2,9 @@ import type { Position } from "../componentes/components";
 import { hordeInterval } from "../calculo/power";
 import { FAR_SPAWN_CHANCE, PLAYABLE_LIMIT, SPAWN_FAR, SPAWN_NEAR } from "../calculo/arena";
 import { JELLYFISH, DUEL_RUNNER_INTERVAL, SCARAB, SOWER, rollKind, type EnemyKind } from "../calculo/enemies";
+import { clamp } from "../calculo/geometry";
 import { createEnemy } from "../entidades/enemy";
+import { playerWeapon } from "../entidades/player";
 import type { GameWorld } from "../mundo/world";
 import type { Frame } from "../mundo/frame";
 
@@ -13,39 +15,36 @@ const ACCELERATION = 0.985;
 
 /** Spawns enemies around the player, faster and stronger as the run goes on. */
 export function spawnEnemiesSystem(world: GameWorld, { dt, random }: Frame): void {
-  // During a boss fight the enemies already there stay and only runners spawn, at a fixed pace.
-  // While the Storm Heart beats a horde comes, without shooters and without the scarab.
-  const horde = world.with("stormHeart").size > 0;
-  const duel = world.with("boss").size > 0;
   const player = world.with("player", "position").first?.position ?? { x: 0, z: 0 };
+  const spawn = (kind: () => EnemyKind, spawned: number) => {
+    if (world.with("chase").size < MAX_ENEMIES) createEnemy(world, pickPlace(random, player), kind(), spawned);
+  };
 
   for (const { spawner } of world.with("spawner")) {
     spawner.timeLeft -= dt;
     if (spawner.timeLeft > 0) continue;
 
-    if (horde) {
-      const interval = hordeInterval(world.with("player", "weapon").first?.weapon);
+    // While the Storm Heart beats a horde comes, without shooters and without the scarab.
+    if (world.with("stormHeart").size > 0) {
+      const interval = hordeInterval(playerWeapon(world));
       // A slow frame may fit more than one.
       while (spawner.timeLeft <= 0) {
         spawner.timeLeft += interval;
-        if (world.with("chase").size < MAX_ENEMIES) createEnemy(world, pickPlace(random, player), pickHordeKind(world, spawner.spawned, random()), spawner.spawned);
+        spawn(() => pickHordeKind(world, spawner.spawned, random()), spawner.spawned);
       }
       continue;
     }
-    if (duel) {
-      // The difficulty is frozen until the boss falls.
+    // During a boss fight the enemies already there stay and only runners spawn, at a fixed pace. The
+    // difficulty is frozen until the boss falls.
+    if (world.with("boss").size > 0) {
       spawner.timeLeft = DUEL_RUNNER_INTERVAL;
-      if (world.with("chase").size < MAX_ENEMIES) createEnemy(world, pickPlace(random, player), "runner", spawner.spawned);
+      spawn(() => "runner", spawner.spawned);
       continue;
     }
 
     spawner.interval = Math.max(MIN_INTERVAL, spawner.interval * ACCELERATION);
     spawner.timeLeft = spawner.interval;
-
-    if (world.with("chase").size < MAX_ENEMIES) {
-      const place = pickPlace(random, player);
-      createEnemy(world, place, pickKind(world, spawner.spawned, random()), spawner.spawned);
-    }
+    spawn(() => pickKind(world, spawner.spawned, random()), spawner.spawned);
     // Counts even with the arena full, otherwise running away would stop the game from getting harder.
     spawner.spawned += 1;
   }
@@ -65,7 +64,7 @@ function pickPlace(random: () => number, player: Position): Position {
   });
   const isInside = ({ x, z }: Position) => Math.max(Math.abs(x), Math.abs(z)) <= PLAYABLE_LIMIT;
   const place = [placeAt(1), placeAt(-1)].find(isInside) ?? placeAt(-1);
-  return { x: Math.min(PLAYABLE_LIMIT, Math.max(-PLAYABLE_LIMIT, place.x)), z: Math.min(PLAYABLE_LIMIT, Math.max(-PLAYABLE_LIMIT, place.z)) };
+  return { x: clamp(place.x, -PLAYABLE_LIMIT, PLAYABLE_LIMIT), z: clamp(place.z, -PLAYABLE_LIMIT, PLAYABLE_LIMIT) };
 }
 
 /** In the horde, whoever would be a sower or a scarab comes as a common enemy. */

@@ -6,6 +6,7 @@ import type { GameWorld } from "../mundo/world";
 import { createHeart } from "./heart";
 import { announce } from "./event";
 import { createGem } from "./gem";
+import { playerWeapon } from "./player";
 
 /**
  * Takes health from the enemy and tells whether it survived. If it dies, scores the point and leaves the
@@ -22,13 +23,7 @@ export function hurtEnemy(world: GameWorld, enemy: Partial<Components>, damage: 
     announce(world, { kind: "hit" }, position);
     return true;
   }
-  const { x: gemX, z: gemZ } = position;
-  if (canDropHeart(world) && random() < HEART_CHANCE) {
-    createHeart(world, { x: gemX, z: gemZ });
-    const clock = world.with("clock").first?.clock;
-    if (clock) clock.lastHeartAt = clock.seconds;
-  }
-  else for (let i = 0; i < (enemy.reward ?? 1); i++) createGem(world, { x: gemX + i * 0.3, z: gemZ });
+  dropLoot(world, position, enemy.reward ?? 1, random);
   announce(world, { kind: "death", who: enemy.appearance }, position);
   // A fallen boss leaves the Storm Heart in its place, which holds the fight until it is destroyed.
   if (enemy.boss && !enemy.stormHeart) leaveStormHeart(world, position, enemy.boss.total, enemy.lord?.lap ?? currentLap(world));
@@ -41,6 +36,17 @@ export function hurtEnemy(world: GameWorld, enemy: Partial<Components>, damage: 
   return false;
 }
 
+/** Leaves the gems or, rarely, a heart in their place. */
+function dropLoot(world: GameWorld, { x, z }: Position, reward: number, random: () => number): void {
+  if (!canDropHeart(world) || random() >= HEART_CHANCE) {
+    for (let i = 0; i < reward; i++) createGem(world, { x: x + i * 0.3, z });
+    return;
+  }
+  createHeart(world, { x, z });
+  const clock = world.with("clock").first?.clock;
+  if (clock) clock.lastHeartAt = clock.seconds;
+}
+
 /** Which boss lap the run is in: 0 while fighting the first one. */
 function currentLap(world: GameWorld): number {
   return Math.max(0, (world.with("clock").first?.clock.bosses ?? 1) - 1);
@@ -49,7 +55,7 @@ function currentLap(world: GameWorld): number {
 /** Puts the Storm Heart where the boss fell. */
 function leaveStormHeart(world: GameWorld, { x, z }: Position, total: number, lap: number): void {
   const full = Math.round(total * STORM_HEART.healthFraction);
-  const weapon = world.with("player", "weapon").first?.weapon;
+  const weapon = playerWeapon(world);
   // It has a deadline: it cannot take more than the player's weapon can destroy in time.
   const toughness = weapon ? Math.min(full, stormHeartHealth(weapon)) : full;
   world.add({
