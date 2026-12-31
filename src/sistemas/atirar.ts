@@ -19,7 +19,8 @@ const VAO = 0.4;
 
 /**
  * Atira nos inimigos mais próximos de quem tem arma: cada tiro num inimigo diferente, do mais perto
- * para o mais longe; se sobrarem tiros, recomeçam pelo mais próximo.
+ * para o mais longe; se sobrarem tiros, recomeçam pelo mais próximo. Com o Coração da Tormenta ao
+ * alcance, metade dos tiros vai nele, senão a horda ficaria com todos.
  */
 export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
   for (const { arma, posicao } of mundo.with("arma", "posicao")) {
@@ -28,7 +29,7 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
     arma.falta = Math.max(0, arma.falta - dt);
     if (arma.falta > 0) continue;
 
-    const alvos = maisProximos(mundo, posicao).slice(0, arma.tiros);
+    const alvos = escolherAlvos(maisProximos(mundo, posicao), arma.tiros);
     if (alvos.length === 0) continue;
 
     const saltos = (arma.saltos ?? 0) + (arma.adaga ? ADAGA.saltos : 0);
@@ -61,6 +62,14 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
     avisar(mundo, { tipo: "tiro" }, posicao);
     arma.falta = arma.intervalo;
   }
+}
+
+/** Um alvo por tiro, do mais perto para o mais longe; o Coração da Tormenta fica com um sim, um não. */
+function escolherAlvos(perto: Partial<Componentes>[], tiros: number): Partial<Componentes>[] {
+  const coracao = perto.find((inimigo) => inimigo.coracaoTormenta);
+  const outros = perto.filter((inimigo) => inimigo !== coracao);
+  if (!coracao || outros.length === 0) return perto.slice(0, tiros);
+  return Array.from({ length: tiros }, (_, i) => (i % 2 === 0 ? coracao : outros[((i - 1) / 2) % outros.length] ?? coracao));
 }
 
 /** Empurra os ângulos vizinhos na roda até ninguém sair em cima de ninguém, mexendo o mínimo em cada um. */

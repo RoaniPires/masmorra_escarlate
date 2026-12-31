@@ -28,15 +28,28 @@ export function intervaloDoCuspe(volta: number, ritmo = 1): number {
 /**
  * O Lorde do Instante, o segundo chefe: vem nas voltas ímpares, revezando com o Guardião.
  * Golpeia com as foices num leque à frente, e um eco repete o mesmo golpe, do mesmo lugar, um
- * instante depois. Quando cai, fica o Coração da Tormenta: se não for destruído a tempo, ele volta.
+ * instante depois.
  */
 export const LORDE = {
   /** O corte: alcance em casas, meia abertura do leque em radianos e quanto ele demora a descer. */
   corte: { alcance: 4, abertura: 0.9, preparo: 0.45 },
   /** Segundos entre o golpe e o eco dele. */
   eco: 1,
-  /** O coração: quantos segundos ele dá ao jogador e quanto aguenta, em fração da vida do Lorde. */
-  coracao: { dura: 12, fracao: 0.4 },
+};
+
+/**
+ * O Coração da Tormenta: fica no lugar de todo chefe que cai. Se não for destruído a tempo, o chefe
+ * volta. Enquanto bate, chama uma horda e deixa os monstros comuns mais rápidos e mais resistentes.
+ */
+export const CORACAO = {
+  /** Quantos segundos ele dá ao jogador e quanto aguenta, em fração da vida do chefe. */
+  dura: 20,
+  fracao: 0.4,
+  /** De quantos em quantos segundos nasce um monstro da horda: contra a arma do começo e, no máximo, contra a mais forte. */
+  horda: { fraco: 0.12, forte: 0.04 },
+  /** Quantas vezes a rapidez e a resistência dos monstros comuns aumentam. */
+  pressa: 1.3,
+  couraca: 1.5,
 };
 
 /** Diz se o chefe de número "chamados" (0 é o primeiro) é o Lorde. */

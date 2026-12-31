@@ -1,3 +1,4 @@
+import { CORACAO } from "../calculo/chefe";
 import { raiva } from "../calculo/dificuldade";
 import type { Posicao } from "../componentes/componentes";
 import type { Mundo } from "../mundo/mundo";
@@ -10,14 +11,15 @@ export function sistemaPerseguirJogador(mundo: Mundo): void {
   const alvo = mundo.with("jogador", "posicao").first?.posicao;
 
   const extra = raiva(mundo.with("ninho").first?.ninho.chamados ?? 0);
+  const pressa = mundo.with("coracaoTormenta").size > 0 ? CORACAO.pressa : 1;
 
   for (const inimigo of mundo.with("persegue", "raio", "posicao", "velocidade").without("paralisado")) {
     const { persegue, raio, posicao, velocidade } = inimigo;
     const x = alvo ? alvo.x - posicao.x : 0;
     const z = alvo ? alvo.z - posicao.z : 0;
     const distancia = Math.hypot(x, z);
-    // A partida acelera os monstros comuns; o chefe anda sempre no ritmo dele.
-    const rapidez = persegue + (inimigo.chefe ? 0 : extra);
+    // A partida e o Coração da Tormenta aceleram os monstros comuns; o chefe anda sempre no ritmo dele.
+    const rapidez = inimigo.chefe ? persegue : (persegue + extra) * pressa;
     if (inimigo.orbita && alvo) {
       girarEmVolta(posicao, velocidade, alvo, inimigo.orbita.distancia, rapidez);
       continue;

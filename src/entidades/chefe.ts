@@ -8,22 +8,26 @@ function armaDoJogador(mundo: Mundo): Arma | undefined {
   return mundo.with("jogador", "arma").first?.arma;
 }
 
-/** "volta": 0 no primeiro chefe, 1 no segundo, e assim por diante. */
-export function criarChefe(mundo: Mundo, posicao: Posicao, volta = 0): void {
+/**
+ * O Guardião Escarlate. "volta": 0 no primeiro chefe, 1 no segundo, e assim por diante.
+ * Quem volta do coração traz a vida que lhe resta e a vida cheia que tinha.
+ */
+export function criarChefe(mundo: Mundo, posicao: Posicao, volta = 0, resta?: number, cheia?: number): void {
   const arma = armaDoJogador(mundo);
-  const resistencia = vidaDoChefe(arma, volta);
-  mundo.add({
+  const total = cheia ?? vidaDoChefe(arma, volta);
+  const guardiao = mundo.add({
     posicao,
     velocidade: { x: 0, z: 0 },
     persegue: 1.6,
     raio: 1.5,
     recompensa: 0,
-    vida: { resta: resistencia, protecao: 0 },
-    chefe: { total: resistencia },
-    chegando: { falta: CHEGADA },
+    vida: { resta: resta ?? total, protecao: 0 },
+    chefe: { total },
     cuspe: { falta: 2, intervalo: intervaloDoCuspe(volta, ritmoDoChefe(arma)), ataques: ataquesDaVolta(volta), vez: 0 },
     aparencia: "chefe",
   });
+  // Quem volta do coração não tem chegada: aparece e já luta.
+  if (resta === undefined) mundo.addComponent(guardiao, "chegando", { falta: CHEGADA });
 }
 
 /**

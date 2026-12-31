@@ -1,4 +1,5 @@
 import type { Posicao } from "../componentes/componentes";
+import { intervaloDaHorda } from "../calculo/forca";
 import { CHANCE_DE_LONGE, LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
 import { AGUA_VIVA, CORREDOR_NO_DUELO, ESCARAVELHO, SEMEADOR, sortearTipo, type TipoInimigo } from "../calculo/inimigos";
 import { criarInimigo } from "../entidades/inimigo";
@@ -13,6 +14,8 @@ const ACELERACAO = 0.985;
 /** Faz os inimigos nascerem em volta do jogador, cada vez mais rápido e mais fortes. */
 export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): void {
   // No duelo com o chefe ficam os que já estavam e nascem só corredores, num ritmo fixo.
+  // Enquanto o Coração da Tormenta bate, vem uma horda, sem quem atira e sem o escaravelho.
+  const horda = mundo.with("coracaoTormenta").size > 0;
   const duelo = mundo.with("chefe").size > 0;
   const jogador = mundo.with("jogador", "posicao").first?.posicao ?? { x: 0, z: 0 };
 
@@ -20,6 +23,15 @@ export function sistemaNascerInimigos(mundo: Mundo, { dt, sortear }: Quadro): vo
     ninho.falta -= dt;
     if (ninho.falta > 0) continue;
 
+    if (horda) {
+      const intervalo = intervaloDaHorda(mundo.with("jogador", "arma").first?.arma);
+      // Num quadro lento cabe mais de um.
+      while (ninho.falta <= 0) {
+        ninho.falta += intervalo;
+        if (mundo.with("persegue").size < MAXIMO) criarInimigo(mundo, sortearLugar(sortear, jogador), tipoDaHorda(mundo, ninho.chamados, sortear()), ninho.chamados);
+      }
+      continue;
+    }
     if (duelo) {
       // A dificuldade fica congelada até o chefe cair.
       ninho.falta = CORREDOR_NO_DUELO;
@@ -54,6 +66,12 @@ function sortearLugar(sortear: () => number, jogador: Posicao): Posicao {
   const dentro = ({ x, z }: Posicao) => Math.max(Math.abs(x), Math.abs(z)) <= LIMITE;
   const lugar = [em(1), em(-1)].find(dentro) ?? em(-1);
   return { x: Math.min(LIMITE, Math.max(-LIMITE, lugar.x)), z: Math.min(LIMITE, Math.max(-LIMITE, lugar.z)) };
+}
+
+/** Na horda, quem seria semeador ou escaravelho vem como comum. */
+function tipoDaHorda(mundo: Mundo, chamados: number, sorteio: number): TipoInimigo {
+  const tipo = escolherTipo(mundo, chamados, sorteio);
+  return tipo === "semeador" || tipo === "escaravelho" ? "comum" : tipo;
 }
 
 /** Sorteia o tipo; o semeador, a água-viva e o escaravelho só vêm depois da primeira queda do chefe, e nunca passam do máximo. */

@@ -1,4 +1,4 @@
-import { LORDE } from "../calculo/chefe";
+import { CORACAO } from "../calculo/chefe";
 import { vidaDoCoracao } from "../calculo/forca";
 import { AGUA_VIVA, CHANCE_DE_CORACAO, ESPERA_DO_CORACAO, ULTIMO_TAMANHO } from "../calculo/inimigos";
 import type { Componentes, Posicao } from "../componentes/componentes";
@@ -13,8 +13,10 @@ import { criarGema } from "./gema";
  */
 export function ferirInimigo(mundo: Mundo, inimigo: Partial<Componentes>, dano: number, sortear: () => number): boolean {
   const posicao = inimigo.posicao ?? { x: 0, z: 0 };
+  // Enquanto o Coração da Tormenta bate, os monstros comuns aguentam mais.
+  const couraca = !inimigo.chefe && mundo.with("coracaoTormenta").size > 0 ? CORACAO.couraca : 1;
   // O arredondamento evita que três terços deixem um resto.
-  const sobra = inimigo.vida ? Math.round((inimigo.vida.resta - dano) * 1e6) / 1e6 : 0;
+  const sobra = inimigo.vida ? Math.round((inimigo.vida.resta - dano / couraca) * 1e6) / 1e6 : 0;
   if (inimigo.vida && sobra > 0.001) {
     inimigo.vida.resta = sobra;
     avisar(mundo, { tipo: "acerto" }, posicao);
@@ -28,8 +30,8 @@ export function ferirInimigo(mundo: Mundo, inimigo: Partial<Componentes>, dano: 
   }
   else for (let i = 0; i < (inimigo.recompensa ?? 1); i++) criarGema(mundo, { x: gemaX + i * 0.3, z: gemaZ });
   avisar(mundo, { tipo: "morte", quem: inimigo.aparencia }, posicao);
-  // O Lorde que cai deixa no lugar o Coração da Tormenta, que segura a luta até ser destruído.
-  if (inimigo.lorde && inimigo.chefe) deixarCoracao(mundo, posicao, inimigo.chefe.total, inimigo.lorde.volta);
+  // O chefe que cai deixa no lugar o Coração da Tormenta, que segura a luta até ser destruído.
+  if (inimigo.chefe && !inimigo.coracaoTormenta) deixarCoracao(mundo, posicao, inimigo.chefe.total, inimigo.lorde?.volta ?? voltaAtual(mundo));
   // A água-viva não some: para e se divide. Sem "persegue", ninguém mais a acerta.
   if (inimigo.aguaViva && inimigo.aguaViva.tamanho < ULTIMO_TAMANHO) {
     mundo.removeComponent(inimigo, "persegue");
@@ -39,9 +41,14 @@ export function ferirInimigo(mundo: Mundo, inimigo: Partial<Componentes>, dano: 
   return false;
 }
 
-/** Põe o Coração da Tormenta onde o Lorde caiu. */
+/** Em que volta dos chefes a partida está: 0 enquanto se luta com o primeiro. */
+function voltaAtual(mundo: Mundo): number {
+  return Math.max(0, (mundo.with("relogio").first?.relogio.chefes ?? 1) - 1);
+}
+
+/** Põe o Coração da Tormenta onde o chefe caiu. */
 function deixarCoracao(mundo: Mundo, { x, z }: Posicao, total: number, volta: number): void {
-  const cheio = Math.round(total * LORDE.coracao.fracao);
+  const cheio = Math.round(total * CORACAO.fracao);
   const arma = mundo.with("jogador", "arma").first?.arma;
   // Ele tem hora para acabar: não pode aguentar mais do que a arma do jogador destrói a tempo.
   const resistencia = arma ? Math.min(cheio, vidaDoCoracao(arma)) : cheio;
@@ -53,7 +60,7 @@ function deixarCoracao(mundo: Mundo, { x, z }: Posicao, total: number, volta: nu
     recompensa: 0,
     vida: { resta: resistencia, protecao: 0 },
     chefe: { total: resistencia },
-    coracaoTormenta: { resta: LORDE.coracao.dura, total, volta },
+    coracaoTormenta: { resta: CORACAO.dura, total, volta },
     aparencia: "coracaoTormenta",
   });
 }

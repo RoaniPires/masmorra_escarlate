@@ -267,7 +267,11 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     const [chefe] = mundo.with("chefe", "posicao", "vida", "cuspe");
     // Caiu agora? Então morre na tela; sumiu sem cair (partida nova), some de vez.
     const caiu = [...mundo.with("evento")].some(({ evento }) => evento.tipo === "morte" && evento.quem === "chefe");
-    if (chefe && (fase === "ausente" || fase === "morrendo")) entrar("chegando");
+    if (chefe && (fase === "ausente" || fase === "morrendo")) {
+      entrar(chefe.chegando ? "chegando" : "vivo");
+      // Sem chegada, ele voltou do Coração da Tormenta: já luta, com a cratera embaixo.
+      if (!chefe.chegando) cratera.grupo.position.set(chefe.posicao.x, 0, chefe.posicao.z);
+    }
     else if (!chefe && caiu && (fase === "chegando" || fase === "vivo")) entrar("morrendo");
     else if (!chefe && !caiu && (fase === "chegando" || fase === "vivo")) entrar("ausente");
     else if (fase === "chegando" && t >= CHEGADA) {

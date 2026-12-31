@@ -1,5 +1,5 @@
 import type { Arma } from "../componentes/componentes";
-import { LORDE } from "./chefe";
+import { CORACAO } from "./chefe";
 import { PULSO } from "./pulso";
 
 /** Segundos entre um tiro e outro, no começo da partida. */
@@ -43,9 +43,14 @@ export function vidaDoChefe(arma: Arma | undefined, volta: number): number {
   return Math.round(danoPorSegundo(arma) * DUELO.segundos * encurta * alonga);
 }
 
-/** O máximo que o Coração da Tormenta aguenta: metade do tempo dele, para quem erra ou se esquiva. */
+/** O máximo que o Coração da Tormenta aguenta: um terço do tempo dele, porque a horda fica com boa parte dos tiros. */
 export function vidaDoCoracao(arma: Arma | undefined): number {
-  return Math.floor((danoPorSegundo(arma) * LORDE.coracao.dura) / 2);
+  return Math.floor((danoPorSegundo(arma) * CORACAO.dura) / 3);
+}
+
+/** Segundos entre um monstro e outro da horda do Coração: quanto mais forte o jogador, mais monstros. */
+export function intervaloDaHorda(arma: Arma | undefined): number {
+  return Math.max(CORACAO.horda.forte, CORACAO.horda.fraco / Math.max(1, forcaDe(arma)) ** 0.35);
 }
 
 /** Por quanto se multiplica a espera entre os ataques do chefe: 1 no começo, menos contra o forte. */
