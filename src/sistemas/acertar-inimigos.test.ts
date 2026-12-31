@@ -239,24 +239,21 @@ function adagar(inimigo: Partial<Componentes>, sorteio = 0.5) {
   return { mundo, alvo, acertar };
 }
 
-test("a adaga tira um terço da vida: o inimigo de 1 de vida cai na terceira", () => {
+test("a adaga fere igual à estrela: o inimigo de 1 de vida cai na primeira", () => {
   const { mundo, acertar } = adagar({});
   acertar();
-  acertar();
-  expect(mundo.with("persegue").size).toBe(1);
-  acertar();
   expect(mundo.with("persegue").size).toBe(0);
 });
 
-test("o bruto de 4 de vida aguenta 11 adagas e cai na 12ª", () => {
+test("o bruto de 4 de vida aguenta 3 adagas e cai na 4ª", () => {
   const { mundo, acertar } = adagar({ vida: { resta: 4, protecao: 0 } });
-  for (let i = 0; i < 11; i++) acertar();
+  for (let i = 0; i < 3; i++) acertar();
   expect(mundo.with("persegue").size).toBe(1);
   acertar();
   expect(mundo.with("persegue").size).toBe(0);
 });
 
-test("a adaga paralisa quem acerta por 0,5 s, e ele para na hora", () => {
+test("a adaga paralisa quem acerta e ele para na hora", () => {
   const { alvo, acertar } = adagar({ vida: { resta: 2, protecao: 0 } });
   acertar();
   expect(alvo.paralisado).toEqual({ resta: ADAGA.paralisia });
@@ -267,7 +264,7 @@ test("a paralisia não renova: a adaga em quem já está paralisado só fere", (
   const { alvo, acertar } = adagar({ vida: { resta: 2, protecao: 0 }, paralisado: { resta: 0.1 } });
   acertar();
   expect(alvo.paralisado).toEqual({ resta: 0.1 });
-  expect(alvo.vida?.resta).toBeCloseTo(2 - ADAGA.dano);
+  expect(alvo.vida?.resta).toBeCloseTo(1);
 });
 
 test("a estrela não paralisa", () => {
@@ -285,4 +282,50 @@ test.each([
   const { alvo, acertar } = adagar({ vida: { resta: 30, protecao: 0 }, chefe: { total: 30 } }, sorteio);
   acertar();
   expect(alvo.paralisado !== undefined).toBe(paralisa);
+});
+
+test("o tiro com mais dano tira mais vida", () => {
+  const mundo = criarMundo();
+  const vida = { resta: 4, protecao: 0 };
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 }, vida });
+  mundo.add({ tiro: true, dano: 1.5, posicao: { x: 0, z: 0 } });
+  sistemaAcertarInimigos(mundo, quadro());
+  expect(vida.resta).toBe(2.5);
+});
+
+function ricochetear(resta: number, outros: { x: number; z: number }[]) {
+  const mundo = criarMundo();
+  const primeiro = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 }, vida: { resta: 9, protecao: 0 } });
+  const vizinhos = outros.map((posicao) => mundo.add({ persegue: 2, raio: 0.4, posicao, vida: { resta: 9, protecao: 0 } }));
+  mundo.add({ tiro: true, adaga: true, dano: 1.5, aparencia: "adaga", posicao: { x: -0.3, z: 0 }, velocidade: { x: 10, z: 0 }, salto: { resta, feridos: [] } });
+  sistemaAcertarInimigos(mundo, quadro());
+  return { mundo, primeiro, vizinhos };
+}
+
+test("o tiro que ricocheteia fere e salta para o inimigo mais próximo do que acertou", () => {
+  const { mundo, primeiro, vizinhos } = ricochetear(1, [{ x: 0, z: 5 }, { x: 0, z: 3 }]);
+  expect(primeiro.vida?.resta).toBe(7.5);
+  const tiros = [...mundo.with("tiro", "guiado", "salto", "velocidade")];
+  expect(tiros).toHaveLength(1);
+  const [tiro] = tiros;
+  expect(tiro?.guiado.alvo).toBe(vizinhos[1]);
+  expect(tiro?.salto).toEqual({ resta: 0, feridos: [primeiro] });
+  expect(tiro?.adaga).toBe(true);
+  expect(tiro?.dano).toBe(1.5);
+  expect(Math.hypot(tiro?.velocidade.x ?? 0, tiro?.velocidade.z ?? 0)).toBeCloseTo(10);
+});
+
+test("depois do último salto, o tiro some", () => {
+  expect(ricochetear(0, [{ x: 0, z: 3 }]).mundo.with("tiro").size).toBe(0);
+});
+
+test("sem ninguém por perto, o tiro não salta", () => {
+  expect(ricochetear(2, [{ x: 0, z: 20 }]).mundo.with("tiro").size).toBe(0);
+});
+
+test("o tiro que saltou não fere de novo quem ele já feriu", () => {
+  const { mundo, primeiro } = ricochetear(2, [{ x: 0, z: 3 }]);
+  sistemaAcertarInimigos(mundo, quadro());
+  expect(primeiro.vida?.resta).toBe(7.5);
+  expect(mundo.with("tiro").size).toBe(1);
 });

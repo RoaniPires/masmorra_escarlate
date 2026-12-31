@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { Arma } from "../componentes/componentes";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaAtirar } from "./atirar";
 
@@ -67,7 +68,7 @@ test("cada disparo avisa uma vez só, mesmo em leque", () => {
   expect([...mundo.with("evento")].map((e) => e.evento.tipo)).toEqual(["tiro"]);
 });
 
-test("com a Adaga Mental, sai uma adaga a 7 casas por segundo no lugar da estrela", () => {
+test("com a Adaga Mental, sai uma adaga a 10 casas por segundo no lugar da estrela", () => {
   const mundo = criarMundo();
   mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1, adaga: true } });
   mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
@@ -75,7 +76,7 @@ test("com a Adaga Mental, sai uma adaga a 7 casas por segundo no lugar da estrel
   const adaga = mundo.with("tiro", "velocidade").first;
   expect(adaga?.adaga).toBe(true);
   expect(adaga?.aparencia).toBe("adaga");
-  expect(adaga?.velocidade.x).toBeCloseTo(7);
+  expect(adaga?.velocidade.x).toBeCloseTo(10);
   expect(adaga?.velocidade.z).toBeCloseTo(0);
 });
 
@@ -141,3 +142,19 @@ test("com o Pulso Glacial, a arcanista não atira", () => {
   sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
   expect(mundo.with("tiro").size).toBe(0);
 });
+
+function atirarCom(arma: Partial<Arma>) {
+  const mundo = criarMundo();
+  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1, ...arma } });
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  return mundo.with("tiro").first;
+}
+
+test("a estrela comum não ricocheteia", () => expect(atirarCom({})?.salto).toBeUndefined());
+test("com Ricochete, o tiro leva os saltos da arma", () => expect(atirarCom({ saltos: 2 })?.salto?.resta).toBe(2));
+test("a adaga já ricocheteia uma vez, e o Ricochete soma", () => {
+  expect(atirarCom({ adaga: true })?.salto?.resta).toBe(1);
+  expect(atirarCom({ adaga: true, saltos: 2 })?.salto?.resta).toBe(3);
+});
+test("com Golpe forte, o tiro leva o dano da arma", () => expect(atirarCom({ dano: 1.5 })?.dano).toBe(1.5));
