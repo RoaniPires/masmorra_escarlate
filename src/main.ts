@@ -2,14 +2,14 @@ import { agenda, agendaDaPausa } from "./agenda";
 import { criarPartida } from "./entidades/partida";
 import { escutarControles } from "./entrada/controles";
 import type { Melhoria } from "./componentes/componentes";
-import { criarBotaoDeSom } from "./hud/botao-som";
+import { criarBotaoDeMusica, criarBotaoDeSom } from "./hud/botao-som";
 import { criarBarraDoChefe } from "./hud/chefe";
 import { criarTelaDeEscolha } from "./hud/escolha";
 import { criarPainel } from "./hud/painel";
 import { soLeitura } from "./mundo/mundo";
 import { criarArtesDasCartas } from "./render/cartas/artes";
 import { criarCena } from "./render/cena";
-import { criarSom } from "./render/som";
+import { criarSom } from "./render/som/som";
 
 const alvo = document.querySelector<HTMLElement>("#jogo");
 if (!alvo) throw new Error("A página não tem o elemento #jogo.");
@@ -24,6 +24,7 @@ const desenharPainel = criarPainel(() => {
 
 const som = criarSom();
 criarBotaoDeSom(som.ligar);
+criarBotaoDeMusica(som.ligarMusica);
 
 const desenharChefe = criarBarraDoChefe();
 let escolha: Melhoria | undefined;

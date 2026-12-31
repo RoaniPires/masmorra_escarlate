@@ -25,10 +25,12 @@
       #xp { position: fixed; top: 0; left: 0; right: 0; height: 6px; background: #0008; pointer-events: none; }
       #barra { height: 100%; width: 0; background: #5ad1e6; transition: width 0.15s; }
       #nivel { font-size: 18px; align-self: center; color: #bfeef7; }
-      #som {
+      #som, #musica {
         position: fixed; top: 60px; right: 16px; padding: 10px 14px; border: 1px solid #ffffff40; border-radius: 8px;
         background: #0c070999; color: #f3dcd4; font: 14px system-ui, sans-serif; cursor: pointer;
       }
+      #musica { top: 108px; }
+      #creditos { color: #cdb3a8; font-size: 14px; }
       #chefe {
         position: fixed; top: 60px; left: 16px; right: 150px; max-width: 520px; pointer-events: none;
         color: #fff; font: 700 15px system-ui, sans-serif; text-shadow: 0 2px 4px #000;
@@ -158,6 +160,7 @@
     <div id="chefe" hidden><span id="nome-chefe">Guardião Escarlate</span><div><span id="vida-chefe"></span></div></div>
     <div id="aviso" hidden>O Guardião caiu!<small>Ele vai voltar, mais forte.</small></div>
     <button id="som"></button>
+    <button id="musica"></button>
     <div id="escolha" hidden>
       <h1>Subiu de nível!</h1>
       <svg class="ornato"><use href="#s-titulo"/></svg>
@@ -231,6 +234,7 @@
       <h1 id="titulo-fim"></h1>
       <p id="resultado"></p>
       <button id="reiniciar">Jogar de novo</button>
+      <a id="creditos" href="sons/creditos.txt" target="_blank" rel="noopener">Créditos dos sons e da música</a>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
