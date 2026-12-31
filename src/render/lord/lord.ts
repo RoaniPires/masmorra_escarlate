@@ -33,12 +33,17 @@ export function createLord(scene: Scene, environment: Texture, glow: Particles, 
   const echoGeometry = geometry.clone();
   const { material, shadow } = createBodyMaterials(LORD_SHADER, clock, { envMap: environment, envMapIntensity: 0.8 });
   const outline = createBodyMaterials(ECHO_SHADER, clock, { vertexColors: false, side: FrontSide, transparent: true, depthWrite: false, blending: AdditiveBlending });
-  const updateLord = createBody(createFigure(scene, geometry, material, shadow), glow, smoke);
-  const updateEcho = createEcho(createFigure(scene, echoGeometry, outline.material));
+  const lord = createBody(createFigure(scene, geometry, material, shadow), glow, smoke);
+  const echoFigure = createEcho(createFigure(scene, echoGeometry, outline.material));
   const slashes = createTracker<Slash>();
+  let who: object | undefined;
 
   return (world, dt) => {
     clock.value += dt;
+    // New run: what was left of the previous one vanishes, and its slashes do not land.
+    const [player] = world.with("player");
+    const restarted = player !== undefined && player !== who;
+    if (restarted) who = player;
     let own: Slash | undefined, echo: Slash | undefined;
     for (const entity of world.with("slash", "position")) {
       const { slash, position } = entity;
@@ -51,12 +56,17 @@ export function createLord(scene: Scene, environment: Texture, glow: Particles, 
     }
     let ownLanded = false, echoLanded = false;
     slashes.endFrame((s) => {
+      if (restarted) return;
       strike(glow, smoke, s);
       if (s.echo) echoLanded = true;
       else ownLanded = true;
     });
-    updateLord(world, own, ownLanded, dt);
-    updateEcho(echo, echoLanded, dt);
+    if (restarted) {
+      lord.reset();
+      echoFigure.reset();
+    }
+    lord.update(world, own, ownLanded, dt);
+    echoFigure.update(echo, echoLanded, dt);
   };
 }
 
@@ -73,7 +83,6 @@ function advanceStrike(progress: number, slash: Slash | undefined, dt: number): 
 function createBody(figure: Figure, glow: Particles, smoke: Particles) {
   const lord = { x: 0, z: 0, heading: 0, strike: REST, death: 0, haste: 0 };
   let onStage = false;
-  let who: object | undefined;
 
   const draw = (y: number) => {
     figure.draw(lord.x, y, lord.z, lord.heading, [SEED, Math.max(0, lord.strike), lord.death, Math.min(1, lord.haste)]);
@@ -90,14 +99,9 @@ function createBody(figure: Figure, glow: Particles, smoke: Particles) {
     draw(FLOAT_HEIGHT);
   }
 
-  return (world: ReadonlyWorld, slash: Slash | undefined, landed: boolean, dt: number): void => {
+  function update(world: ReadonlyWorld, slash: Slash | undefined, landed: boolean, dt: number): void {
     if (landed) lord.strike = Math.max(lord.strike, LANDED);
     const [player] = world.with("player", "position");
-    if (player && player !== who) {
-      // New run: it does not finish collapsing in it.
-      who = player;
-      lord.death = 0;
-    }
     const [alive] = world.with("lord", "position");
     if (!alive) {
       if (onStage) {
@@ -126,7 +130,9 @@ function createBody(figure: Figure, glow: Particles, smoke: Particles) {
     const above = arriving ? (arriving.timeLeft / ARRIVAL_SECONDS) ** 3 : 0;
     if (arriving && Math.random() < 0.8) glow.release({ x: lord.x + randomBetween(-2, 2), y: randomBetween(0.5, 4), z: lord.z + randomBetween(-2, 2), vy: randomBetween(-1, 1), life: randomBetween(0.5, 1), size: [0.12, 0.03], color: ["#ff8a5a", "#c0101a"], alpha: [1, 0] });
     draw(FLOAT_HEIGHT + SKY_HEIGHT * above);
-  };
+  }
+
+  return { update, reset: () => { lord.death = 0; } };
 }
 
 function happened(world: ReadonlyWorld, kind: GameEvent["kind"]): boolean {
@@ -138,7 +144,7 @@ function happened(world: ReadonlyWorld, kind: GameEvent["kind"]): boolean {
 function createEcho(figure: Figure) {
   const echo = { x: 0, z: 0, heading: 0, strike: REST, fade: 1 };
 
-  return (slash: Slash | undefined, landed: boolean, dt: number): void => {
+  function update(slash: Slash | undefined, landed: boolean, dt: number): void {
     if (landed) echo.strike = Math.max(echo.strike, LANDED);
     if (slash) {
       echo.x = slash.x;
@@ -150,5 +156,7 @@ function createEcho(figure: Figure) {
     echo.strike = advanceStrike(echo.strike, slash, dt);
     if (echo.fade < 1) figure.draw(echo.x, FLOAT_HEIGHT, echo.z, echo.heading, [SEED, Math.max(0, echo.strike), echo.fade, 0]);
     else figure.hide();
-  };
+  }
+
+  return { update, reset: () => { echo.strike = REST; echo.fade = 1; } };
 }
