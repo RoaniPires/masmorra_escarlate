@@ -32,6 +32,9 @@ const drawChoice = createChoiceScreen((upgrade) => {
   choice = upgrade;
 }, createCardArts());
 
+/** What makes the game stand still while it is in the world. */
+const STOPPERS = ["paused", "choice", "arriving"] as const;
+
 let previous = performance.now();
 
 // This repeats about 60 times per second.
@@ -43,24 +46,20 @@ function frame(now: number): void {
   // 1. Read
   const input = readInput();
 
-  // 2. Compute (with the player dead, on pause, choosing an upgrade and during the boss's arrival, the
-  // game stands still)
-  const stopped =
-    world.with("player").size === 0 ||
-    world.with("paused").size > 0 ||
-    world.with("choice").size > 0 ||
-    world.with("arriving").size > 0;
-  for (const system of stopped ? pausedSchedule : schedule) {
+  // 2. Compute (it also stands still once the player is dead)
+  const standsStill = world.with("player").size === 0 || STOPPERS.some((mark) => world.with(mark).size > 0);
+  for (const system of standsStill ? pausedSchedule : schedule) {
     system(world, { dt, input, choice, random: Math.random });
   }
   choice = undefined;
 
   // 3. Draw
-  drawScene(asReadonly(world), dt);
-  sound.play(asReadonly(world));
-  drawPanel(asReadonly(world));
-  drawChoice(asReadonly(world));
-  drawBossBar(asReadonly(world));
+  const view = asReadonly(world);
+  drawScene(view, dt);
+  sound.play(view);
+  drawPanel(view);
+  drawChoice(view);
+  drawBossBar(view);
 
   requestAnimationFrame(frame);
 }

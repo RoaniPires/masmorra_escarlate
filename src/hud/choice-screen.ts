@@ -67,6 +67,19 @@ function createCard(index: number, onClick: (index: number) => void): Card {
   return { button, window: part(".art"), name: part(".name"), effect: part(".effect"), value: part(".value span") };
 }
 
+function fillCard(card: Card, upgrade: Upgrade, paintArt: PaintArt): void {
+  const { title, effect, value } = TEXTS[upgrade];
+  card.name.textContent = title;
+  card.effect.textContent = effect;
+  card.value.textContent = value;
+  card.window.replaceChildren();
+  if (!paintArt(upgrade, card.window)) card.window.innerHTML = symbolArt(upgrade);
+  // restarts the entrance: the cards arrive face down and turn over
+  card.button.classList.remove("enter", "chosen", "rejected");
+  void card.button.offsetWidth;
+  card.button.classList.add("enter");
+}
+
 function symbolArt(upgrade: Upgrade): string {
   return `<div class="rays"></div>${useSymbol("s-runes", "runes")}${useSymbol("s-runes2", "runes inner")}<div class="floor"></div>${SPARKS}
     <svg class="icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${ICONS[upgrade]}</svg>`;
@@ -108,16 +121,7 @@ export function createChoiceScreen(
       ...options.flatMap((upgrade, k) => {
         const card = cards[k];
         if (!card) return [];
-        const { title, effect, value } = TEXTS[upgrade];
-        card.name.textContent = title;
-        card.effect.textContent = effect;
-        card.value.textContent = value;
-        card.window.replaceChildren();
-        if (!paintArt(upgrade, card.window)) card.window.innerHTML = symbolArt(upgrade);
-        // restarts the entrance: the cards arrive face down and turn over
-        card.button.classList.remove("enter", "chosen", "rejected");
-        void card.button.offsetWidth;
-        card.button.classList.add("enter");
+        fillCard(card, upgrade, paintArt);
         return [card.button];
       }),
     );

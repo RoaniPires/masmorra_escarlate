@@ -30,7 +30,19 @@ const VIGNETTE = `<svg class="illustration" viewBox="0 0 172 142" preserveAspect
   <rect width="172" height="142" fill="url(#dagger-vignette)"/>
 </svg>`;
 
-const BLADE_LENGTH = 1.25, BLADE_WIDTH = 0.15, BLADE_THICKNESS = 0.045;
+/** The card's window, in pixels. */
+const WIDTH = 172;
+const HEIGHT = 142;
+
+const SMOKE_COUNT = 40;
+
+/** Seconds between one full turn and the next, and how long each one takes. */
+const TURN_EVERY = 5.5;
+const TURN_DURATION = 1.3;
+
+const BLADE_LENGTH = 1.25;
+const BLADE_WIDTH = 0.15;
+const BLADE_THICKNESS = 0.045;
 
 function createBlade(): T.BufferGeometry {
   // profile: width along the length (a slightly bulging blade, tapering to the tip)
@@ -113,79 +125,98 @@ export function createDaggerArt(): (window: HTMLElement) => void {
   };
 }
 
-function buildStage(): (window: HTMLElement) => void {
-  const canvas = document.createElement("canvas");
-  const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
-  r.setClearColor(0x000000, 1); // black background: the canvas enters the card with mix-blend-mode: screen
-  r.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(26, 172 / 142, 0.1, 20);
-  camera.position.set(0, 0, 5.6);
-
-  const time = { value: 0 };
-  const material = createGhostMaterial(time), halo = createGhostMaterial(time, 0.35);
+/** The blade, the guard and the grip, with the lit edges and the halo around them. */
+function createDagger(time: { value: number }): T.Group {
   const dagger = new T.Group();
   const blade = createBlade();
   const parts = [blade, ...createGuard(), ...createGrip()];
-  for (const g of parts) dagger.add(new T.Mesh(g, material));
+  const material = createGhostMaterial(time);
+  for (const part of parts) dagger.add(new T.Mesh(part, material));
   // the edge and the ridges of the blade, lit: they show its thickness when it turns
   dagger.add(new T.LineSegments(new T.EdgesGeometry(blade, 25),
     new T.LineBasicMaterial({ color: 0xeafff7, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false })));
   // halo: the same dagger, a little larger and very faint, for the spectral glow around it
-  const outline = new T.Group();
-  for (const g of parts) outline.add(new T.Mesh(g, halo));
-  outline.scale.setScalar(1.06);
-  dagger.add(outline);
+  const halo = new T.Group();
+  const haloMaterial = createGhostMaterial(time, 0.35);
+  for (const part of parts) halo.add(new T.Mesh(part, haloMaterial));
+  halo.scale.setScalar(1.06);
+  dagger.add(halo);
   dagger.position.y = -0.14;
+  return dagger;
+}
 
-  // smoke dripping from the pommel
-  const SMOKE_COUNT = 40, smokePositions = new Float32Array(SMOKE_COUNT * 3), ages = new Float32Array(SMOKE_COUNT);
-  for (let i = 0; i < SMOKE_COUNT; i++) ages[i] = i / SMOKE_COUNT;
-  const smokeGeometry = new T.BufferGeometry();
-  const positionAttribute = new T.BufferAttribute(smokePositions, 3), ageAttribute = new T.BufferAttribute(ages, 1);
-  smokeGeometry.setAttribute("position", positionAttribute);
-  smokeGeometry.setAttribute("aAge", ageAttribute);
-  const smoke = new T.Points(smokeGeometry, new T.ShaderMaterial({
+/** The smoke dripping from the pommel, and the function that moves it one frame. */
+function createSmoke(pixelRatio: number): { points: T.Points; drip: (pommel: T.Vector3, seconds: number) => void } {
+  const positions = new T.BufferAttribute(new Float32Array(SMOKE_COUNT * 3), 3);
+  const ages = new T.BufferAttribute(new Float32Array(SMOKE_COUNT), 1);
+  for (let i = 0; i < SMOKE_COUNT; i++) ages.setX(i, i / SMOKE_COUNT);
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", positions);
+  geometry.setAttribute("aAge", ages);
+  const points = new T.Points(geometry, new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    uniforms: { uScale: { value: r.getPixelRatio() } },
-    vertexShader: `attribute float aAge; varying float vV; uniform float uScale;
-      void main(){ vV=aAge; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=(10.+aAge*26.)*uScale; gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: `varying float vV; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,0.,d)*(1.-vV)*.09; gl_FragColor=vec4(vec3(.75,1.,.9),a); }`,
+    uniforms: { uScale: { value: pixelRatio } },
+    vertexShader: `attribute float aAge; varying float vAge; uniform float uScale;
+      void main(){ vAge=aAge; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=(10.+aAge*26.)*uScale; gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `varying float vAge; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,0.,d)*(1.-vAge)*.09; gl_FragColor=vec4(vec3(.75,1.,.9),a); }`,
   }));
 
+  const drip = (pommel: T.Vector3, seconds: number): void => {
+    for (let i = 0; i < SMOKE_COUNT; i++) {
+      let age = ages.getX(i) + 0.008 + (i % 5) * 0.001;
+      if (age > 1) age = 0;
+      ages.setX(i, age);
+      // starts at the pommel and spreads as it falls
+      const sway = Math.sin(i * 12.9 + seconds * 1.3);
+      positions.setXYZ(i, pommel.x + sway * age * 0.18 + age * 0.1, pommel.y - age * 0.75, pommel.z);
+    }
+    positions.needsUpdate = true;
+    ages.needsUpdate = true;
+  };
+  return { points, drip };
+}
+
+/** How far the dagger has turned: it sways gently and, every TURN_EVERY seconds, makes a full turn. */
+function daggerAngle(seconds: number): number {
+  const turning = (seconds % TURN_EVERY) - (TURN_EVERY - TURN_DURATION);
+  const turn = turning > 0 ? ((1 - Math.cos((Math.PI * turning) / TURN_DURATION)) / 2) * Math.PI * 2 : 0;
+  return Math.sin(seconds * 0.9) * 0.45 + turn;
+}
+
+function buildStage(): (window: HTMLElement) => void {
+  const canvas = document.createElement("canvas");
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
+  renderer.setClearColor(0x000000, 1); // black background: the canvas enters the card with mix-blend-mode: screen
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(26, WIDTH / HEIGHT, 0.1, 20);
+  camera.position.set(0, 0, 5.6);
+
+  const time = { value: 0 };
+  const dagger = createDagger(time);
+  const smoke = createSmoke(renderer.getPixelRatio());
   const axis = new T.Group(); // tilt on the screen
   axis.rotation.z = -0.42;
   axis.rotation.x = 0.18;
   axis.add(dagger);
-  scene.add(axis, smoke);
+  scene.add(axis, smoke.points);
 
-  const TURN_EVERY = 5.5, TURN_DURATION = 1.3, pommel = new T.Vector3();
-  let running = false, start = -1;
+  const pommel = new T.Vector3();
+  let running = false;
+  let start = -1;
   const frame = (now: number): void => {
     // stops by itself when the card leaves the screen: nothing runs while the game is being played
-    if (!canvas.isConnected || canvas.offsetParent === null) { running = false; return; }
-    if (start < 0) start = now;
-    const t = (now - start) / 1000;
-    axis.position.y = Math.sin(t * 1.75) * 0.06;
-    // sways gently all the time; every TURN_EVERY seconds, makes a full turn around its own axis
-    const c = (t % TURN_EVERY) - (TURN_EVERY - TURN_DURATION);
-    const turn = c > 0 ? ((1 - Math.cos((Math.PI * c) / TURN_DURATION)) / 2) * Math.PI * 2 : 0;
-    dagger.rotation.y = Math.sin(t * 0.9) * 0.45 + turn;
-    time.value = t;
-    // smoke: starts at the pommel and spreads as it falls
-    dagger.localToWorld(pommel.set(0, -0.68, 0));
-    for (let i = 0; i < SMOKE_COUNT; i++) {
-      let v = (ages[i] ?? 0) + 0.008 + (i % 5) * 0.001;
-      if (v > 1) v = 0;
-      ages[i] = v;
-      const s = Math.sin(i * 12.9 + t * 1.3);
-      smokePositions[i * 3] = pommel.x + s * v * 0.18 + v * 0.1;
-      smokePositions[i * 3 + 1] = pommel.y - v * 0.75;
-      smokePositions[i * 3 + 2] = pommel.z;
+    if (!canvas.isConnected || canvas.offsetParent === null) {
+      running = false;
+      return;
     }
-    positionAttribute.needsUpdate = true;
-    ageAttribute.needsUpdate = true;
-    r.render(scene, camera);
+    if (start < 0) start = now;
+    const seconds = (now - start) / 1000;
+    time.value = seconds;
+    axis.position.y = Math.sin(seconds * 1.75) * 0.06;
+    dagger.rotation.y = daggerAngle(seconds);
+    smoke.drip(dagger.localToWorld(pommel.set(0, -0.68, 0)), seconds);
+    renderer.render(scene, camera);
     requestAnimationFrame(frame);
   };
 
@@ -193,11 +224,10 @@ function buildStage(): (window: HTMLElement) => void {
     window.insertAdjacentHTML("beforeend", BACKDROP);
     window.append(canvas);
     window.insertAdjacentHTML("beforeend", VIGNETTE);
-    r.setSize(172, 142, false);
+    renderer.setSize(WIDTH, HEIGHT, false);
     start = -1;
-    if (!running) {
-      running = true;
-      requestAnimationFrame(frame);
-    }
+    if (running) return;
+    running = true;
+    requestAnimationFrame(frame);
   };
 }
