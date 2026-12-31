@@ -1,5 +1,6 @@
 import { BOSS_LIMIT } from "../calculo/arena";
 import { isLordTurn } from "../calculo/boss";
+import { clamp } from "../calculo/geometry";
 import { createGuardian, createLord } from "../entidades/boss";
 import { announce } from "../entidades/event";
 import type { GameWorld } from "../mundo/world";
@@ -22,8 +23,8 @@ export function summonBossSystem(world: GameWorld, { dt }: Frame): void {
     const player = world.with("player", "position").first?.position;
     // Comes out beside the player, on the side of the center, and never too close to the wall.
     const { x, z } = player ?? { x: 0, z: 0 };
-    const clamp = (value: number) => Math.min(BOSS_LIMIT, Math.max(-BOSS_LIMIT, value));
-    const place = { x: clamp(x + (x > 0 ? -SIDE_DISTANCE : SIDE_DISTANCE)), z: clamp(z) };
+    const inside = (value: number) => clamp(value, -BOSS_LIMIT, BOSS_LIMIT);
+    const place = { x: inside(x + (x > 0 ? -SIDE_DISTANCE : SIDE_DISTANCE)), z: inside(z) };
     // They alternate: the Guardian on even laps, the Lord of the Instant on odd ones.
     if (isLordTurn(clock.bosses)) createLord(world, place, clock.bosses);
     else createGuardian(world, place, clock.bosses);

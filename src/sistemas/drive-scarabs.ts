@@ -1,4 +1,5 @@
 import { SCARAB } from "../calculo/enemies";
+import { isWithin, turnTowards } from "../calculo/geometry";
 import type { GameWorld } from "../mundo/world";
 import type { Frame } from "../mundo/frame";
 
@@ -13,12 +14,9 @@ export function driveScarabsSystem(world: GameWorld, { dt }: Frame): void {
   const target = world.with("player", "position").first?.position;
   if (!target) return;
   for (const { scarab, position, velocity, chase, radius } of world.with("scarab", "position", "velocity", "chase", "radius").without("paralyzed")) {
-    const x = target.x - position.x;
-    const z = target.z - position.z;
-    const turn = Math.atan2(Math.sin(Math.atan2(x, z) - scarab.heading), Math.cos(Math.atan2(x, z) - scarab.heading));
-    const step = SCARAB.turnSpeed * dt;
-    scarab.heading += Math.max(-step, Math.min(step, turn));
-    const walks = Math.hypot(x, z) > TOUCH_MARGIN + radius;
+    const aim = Math.atan2(target.x - position.x, target.z - position.z);
+    scarab.heading = turnTowards(scarab.heading, aim, SCARAB.turnSpeed * dt);
+    const walks = !isWithin(position, target, TOUCH_MARGIN + radius);
     velocity.x = walks ? Math.sin(scarab.heading) * chase : 0;
     velocity.z = walks ? Math.cos(scarab.heading) * chase : 0;
   }

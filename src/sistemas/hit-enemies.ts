@@ -1,3 +1,4 @@
+import { distanceBetween, isWithin } from "../calculo/geometry";
 import { MIND_DAGGER } from "../calculo/mind-dagger";
 import { SCARAB } from "../calculo/enemies";
 import type { Components, Position } from "../componentes/components";
@@ -17,15 +18,14 @@ const BOUNCE_RANGE = 6;
  * hurtEnemy.
  */
 export function hitEnemiesSystem(world: GameWorld, { random }: Frame): void {
+  const enemies = world.with("chase", "position", "radius");
   for (const shot of world.with("shot", "position")) {
-    for (const enemy of world.with("chase", "position", "radius")) {
+    for (const enemy of enemies) {
+      if (!isWithin(enemy.position, shot.position, SHOT_RADIUS + enemy.radius)) continue;
       if (shot.bounce?.wounded.includes(enemy)) continue;
-      const x = enemy.position.x - shot.position.x;
-      const z = enemy.position.z - shot.position.z;
-      if (Math.hypot(x, z) > SHOT_RADIUS + enemy.radius) continue;
       // A shot returned by the shovel goes through scarabs; it hits the others.
       if (shot.reflected && enemy.scarab) continue;
-      if (enemy.shovel && enemy.scarab && isInFront(enemy.scarab.heading, -x, -z)) {
+      if (enemy.shovel && enemy.scarab && isInFront(enemy.scarab.heading, enemy.position, shot.position)) {
         reflectShot(world, shot, enemy.scarab.heading, random());
         wearShovel(world, enemy);
         break;
@@ -50,7 +50,7 @@ function bounceShot(world: GameWorld, shot: Partial<Components>, hitEnemy: Parti
   let destination = position;
   let nearest = BOUNCE_RANGE;
   for (const enemy of world.with("chase", "position")) {
-    const distance = Math.hypot(enemy.position.x - from.x, enemy.position.z - from.z);
+    const distance = distanceBetween(enemy.position, from);
     if (distance > nearest || wounded.includes(enemy)) continue;
     nearest = distance;
     target = enemy;
@@ -81,9 +81,9 @@ function paralyze(world: GameWorld, enemy: Partial<Components>, random: () => nu
   }
 }
 
-/** Tells whether the point (relative to the scarab) is on the side it is facing. */
-function isInFront(heading: number, x: number, z: number): boolean {
-  return Math.sin(heading) * x + Math.cos(heading) * z > 0;
+/** Tells whether the point is on the side the scarab is facing. */
+function isInFront(heading: number, scarab: Position, point: Position): boolean {
+  return Math.sin(heading) * (point.x - scarab.x) + Math.cos(heading) * (point.z - scarab.z) > 0;
 }
 
 /** Mirrors the shot on the shovel and deflects it a little, to either side. */

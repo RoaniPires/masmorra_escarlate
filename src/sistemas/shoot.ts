@@ -1,3 +1,4 @@
+import { distanceBetween } from "../calculo/geometry";
 import { MIND_DAGGER } from "../calculo/mind-dagger";
 import type { Components, Position } from "../componentes/components";
 import { createShot } from "../entidades/shot";
@@ -37,19 +38,7 @@ export function shootSystem(world: GameWorld, { dt }: Frame): void {
 
     const bounces = (weapon.bounces ?? 0) + (weapon.dagger ? MIND_DAGGER.bounces : 0);
     const speed = weapon.dagger ? MIND_DAGGER.speed : SHOT_SPEED;
-    const launches = [];
-    for (let i = 0; i < weapon.shots; i++) {
-      const target = targets[i % targets.length];
-      const destination = target?.position ?? position;
-      const aim = Math.atan2(destination.z - position.z, destination.x - position.x);
-      // Shots at the same enemy leave spread around it (with 3, offsets -1, 0 and 1) and close in on it.
-      const onSameTarget = Math.ceil((weapon.shots - (i % targets.length)) / targets.length);
-      const order = Math.floor(i / targets.length);
-      const spread = Math.min(SPREAD, MAX_FAN / Math.max(1, onSameTarget - 1));
-      const distance = Math.hypot(destination.x - position.x, destination.z - position.z);
-      launches.push({ target, distance, angle: aim + (order - (onSameTarget - 1) / 2) * spread });
-    }
-    spreadOut(launches);
+    const launches = aimShots(position, targets, weapon.shots);
     for (const { target, distance, angle } of launches) {
       // An enemy already touching her must not end up inside the ring.
       const radius = weapon.shots === 1 ? 0 : Math.min(RING_RADIUS, distance / 2);
@@ -67,6 +56,30 @@ export function shootSystem(world: GameWorld, { dt }: Frame): void {
   }
 }
 
+interface Launch {
+  readonly target: Partial<Components> | undefined;
+  /** From the shooter to the target, in tiles. */
+  readonly distance: number;
+  angle: number;
+}
+
+/** The angle at which each shot leaves, so that no two leave on top of each other. */
+function aimShots(position: Position, targets: readonly Partial<Components>[], shots: number): Launch[] {
+  const launches: Launch[] = [];
+  for (let i = 0; i < shots; i++) {
+    const target = targets[i % targets.length];
+    const destination = target?.position ?? position;
+    const aim = Math.atan2(destination.z - position.z, destination.x - position.x);
+    // Shots at the same enemy leave spread around it (with 3, offsets -1, 0 and 1) and close in on it.
+    const onSameTarget = Math.ceil((shots - (i % targets.length)) / targets.length);
+    const order = Math.floor(i / targets.length);
+    const spread = Math.min(SPREAD, MAX_FAN / Math.max(1, onSameTarget - 1));
+    launches.push({ target, distance: distanceBetween(destination, position), angle: aim + (order - (onSameTarget - 1) / 2) * spread });
+  }
+  spreadOut(launches);
+  return launches;
+}
+
 /** One target per shot, from nearest to farthest; the Storm Heart takes every other one. */
 function pickTargets(near: Partial<Components>[], shots: number): Partial<Components>[] {
   const heart = near.find((enemy) => enemy.stormHeart);
@@ -79,7 +92,7 @@ function pickTargets(near: Partial<Components>[], shots: number): Partial<Compon
  * Pushes neighboring angles on the ring until no shot leaves on top of another, moving each as little as
  * possible.
  */
-function spreadOut(launches: { angle: number }[]): void {
+function spreadOut(launches: Launch[]): void {
   if (launches.length < 2) return;
   const fullTurn = Math.PI * 2;
   for (const launch of launches) launch.angle = ((launch.angle % fullTurn) + fullTurn) % fullTurn;
@@ -110,7 +123,7 @@ function spreadOut(launches: { angle: number }[]): void {
 function nearestEnemies(world: GameWorld, origin: Position): Partial<Components>[] {
   const near: { enemy: Partial<Components>; distance: number }[] = [];
   for (const enemy of world.with("chase", "position")) {
-    const distance = Math.hypot(enemy.position.x - origin.x, enemy.position.z - origin.z);
+    const distance = distanceBetween(enemy.position, origin);
     if (distance <= RANGE) near.push({ enemy, distance });
   }
   return near.sort((a, b) => a.distance - b.distance).map((p) => p.enemy);

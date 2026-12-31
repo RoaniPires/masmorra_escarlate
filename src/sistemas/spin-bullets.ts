@@ -7,9 +7,9 @@ export function spinBulletsSystem(world: GameWorld): void {
     const z = position.z - spiral.z;
     const distance = Math.hypot(x, z);
     if (distance === 0) continue;
-    const outside = { x: x / distance, z: z / distance };
+    const outward = { x: x / distance, z: z / distance };
     // Sideways is "outward" rotated a quarter turn.
-    velocity.x = outside.x * spiral.outwardSpeed - outside.z * spiral.spinSpeed;
-    velocity.z = outside.z * spiral.outwardSpeed + outside.x * spiral.spinSpeed;
+    velocity.x = outward.x * spiral.outwardSpeed - outward.z * spiral.spinSpeed;
+    velocity.z = outward.z * spiral.outwardSpeed + outward.x * spiral.spinSpeed;
   }
 }

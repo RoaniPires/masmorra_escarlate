@@ -1,3 +1,4 @@
+import { turnTowards } from "../calculo/geometry";
 import type { GameWorld } from "../mundo/world";
 import type { Frame } from "../mundo/frame";
 
@@ -24,11 +25,8 @@ export function steerShotsSystem(world: GameWorld, { dt }: Frame): void {
     homing.age += dt;
     const speed = Math.hypot(velocity.x, velocity.z);
     const heading = Math.atan2(velocity.z, velocity.x);
-    const turn = Math.atan2(target.position.z - position.z, target.position.x - position.x) - heading;
-    // The angle difference between -π and π, to turn the shorter way.
-    const shortest = Math.atan2(Math.sin(turn), Math.cos(turn));
-    const limit = (STARTING_TURN + TURN_GROWTH * homing.age) * dt;
-    const newHeading = heading + Math.max(-limit, Math.min(limit, shortest));
+    const aim = Math.atan2(target.position.z - position.z, target.position.x - position.x);
+    const newHeading = turnTowards(heading, aim, (STARTING_TURN + TURN_GROWTH * homing.age) * dt);
     velocity.x = Math.cos(newHeading) * speed;
     velocity.z = Math.sin(newHeading) * speed;
   }

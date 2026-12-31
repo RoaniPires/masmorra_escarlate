@@ -1,4 +1,5 @@
 import { GLACIAL_PULSE } from "../calculo/glacial-pulse";
+import { isWithin } from "../calculo/geometry";
 import type { Components, Position } from "../componentes/components";
 import { hurtEnemy } from "../entidades/damage";
 import type { GameWorld } from "../mundo/world";
@@ -34,13 +35,14 @@ export function chillInBlizzardSystem(world: GameWorld, { dt, random }: Frame): 
   blizzard.weapon.timeLeft -= dt;
   if (blizzard.weapon.timeLeft > 1e-9) return;
   blizzard.weapon.timeLeft += GLACIAL_PULSE.tick;
+  const damage = GLACIAL_PULSE.damage * (blizzard.weapon.damage ?? 1) * GLACIAL_PULSE.tick;
   for (const enemy of [...world.with("chase", "position", "radius")]) {
-    if (isInBlizzard(blizzard.position, enemy.position, enemy.radius, blizzardRadius)) hurtEnemy(world, enemy, GLACIAL_PULSE.damage * (blizzard.weapon.damage ?? 1) * GLACIAL_PULSE.tick, random);
+    if (isInBlizzard(blizzard.position, enemy.position, enemy.radius, blizzardRadius)) hurtEnemy(world, enemy, damage, random);
   }
 }
 
 function isInBlizzard(center: Position, position: Position, radius: number, blizzardRadius: number): boolean {
-  return Math.hypot(position.x - center.x, position.z - center.z) - radius <= blizzardRadius;
+  return isWithin(position, center, blizzardRadius + radius);
 }
 
 /** Takes speed away according to the cold. Fully chilled, it freezes; the boss only goes down to half speed. */
