@@ -8,6 +8,8 @@ const ESCALA = 1.5;
 const MIRA = 0.6;
 /** Rapidez com que ele vira para onde vai ou para onde atira. */
 const VIRADA = 14;
+/** Daqui para cima (duas cartas de Pés ligeiros) os passos ficam curtos e corridos demais: em vez de andar, ela voa. */
+const VOO = 7.4;
 
 /** Desenha o jogador como o arcanista. Devolve a função que o atualiza a cada quadro. */
 export function criarArcanista(cena: Scene, tela: WebGLRenderer, ambiente: Texture): (mundo: MundoLeitura, dt: number) => void {
@@ -50,6 +52,7 @@ export function criarArcanista(cena: Scene, tela: WebGLRenderer, ambiente: Textu
     estado.rapidez = Math.hypot(velocidade.x, velocidade.z) / (ESCALA / 1.6);
     const andando = estado.rapidez > 0.1;
     estado.andando = andando;
+    estado.voando = andando && jogador.jogador.rapidez >= VOO;
     if (andando) alvo = Math.atan2(velocidade.x, velocidade.z);
 
     semAtirar += dt;
