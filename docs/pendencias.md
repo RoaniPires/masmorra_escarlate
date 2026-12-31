@@ -55,3 +55,4 @@ As regras do jogo estão em `docs/jogo.md`.
 33. [x] Fim do aspecto de plástico: piso de pedra irregular em relevo, luz por trás com sombras compridas, lanterna na arcanista e reflexo escuro no lugar do estúdio branco
 34. [x] Arcanista refeita: rosto e cabelo no estilo anime 3D, corpo mais alto, andar elegante, capa bordada e cabelo que balançam
 35. [x] Habilidades revistas: nenhuma carta piora mais a partida, com o Ricochete e o Golpe forte de novidade (issue #4)
+36. [x] Sons refeitos: cada ataque, monstro e chefe tem o seu, com eco de masmorra, e a nevasca ganhou vento

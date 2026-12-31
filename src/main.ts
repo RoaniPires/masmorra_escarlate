@@ -9,7 +9,7 @@ import { criarPainel } from "./hud/painel";
 import { soLeitura } from "./mundo/mundo";
 import { criarArtesDasCartas } from "./render/cartas/artes";
 import { criarCena } from "./render/cena";
-import { criarSom } from "./render/som";
+import { criarSom } from "./render/som/som";
 
 const alvo = document.querySelector<HTMLElement>("#jogo");
 if (!alvo) throw new Error("A página não tem o elemento #jogo.");
