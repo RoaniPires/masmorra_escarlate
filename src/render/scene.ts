@@ -11,7 +11,7 @@ import { createCleansing } from "./cleansing";
 import { createDebris } from "./debris";
 import { ARENA_HALF_SIZE } from "../calculo/arena";
 import { createGems } from "./centelha/gems";
-import { criarCoracaoCaido } from "./coracao/caido";
+import { createDroppedHeart } from "./coracao/dropped-heart";
 import { createShots } from "./disparos/shots";
 import { createParticles } from "./disparos/particles";
 import { createShards } from "./shards";
@@ -137,7 +137,7 @@ export function createScene(target: HTMLElement): Draw {
     createArcanist(scene, renderer, environment),
     createShots(scene, environment, glow, smoke),
     createGems(scene, environment, glow),
-    criarCoracaoCaido(scene, environment, glow),
+    createDroppedHeart(scene, environment, glow),
     createBlobs(scene, glow, smoke),
     createJellyfish(scene, environment, glow, smoke),
     createScarabs(scene, environment, glow),
