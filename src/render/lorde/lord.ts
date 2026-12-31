@@ -45,8 +45,9 @@ export function createLord(scene: Scene, environment: Texture, glow: Particles, 
       const s = slashes.follow(entity, () => ({ x: position.x, z: position.z, angle: slash.angle, echo: slash.echo, timeLeft: 0 }));
       s.timeLeft = slash.timeLeft;
       if (s.timeLeft < LORD.slash.windup) warn(glow, s);
-      if (s.echo) echo ??= s;
-      else own ??= s;
+      if (!s.echo) own ??= s;
+      // At a fast pace two echoes overlap: the figure stays with the one about to land.
+      else if (!echo || s.timeLeft < echo.timeLeft) echo = s;
     }
     let ownLanded = false, echoLanded = false;
     slashes.endFrame((s) => {

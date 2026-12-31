@@ -8,7 +8,7 @@ import { createTube } from "../tube";
 const { clamp } = MathUtils;
 
 /** Each part has a number, so that the graphics card knows how to color it. */
-export const PART = { chitin: 0, flesh: 1, bone: 2, glow: 3, glass: 4, cloth: 5 };
+const PART = { chitin: 0, flesh: 1, bone: 2, glow: 3, glass: 4, cloth: 5 };
 /** And the region it belongs to has another, which says how it moves. */
 const REGION = { body: 0, tail: 1, scythe: 2, hand: 3, cloak: 4, ring: 5, head: 6 };
 

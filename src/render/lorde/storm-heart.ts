@@ -21,7 +21,7 @@ const vein = (dark: string, light: string, scale: number, octaves: number, contr
 };
 
 /** What is left after a boss falls: a heart half buried, with arteries on the floor. */
-export function sculptStormHeart(): BufferGeometry {
+function sculptStormHeart(): BufferGeometry {
   // Two lobes above and the tip below, slightly, like a real heart, crooked.
   const heart = createLump(new Vector3(0, 0.55, 0), new Vector3(0.85, 0.75, 0.75), 36, (d) => {
     const lobes = 0.12 * Math.max(0, d.y) * Math.abs(Math.sin(Math.atan2(d.z, d.x)));
