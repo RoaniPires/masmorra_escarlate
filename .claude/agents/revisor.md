@@ -25,7 +25,7 @@ Confira, nesta ordem:
    mesmos sorteios, mesmo desenho. Mudança escondida em refatoração é bloqueante. Em `jogo:`, o que o
    código faz bate com `docs/jogo.md`.
 4. **Boas práticas.** A arquitetura ECS de `docs/arquitetura.md`, inclusive o que a trava não pega:
-   movimento multiplicado por `quadro.dt` e nenhuma regra de jogo em `render/`, `hud/` ou `entrada/`.
+   movimento multiplicado por `frame.dt` e nenhuma regra de jogo em `render/`, `hud/` ou `entrada/`.
    Tipos precisos, sem conversão forçada que esconda erro. O que é criado na placa de vídeo é
    reaproveitado ou liberado.
 5. **Código limpo.** Uma função faz uma coisa e cabe na cabeça. Nomes dizem o que a coisa é. Sem código
@@ -39,10 +39,10 @@ Confira, nesta ordem:
    opinião, recado, nome de pessoa, história de como se chegou ali, número de tarefa. Aponte também o que
    só repete o código. Comentário pessoal é bloqueante, porque o repositório é público.
 8. **Desempenho.** Em cada trecho da mudança, pergunte: "como posso fazer isso com mais desempenho?".
-   Comece pelo que roda a cada quadro; depois, o carregamento e o tamanho do jogo compilado. Procure objeto ou lista criados por quadro, consulta repetida ao mundo, laço dentro de
-   laço sobre os inimigos, raiz quadrada onde a distância ao quadrado basta, textura ou geometria
-   recriada e desenho que poderia ser instanciado. Só é bloqueante quando a mudança deixa o jogo mais
-   lento ou quando diz ser mais rápida sem número medido antes e depois. O resto é sugestão, com o ganho
+   Comece pelo que roda a cada quadro; depois, o carregamento e o tamanho do jogo compilado. Procure
+   objeto ou lista criados por quadro, consulta repetida ao mundo, laço dentro de laço sobre os inimigos,
+   raiz quadrada onde a distância ao quadrado basta, textura ou geometria recriada e desenho que poderia
+   ser instanciado. Só é bloqueante quando a mudança deixa o jogo mais lento ou quando diz ser mais rápida sem número medido antes e depois. O resto é sugestão, com o ganho
    que se espera; ganho pequeno que piora a leitura não vale a pena.
 
 Responda exatamente neste formato:

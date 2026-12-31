@@ -119,7 +119,7 @@ const formatoDoSistema = {
         if (exportados.length !== 1 || unico.id.name !== esperado) {
           context.report({ node: programa, message: `ECS: este arquivo deve exportar só a função ${esperado}.` });
         } else if (unico.params.length > 2 || unico.async || unico.generator) {
-          context.report({ node: unico, message: `ECS: a forma de um sistema é ${esperado}(mundo, quadro), síncrona.` });
+          context.report({ node: unico, message: `ECS: a forma de um sistema é ${esperado}(world, frame), síncrona.` });
         }
       },
     };

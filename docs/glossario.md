@@ -1,7 +1,8 @@
 # Glossário
 
 O código é em inglês e o jogo é em português. Esta tabela liga os nomes que aparecem na tela e na
-documentação aos que aparecem no código.
+documentação aos que aparecem no código. Os nomes do desenho valem a partir do pacote que traduzir
+cada pedaço dele.
 
 | No jogo | No código |
 | --- | --- |
