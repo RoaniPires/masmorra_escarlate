@@ -19,9 +19,12 @@ export function createBlob() {
   return new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, emissive: "#ff2a10", emissiveIntensity: 0.6 }));
 }
 
+const SQUARE = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+
 /** A square lying on the floor, for the shader to draw on. */
 function createDecal(radius: number, material: T.ShaderMaterial, order: number) {
-  const mesh = new T.Mesh(new T.PlaneGeometry(radius * 2, radius * 2).rotateX(-Math.PI / 2), material);
+  const mesh = new T.Mesh(SQUARE, material);
+  mesh.scale.set(radius * 2, 1, radius * 2);
   mesh.renderOrder = order;
   return mesh;
 }

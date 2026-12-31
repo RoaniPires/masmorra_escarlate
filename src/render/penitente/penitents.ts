@@ -1,7 +1,7 @@
 import { MathUtils, type Scene, type Texture } from "three";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { advanceAttack, faceTarget, updateFlash } from "../creatures/behavior";
-import { createHerd, type Creature, hasDied } from "../creatures/herd";
+import { advanceAttack, createFoe, faceTarget, type Foe, updateFlash } from "../creatures/behavior";
+import { createHerd, hasDied } from "../creatures/herd";
 import { createBodyMaterials } from "../creatures/material";
 import { chill, hasBlizzard, makeFreezable } from "../ice-shader";
 import { PENITENT_SHADER } from "./motion";
@@ -20,13 +20,7 @@ const REST_TIME = 0.45;
 /** How fast it turns to the player; it slows down as it gets there. */
 const TURN_SPEED = 8;
 
-interface Penitent extends Creature {
-  ice: number;
-  frozenAt: number;
-  /** Random from 0 to 1, so that each one moves at its own time. */
-  seed: number;
-  lastHealth: number;
-  flash: number;
+interface Penitent extends Foe {
   /** Seconds since the pounce started. */
   pounce: number;
   /** How far the mask is open, from 0 to 1: it opens near the player. */
@@ -62,7 +56,7 @@ export function createPenitents(scene: Scene, environment: Texture): (world: Rea
     for (const entity of world.with("position", "velocity", "health", "appearance")) {
       if (entity.appearance !== "common" || herd.isFull()) continue;
       const { position, velocity, health, cold } = entity;
-      const p = herd.follow(entity, () => ({ x: 0, z: 0, heading: 0, death: 0, ice: 0, frozenAt: 0, seed: Math.random(), lastHealth: health.remaining, flash: 0, pounce: 0, open: 0 }));
+      const p = herd.follow(entity, () => ({ ...createFoe(health.remaining), pounce: 0, open: 0 }));
       p.x = position.x;
       p.z = position.z;
       const distance = faceTarget(p, player?.position, 1 - Math.exp(-TURN_SPEED * dt));

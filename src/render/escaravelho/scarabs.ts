@@ -7,7 +7,7 @@ import { createBodyMaterials } from "../creatures/material";
 import type { Particles } from "../disparos/particles";
 import { BODY_SHADER, SHOVEL_SHADER } from "./motion";
 import { sculptLooseShovel, sculptScarab } from "./sculpture";
-import { releaseSparks, shatter } from "./shovel-effects";
+import { HIT_HEIGHT, releaseSparks, shatter } from "./shovel-effects";
 
 const MAX = 4;
 /** Seconds of the shove and of the rest before the next one. */
@@ -22,8 +22,6 @@ const TURN_SPEED = 10;
 /** Up to this distance, in tiles, a shove or a reflected shot is its own. */
 const SHOVE_REACH = 2.4;
 const SHOT_REACH = 2.5;
-/** Height of the shots, in tiles. */
-const HIT_HEIGHT = 0.75;
 
 interface Scarab extends Creature {
   seed: number;
@@ -83,8 +81,8 @@ export function createScarabs(scene: Scene, environment: Texture, glow: Particle
       updateShovel(b, shovel !== undefined, glow, dt);
       herd.draw(b, dt);
     }
-    herd.endFrame(hasDied(world, "scarab"), dt);
     if (!player) herd.clearDying();
+    herd.endFrame(player !== undefined && hasDied(world, "scarab"), dt);
   };
 }
 

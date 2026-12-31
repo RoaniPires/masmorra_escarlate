@@ -33,9 +33,10 @@ export function createBlobs(scene: Scene, glow: Particles, smoke: Particles): (w
 
 /** The blobs in the air, each one with a warning on the floor where it will fall. */
 function createFlyingBlobs(scene: Scene, glow: Particles, smoke: Particles): (world: ReadonlyWorld, now: number) => void {
+  const model = createBlob();
+  model.castShadow = true;
   const pairs = Array.from({ length: BLOB_COUNT }, () => {
-    const mesh = createBlob();
-    mesh.castShadow = true;
+    const mesh = model.clone();
     const warning = createWarning(SOWER.puddle.radius);
     mesh.visible = warning.mesh.visible = false;
     scene.add(mesh, warning.mesh);

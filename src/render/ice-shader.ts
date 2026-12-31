@@ -14,8 +14,8 @@ export function hasBlizzard(world: ReadonlyWorld): boolean {
  * Whoever the blizzard chills gains ice color and detail as the cold rises (0 to 1). Fully frozen, the
  * pose stops where it was.
  */
-export function chill(q: { ice?: number; frozenAt?: number }, cold: number, now: number, dt: number): void {
-  const previous = q.ice ?? 0;
+export function chill(q: { ice: number; frozenAt: number }, cold: number, now: number, dt: number): void {
+  const previous = q.ice;
   if (previous < FROZEN) q.frozenAt = now;
   q.ice = previous < cold ? Math.min(cold, previous + dt / 0.12) : Math.max(cold, previous - dt / 0.35);
 }

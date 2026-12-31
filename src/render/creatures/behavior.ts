@@ -1,4 +1,6 @@
-/* Small moves that several creatures share. */
+import type { Creature } from "./herd";
+
+/* What several creatures share: the small moves and the state behind them. */
 
 const FLASH_TIME = 0.09;
 
@@ -6,6 +8,18 @@ interface Spot {
   readonly x: number;
   readonly z: number;
 }
+
+/** A creature that flashes when it is shot and freezes in the blizzard. */
+export interface Foe extends Creature {
+  ice: number;
+  frozenAt: number;
+  /** Random from 0 to 1, so that each one moves at its own time. */
+  seed: number;
+  lastHealth: number;
+  flash: number;
+}
+
+export const createFoe = (health: number): Foe => ({ x: 0, z: 0, heading: 0, death: 0, ice: 0, frozenAt: 0, seed: Math.random(), lastHealth: health, flash: 0 });
 
 /** Turns to an angle by the shortest way: from 170° to -170° it turns 20°, not 340°. "amount" goes from 0 to 1. */
 export function turnTo(creature: { heading: number }, angle: number, amount: number): void {

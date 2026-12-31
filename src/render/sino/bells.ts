@@ -1,7 +1,7 @@
 import type { Scene, Texture } from "three";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { advanceAttack, faceTarget, updateFlash } from "../creatures/behavior";
-import { createHerd, type Creature, hasDied } from "../creatures/herd";
+import { advanceAttack, createFoe, faceTarget, type Foe, updateFlash } from "../creatures/behavior";
+import { createHerd, hasDied } from "../creatures/herd";
 import { createBodyMaterials } from "../creatures/material";
 import { chill, hasBlizzard, makeFreezable } from "../ice-shader";
 import { BELL_SHADER } from "./motion";
@@ -17,12 +17,7 @@ const REST_TIME = 0.5;
 /** The brute is heavy: it turns slowly. */
 const TURN_SPEED = 2.5;
 
-interface Bell extends Creature {
-  ice: number;
-  frozenAt: number;
-  seed: number;
-  lastHealth: number;
-  flash: number;
+interface Bell extends Foe {
   /** Seconds since the attack started. */
   attack: number;
   walking: boolean;
@@ -55,7 +50,7 @@ export function createBells(scene: Scene, environment: Texture): (world: Readonl
     for (const entity of world.with("position", "velocity", "health", "appearance")) {
       if (entity.appearance !== "brute" || herd.isFull()) continue;
       const { position, velocity, health, cold } = entity;
-      const s = herd.follow(entity, () => ({ x: 0, z: 0, heading: 0, death: 0, ice: 0, frozenAt: 0, seed: Math.random(), lastHealth: health.remaining, flash: 0, attack: 0, walking: false }));
+      const s = herd.follow(entity, () => ({ ...createFoe(health.remaining), attack: 0, walking: false }));
       s.x = position.x;
       s.z = position.z;
       s.walking = Math.hypot(velocity.x, velocity.z) > 0.1;

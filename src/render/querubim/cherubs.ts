@@ -1,7 +1,7 @@
 import type { Scene } from "three";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { advanceAttack, faceTarget, updateFlash } from "../creatures/behavior";
-import { createHerd, type Creature, hasDied } from "../creatures/herd";
+import { advanceAttack, createFoe, faceTarget, type Foe, updateFlash } from "../creatures/behavior";
+import { createHerd, hasDied } from "../creatures/herd";
 import { createBodyMaterials } from "../creatures/material";
 import { chill, hasBlizzard, makeFreezable } from "../ice-shader";
 import { CHERUB_SHADER } from "./motion";
@@ -17,12 +17,7 @@ const DIVE_TIME = 0.5;
 const REST_TIME = 0.3;
 const TURN_SPEED = 10;
 
-interface Cherub extends Creature {
-  ice: number;
-  frozenAt: number;
-  seed: number;
-  lastHealth: number;
-  flash: number;
+interface Cherub extends Foe {
   /** Seconds since the dive started. */
   dive: number;
 }
@@ -56,7 +51,7 @@ export function createCherubs(scene: Scene): (world: ReadonlyWorld, dt: number) 
     for (const entity of world.with("position", "health", "appearance")) {
       if (entity.appearance !== "runner" || herd.isFull()) continue;
       const { position, health, cold } = entity;
-      const q = herd.follow(entity, () => ({ x: 0, z: 0, heading: 0, death: 0, ice: 0, frozenAt: 0, seed: Math.random(), lastHealth: health.remaining, flash: 0, dive: 0 }));
+      const q = herd.follow(entity, () => ({ ...createFoe(health.remaining), dive: 0 }));
       q.x = position.x;
       q.z = position.z;
       const distance = faceTarget(q, player?.position, dt * TURN_SPEED);
