@@ -1,7 +1,7 @@
 import type { Color as Cor, DirectionalLight, HemisphereLight } from "three";
 import { Color } from "three";
 import type { ReadonlyWorld } from "../mundo/world";
-import type { Cleansing } from "./floor";
+import type { Cleansing } from "./cleansing-shader";
 
 /** How many defeated bosses until the arena is clean. */
 const STEPS = 4;

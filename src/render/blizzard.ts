@@ -21,25 +21,22 @@ const FLAKE_COUNT = 900;
 
 interface Puff { a: number; r: number; y: number; w: number; size: number; alpha: number; spin: number; spinSpeed: number; lift: number }
 interface Flake { x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; life: number; age: number; size: number; spin: number; spinSpeed: number }
-interface FlakeSpawn { x: number; y: number; z: number; vx?: number; vy?: number; vz?: number; gravidade?: number; life: number; size: number }
+interface FlakeSpawn { x: number; y: number; z: number; vx?: number; vy?: number; vz?: number; gravity?: number; life: number; size: number }
 
-/**
- * The Glacial Pulse blizzard around the arcanist: a transparent, swirling snow cloud, wind-blown flakes
- * and frost on the floor. Whoever thaws shakes the snow off.
- */
-export function createBlizzard(scene: Scene, smoke: Particulas): (world: ReadonlyWorld, dt: number) => void {
+/** One square for each instance, with its own attributes. */
+function instanced(n: number, attributes: Record<string, InstancedBufferAttribute>): InstancedBufferGeometry {
   const square = new PlaneGeometry(1, 1);
-  const instanced = (n: number, attributes: Record<string, InstancedBufferAttribute>): InstancedBufferGeometry => {
-    const g = new InstancedBufferGeometry();
-    g.index = square.index;
-    g.setAttribute("position", square.getAttribute("position"));
-    g.setAttribute("uv", square.getAttribute("uv"));
-    for (const [name, a] of Object.entries(attributes)) g.setAttribute(name, a);
-    g.instanceCount = n;
-    return g;
-  };
+  const g = new InstancedBufferGeometry();
+  g.index = square.index;
+  g.setAttribute("position", square.getAttribute("position"));
+  g.setAttribute("uv", square.getAttribute("uv"));
+  for (const [name, a] of Object.entries(attributes)) g.setAttribute(name, a);
+  g.instanceCount = n;
+  return g;
+}
 
-  // The cloud: soft puffs, stretched along the wind so the swirl shows.
+/** The cloud: soft puffs, stretched along the wind so the swirl shows. */
+function createCloud() {
   const puffCenters = new InstancedBufferAttribute(new Float32Array(PUFF_COUNT * 3), 3);
   const puffHeadings = new InstancedBufferAttribute(new Float32Array(PUFF_COUNT * 3), 3);
   const puffInfo = new InstancedBufferAttribute(new Float32Array(PUFF_COUNT * 4), 4);
@@ -67,7 +64,29 @@ export function createBlizzard(scene: Scene, smoke: Particulas): (world: Readonl
     size: randomBetween(0.8, 1.7), alpha: randomBetween(0.35, 0.7), spin: Math.random() * 6, spinSpeed: randomBetween(-0.8, 0.8), lift: Math.random(),
   }));
 
-  // Frost on the floor, with an irregular edge: no visible ring.
+  /** Swirls the cloud around the point (px, pz), out to radius R. */
+  const swirl = (px: number, pz: number, R: number, dt: number): void => {
+    puffs.forEach((f, i) => {
+      f.a += (dt * f.w) / Math.max(0.45, f.r);
+      f.spin += dt * f.spinSpeed;
+      const r = f.r * R;
+      const x = Math.cos(f.a) * r, z = Math.sin(f.a) * r;
+      // Calm eye in the middle, to keep the arcanist visible, and an edge that dissolves.
+      const eye = Math.min(1, Math.max(0, (Math.hypot(x, z) - 0.7) / 0.9));
+      const edge = Math.min(1, Math.max(0, (1.12 - f.r) * 3));
+      puffCenters.setXYZ(i, px + x, f.y, pz + z);
+      puffHeadings.setXYZ(i, -Math.sin(f.a), 0, Math.cos(f.a));
+      puffInfo.setXYZW(i, f.size, 0.22 * f.alpha * eye * edge, f.spin, f.lift);
+    });
+    puffCenters.needsUpdate = true;
+    puffHeadings.needsUpdate = true;
+    puffInfo.needsUpdate = true;
+  };
+  return { cloud, swirl };
+}
+
+/** Frost on the floor, with an irregular edge: no visible ring. */
+function createFrost(): Mesh {
   const frostMaterial = new ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { uRadius: { value: GLACIAL_PULSE.radius } },
     vertexShader: `varying vec2 vPoint; void main() { vPoint = position.xy * 7.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
@@ -85,8 +104,11 @@ export function createBlizzard(scene: Scene, smoke: Particulas): (world: Readonl
   const frost = new Mesh(new PlaneGeometry(14, 14), frostMaterial);
   frost.rotation.x = -Math.PI / 2;
   frost.renderOrder = 1;
+  return frost;
+}
 
-  // Six-armed flakes, thin and small, spinning in the wind.
+/** Six-armed flakes, thin and small, spinning in the wind. */
+function createFlakes() {
   const flakePositions = new InstancedBufferAttribute(new Float32Array(FLAKE_COUNT * 3), 3);
   const flakeInfo = new InstancedBufferAttribute(new Float32Array(FLAKE_COUNT * 3), 3);
   const flakeGeometry = instanced(0, { aPos: flakePositions, aInfo: flakeInfo });
@@ -119,19 +141,16 @@ export function createBlizzard(scene: Scene, smoke: Particulas): (world: Readonl
   const release = (f: FlakeSpawn): void => {
     if (live.length >= FLAKE_COUNT) return;
     live.push({
-      x: f.x, y: f.y, z: f.z, vx: f.vx ?? 0, vy: f.vy ?? 0, vz: f.vz ?? 0, g: f.gravidade ?? 0,
+      x: f.x, y: f.y, z: f.z, vx: f.vx ?? 0, vy: f.vy ?? 0, vz: f.vz ?? 0, g: f.gravity ?? 0,
       life: f.life, age: 0, size: f.size * 2.4, spin: Math.random() * 6, spinSpeed: randomBetween(-3, 3),
     });
   };
   const moveFlakes = (dt: number): void => {
-    for (let i = live.length - 1; i >= 0; i--) {
-      const f = live[i];
-      if (!f) continue;
-      f.age += dt;
-      if (f.age >= f.life) live.splice(i, 1);
-    }
     let k = 0;
     for (const f of live) {
+      f.age += dt;
+      if (f.age >= f.life) continue;
+      live[k] = f;
       f.vy += f.g * dt;
       f.x += f.vx * dt;
       f.y += f.vy * dt;
@@ -142,11 +161,22 @@ export function createBlizzard(scene: Scene, smoke: Particulas): (world: Readonl
       flakeInfo.setXYZ(k, f.size, Math.min(1, u * 6) * (1 - u * u), f.spin);
       k += 1;
     }
+    live.length = k;
     flakeGeometry.instanceCount = k;
     flakePositions.needsUpdate = true;
     flakeInfo.needsUpdate = true;
   };
+  return { flakes, release, moveFlakes };
+}
 
+/**
+ * The Glacial Pulse blizzard around the arcanist: a transparent, swirling snow cloud, wind-blown flakes
+ * and frost on the floor. Whoever thaws shakes the snow off.
+ */
+export function createBlizzard(scene: Scene, smoke: Particulas): (world: ReadonlyWorld, dt: number) => void {
+  const { cloud, swirl } = createCloud();
+  const frost = createFrost();
+  const { flakes, release, moveFlakes } = createFlakes();
   scene.add(cloud, frost, flakes);
 
   /** Who was frozen in the previous frame, and where: on release, they shake the snow off. */
@@ -155,7 +185,7 @@ export function createBlizzard(scene: Scene, smoke: Particulas): (world: Readonl
   function shakeOff(x: number, z: number, radius: number): void {
     for (let i = 0; i < 14; i++) {
       const a = Math.random() * Math.PI * 2, v = randomBetween(1, 2.5);
-      release({ x, y: randomBetween(0.3, 1) * radius * 2, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: randomBetween(0.5, 2.5), gravidade: -5, life: randomBetween(0.4, 0.8), size: randomBetween(0.08, 0.14) });
+      release({ x, y: randomBetween(0.3, 1) * radius * 2, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: randomBetween(0.5, 2.5), gravity: -5, life: randomBetween(0.4, 0.8), size: randomBetween(0.08, 0.14) });
     }
     for (let i = 0; i < 3; i++) {
       smoke.soltar({
@@ -188,21 +218,7 @@ export function createBlizzard(scene: Scene, smoke: Particulas): (world: Readonl
     }
 
     frost.position.set(px, 0.02, pz);
-    puffs.forEach((f, i) => {
-      f.a += (dt * f.w) / Math.max(0.45, f.r);
-      f.spin += dt * f.spinSpeed;
-      const r = f.r * R;
-      const x = Math.cos(f.a) * r, z = Math.sin(f.a) * r;
-      // Calm eye in the middle, to keep the arcanist visible, and an edge that dissolves.
-      const eye = Math.min(1, Math.max(0, (Math.hypot(x, z) - 0.7) / 0.9));
-      const edge = Math.min(1, Math.max(0, (1.12 - f.r) * 3));
-      puffCenters.setXYZ(i, px + x, f.y, pz + z);
-      puffHeadings.setXYZ(i, -Math.sin(f.a), 0, Math.cos(f.a));
-      puffInfo.setXYZW(i, f.size, 0.22 * f.alpha * eye * edge, f.spin, f.lift);
-    });
-    puffCenters.needsUpdate = true;
-    puffHeadings.needsUpdate = true;
-    puffInfo.needsUpdate = true;
+    swirl(px, pz, R, dt);
 
     const now = new Set<object>();
     for (const entity of world.with("paralyzed", "position", "radius")) {

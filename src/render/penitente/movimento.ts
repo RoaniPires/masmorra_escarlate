@@ -23,7 +23,7 @@ void bend(inout vec3 p, inout vec3 n) {
   float agacha = pulso(atq, 0., .13, .17, .22), g1 = pulso(atq, .17, .22, .28, .4), prep2 = pulso(atq, .24, .34, .36, .4), g2 = pulso(atq, .36, .41, .47, .56);
   float prep3 = pulso(atq, .44, .55, .58, .61), morde = pulso(atq, .57, .62, .72, 1.), feroz = pulso(atq, .02, .1, .8, 1.);
   abre = max(abre, feroz);
-  if (id > 10.5) { // claw trails
+  if (id > 10.5) {
     float ini = id == 11. ? .18 : id == 12. ? .37 : .58, prog = (atq - ini) / .2;
     if (SOMBRA > .5 || prog < 0. || prog > 1.) { p = vec3(0.); return; }
     vMorte = .68 + .3 * prog; vBrilho = .75; p.xz *= .85 + .35 * prog;
@@ -126,8 +126,8 @@ export function criarMateriais(relogio: Relogio, ambiente: Texture): { corpo: Me
   const corpo = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, envMap: ambiente, envMapIntensity: 0.3 });
   const sombra = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   ligar(corpo, relogio, false);
-  makeFreezable(corpo);
+  makeFreezable(corpo, true);
   ligar(sombra, relogio, true);
-  makeFreezable(sombra);
+  makeFreezable(sombra, true);
   return { corpo, sombra };
 }

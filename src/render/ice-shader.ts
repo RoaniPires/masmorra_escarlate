@@ -1,6 +1,9 @@
 import type { Material } from "three";
 import type { ReadonlyWorld } from "../mundo/world";
 
+/** From this much ice on, the pose stops. */
+const FROZEN = 0.97;
+
 /** Ice only shows with the Glacial Pulse: the paralysis of the Mind Dagger does not freeze. */
 export function hasBlizzard(world: ReadonlyWorld): boolean {
   for (const { weapon } of world.with("player", "weapon")) if (weapon.pulse) return true;
@@ -17,9 +20,6 @@ export function chill(q: { ice?: number; frozenAt?: number }, cold: number, now:
   q.ice = previous < cold ? Math.min(cold, previous + dt / 0.12) : Math.max(cold, previous - dt / 0.35);
 }
 
-/** From this much ice on, the pose stops. */
-const FROZEN = 0.97;
-
 const NOISE = `
 float iceHash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float iceNoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -27,19 +27,25 @@ float iceNoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. *
              mix(mix(iceHash(i + vec3(0,0,1)), iceHash(i + vec3(1,0,1)), f.x), mix(iceHash(i + vec3(0,1,1)), iceHash(i + vec3(1,1,1)), f.x), f.y), f.z); }
 `;
 
-export function makeFreezable(material: Material): void {
+const BEND = "void bend(inout vec3 p, inout vec3 n) {";
+
+/**
+ * Teaches a creature material to freeze. Its vertex shader needs a "bend" function, which gives the pose for
+ * uTime. "hidesTrails" also hides the claw trails (parts above 10) of whoever is frozen.
+ */
+export function makeFreezable(material: Material, hidesTrails = false): void {
   const previous = material.onBeforeCompile.bind(material);
   const key = material.customProgramCacheKey();
   material.customProgramCacheKey = () => key + "-ice";
   material.onBeforeCompile = (program, renderer) => {
     previous(program, renderer);
-    let v = program.vertexShader;
-    v = v.replace(/void bend\(inout vec3 p, inout vec3 n\) \{/, (m) => `${m}\n  ownTime = aIce.x > .97 ? aIce.y : uTime; vIce = aIce.x;`);
+    const [before, after] = program.vertexShader.split(BEND);
+    if (after === undefined) throw new Error(`Shader without "${BEND}".`);
     // Inside bend, the clock becomes the clock of each one (stopped while frozen).
-    const start = v.indexOf("void bend(");
-    v = v.slice(0, start) + v.slice(start).replace(/\buTime\b(?! [*]? ?=)/g, "ownTime").replace("ownTime = aIce.x > .97 ? aIce.y : ownTime;", "ownTime = aIce.x > .97 ? aIce.y : uTime;");
-    if (v.includes("claw trails")) v = v.replace("ownTime = aIce.x > .97 ? aIce.y : uTime; vIce = aIce.x;", "ownTime = aIce.x > .97 ? aIce.y : uTime; vIce = aIce.x;\n  if (aIce.x > .97 && aPart.x > 10.5) { p = vec3(0.); return; }");
-    program.vertexShader = "attribute vec2 aIce; varying float vIce; float ownTime;\n" + v;
+    program.vertexShader = `attribute vec2 aIce; varying float vIce; float ownTime;
+${before}${BEND}
+  ownTime = aIce.x > ${FROZEN} ? aIce.y : uTime; vIce = aIce.x;
+  ${hidesTrails ? `if (aIce.x > ${FROZEN} && aPart.x > 10.5) { p = vec3(0.); return; }` : ""}${after.replace(/\buTime\b/g, "ownTime")}`;
     if (!program.fragmentShader.includes("#include <lights_physical_fragment>")) {
       program.fragmentShader = "varying float vIce;\n" + program.fragmentShader;
       return;

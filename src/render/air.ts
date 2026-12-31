@@ -1,6 +1,7 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Group, Mesh, NormalBlending, PlaneGeometry, Points, ShaderMaterial, type Vector3 } from "three";
 import { ARENA_HALF_SIZE } from "../calculo/arena";
-import type { Cleansing } from "./floor";
+import { type Cleansing, CLEANSING_GLSL, NOISE_GLSL } from "./cleansing-shader";
+import { createRandom } from "./noise";
 
 /*
  * The air of the arena. In the Storm: fine ash falling, embers rising and blinking, and a low crimson mist
@@ -11,35 +12,52 @@ import type { Cleansing } from "./floor";
 /** The box around the hero that holds the particles: width, height and depth. */
 const BOX = { x: 44, y: 7, z: 36 };
 
-const COMMON = `
-uniform float uTime, uFrom, uTo; uniform vec3 uWave, uFocus;
-float cleanAt(vec2 xz) { return mix(uFrom, uTo, 1. - smoothstep(uWave.z - 1.5, uWave.z, length(xz - uWave.xy))); }
-`;
+type AirUniforms = Cleansing & { uFocus: { value: Vector3 } };
+
+const COMMON = `${CLEANSING_GLSL}uniform vec3 uFocus;`;
 
 function createSeeds(n: number) {
   const g = new BufferGeometry(), a = new Float32Array(n * 4);
-  let s = 1;
-  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < n * 4; i++) a[i] = r();
+  const random = createRandom(1);
+  for (let i = 0; i < n * 4; i++) a[i] = random();
   g.setAttribute("position", new BufferAttribute(new Float32Array(n * 3), 3));
   g.setAttribute("aSeed", new BufferAttribute(a, 4));
   return g;
 }
 
-function createParticles(n: number, u: Cleansing & { uFocus: { value: Vector3 } }, ember: boolean, pollen = false) {
+/** How each kind of particle drifts, where it lives, its size and its color. */
+const LOOKS = {
+  ash: {
+    drift: "vec3(sin(t * .7 + s.x * 30.) * 1.4 + t * .55, -t * (.25 + .3 * s.y), cos(t * .5 + s.z * 20.) * 1.2 + t * .15)",
+    where: "(1. - cleanAt(p.xz))",
+    size: "(.4 + .6 * s.w)",
+    color: "float a = smoothstep(.5, .1, d) * .45; gl_FragColor = vec4(vec3(.62, .55, .55), a * vStrength);",
+  },
+  ember: {
+    drift: "vec3(sin(t * 1.7 + s.x * 30.) * .6 + t * .3, t * (.7 + s.y), cos(t * 1.3 + s.z * 20.) * .6)",
+    where: "(1. - cleanAt(p.xz))",
+    size: "(.5 + .8 * s.w) * (.6 + vBlink * .6)",
+    color: "float a = smoothstep(.5, 0., d); gl_FragColor = vec4(mix(vec3(1., .25, .05), vec3(1., .75, .35), a) * a * (.5 + vBlink) * vStrength * 1.4, 1.);",
+  },
+  pollen: {
+    drift: "vec3(sin(t * .4 + s.x * 30.) * 1.5 + t * .2, sin(t * .6 + s.y * 9.) * .6, cos(t * .35 + s.z * 20.) * 1.5)",
+    where: "cleanAt(p.xz) * smoothstep(3.5, 0., p.y)",
+    size: "(.4 + .6 * s.w) * (.7 + vBlink * .5)",
+    color: "float a = smoothstep(.5, 0., d); gl_FragColor = vec4(vec3(1., .9, .55) * a * (.4 + .6 * vBlink) * vStrength * .9, 1.);",
+  },
+};
+
+function createParticles(n: number, u: AirUniforms, kind: keyof typeof LOOKS) {
+  const look = LOOKS[kind];
   const m = new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: ember || pollen ? AdditiveBlending : NormalBlending,
-    uniforms: { uTime: u.uTime, uFrom: u.uFrom, uTo: u.uTo, uWave: u.uWave, uFocus: u.uFocus },
+    transparent: true, depthWrite: false, blending: kind === "ash" ? NormalBlending : AdditiveBlending,
+    uniforms: u,
     vertexShader: COMMON + `
       attribute vec4 aSeed; varying float vStrength; varying float vBlink;
       const vec3 BOX = vec3(${BOX.x.toFixed(1)}, ${BOX.y.toFixed(1)}, ${BOX.z.toFixed(1)});
       void main() {
         vec4 s = aSeed; float t = uTime * (.6 + .8 * s.w);
-        ${pollen
-          ? "vec3 drift = vec3(sin(t * .4 + s.x * 30.) * 1.5 + t * .2, sin(t * .6 + s.y * 9.) * .6, cos(t * .35 + s.z * 20.) * 1.5);"
-          : ember
-          ? "vec3 drift = vec3(sin(t * 1.7 + s.x * 30.) * .6 + t * .3, t * (.7 + s.y), cos(t * 1.3 + s.z * 20.) * .6);"
-          : "vec3 drift = vec3(sin(t * .7 + s.x * 30.) * 1.4 + t * .55, -t * (.25 + .3 * s.y), cos(t * .5 + s.z * 20.) * 1.2 + t * .15);"}
+        vec3 drift = ${look.drift};
         // Each particle wraps around the box that follows the hero, so they never run out.
         vec3 p = mod(s.xyz * BOX + drift - (uFocus - BOX * .5), BOX) + uFocus - BOX * .5;
         p.y = mod(s.y * BOX.y + drift.y, BOX.y);
@@ -48,20 +66,16 @@ function createParticles(n: number, u: Cleansing & { uFocus: { value: Vector3 } 
         // They fade near the edges of the box, to hide the wrapping, and where the arena is already clean.
         vec3 b = abs(p - uFocus - vec3(0., BOX.y * .5, 0.)) / (BOX * .5);
         vStrength = (1. - smoothstep(.75, 1., max(b.x, b.z))) * smoothstep(0., .1, p.y / BOX.y) * (1. - smoothstep(.85, 1., p.y / BOX.y));
-        vStrength *= ${pollen ? "cleanAt(p.xz) * smoothstep(3.5, 0., p.y)" : "(1. - cleanAt(p.xz))"} * step(max(abs(p.x), abs(p.z)), ${(ARENA_HALF_SIZE + 0.5).toFixed(1)});
+        vStrength *= ${look.where} * step(max(abs(p.x), abs(p.z)), ${(ARENA_HALF_SIZE + 0.5).toFixed(1)});
         vBlink = .5 + .5 * sin(uTime * (6. + s.w * 10.) + s.x * 50.);
-        gl_PointSize = ${pollen ? "(.4 + .6 * s.w) * (.7 + vBlink * .5)" : ember ? "(.5 + .8 * s.w) * (.6 + vBlink * .6)" : "(.4 + .6 * s.w)"} * 140. / -view.z;
+        gl_PointSize = ${look.size} * 140. / -view.z;
       }`,
     fragmentShader: `
       varying float vStrength; varying float vBlink;
       void main() {
         vec2 c = gl_PointCoord - .5; float d = length(c);
         if (d > .5 || vStrength < .01) discard;
-        ${pollen
-          ? "float a = smoothstep(.5, 0., d); gl_FragColor = vec4(vec3(1., .9, .55) * a * (.4 + .6 * vBlink) * vStrength * .9, 1.);"
-          : ember
-          ? "float a = smoothstep(.5, 0., d); gl_FragColor = vec4(mix(vec3(1., .25, .05), vec3(1., .75, .35), a) * a * (.5 + vBlink) * vStrength * 1.4, 1.);"
-          : "float a = smoothstep(.5, .1, d) * .45; gl_FragColor = vec4(vec3(.62, .55, .55), a * vStrength);"}
+        ${look.color}
       }`,
   });
   const pts = new Points(createSeeds(n), m);
@@ -70,22 +84,19 @@ function createParticles(n: number, u: Cleansing & { uFocus: { value: Vector3 } 
 }
 
 /** A layer of mist: flowing noise that follows the hero. */
-function createMist(height: number, strength: number, u: Cleansing & { uFocus: { value: Vector3 } }) {
+function createMist(height: number, strength: number, u: AirUniforms) {
   const m = new ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uTime: u.uTime, uFrom: u.uFrom, uTo: u.uTo, uWave: u.uWave, uFocus: u.uFocus },
+    uniforms: u,
     vertexShader: `
       uniform vec3 uFocus; varying vec3 vWorld;
       void main() {
         vec3 p = position + vec3(uFocus.x, ${height.toFixed(2)}, uFocus.z);
         vWorld = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
       }`,
-    fragmentShader: COMMON + `
+    fragmentShader: COMMON + NOISE_GLSL + `
       varying vec3 vWorld;
-      float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-        return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-      float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * n(p); p = p * 2.03 + 7.1; a *= .5; } return v; }
+      float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 7.1; a *= .5; } return v; }
       void main() {
         vec2 q = vWorld.xz * .12;
         float d = fbm(q + vec2(uTime * .05, uTime * .02) + ${(height * 7).toFixed(2)}) * fbm(q * 1.7 - vec2(uTime * .03, -uTime * .04));
@@ -111,6 +122,6 @@ function createMist(height: number, strength: number, u: Cleansing & { uFocus: {
 export function createAir(cleansing: Cleansing, focus: Vector3): Group {
   const u = { ...cleansing, uFocus: { value: focus } };
   const group = new Group();
-  group.add(createMist(0.08, 0.55, u), createParticles(700, u, false), createParticles(160, u, true), createParticles(260, u, false, true));
+  group.add(createMist(0.08, 0.55, u), createParticles(700, u, "ash"), createParticles(160, u, "ember"), createParticles(260, u, "pollen"));
   return group;
 }

@@ -42,7 +42,7 @@ export function createShards(scene: Scene): Shards {
   mesh.count = 0;
   scene.add(mesh);
 
-  let pieces: Shard[] = [];
+  const pieces: Shard[] = [];
   const matrix = new Matrix4();
   const spin = new Euler();
   const scale = new Vector3();
@@ -59,14 +59,18 @@ export function createShards(scene: Scene): Shards {
       release({ ...position, y: size / 2, color, count: Math.round(6 + size * 8), strength: 4, size: 1 });
     }
 
+    let kept = 0;
     for (const p of pieces) {
       p.remaining -= dt;
+      if (p.remaining <= 0) continue;
       p.vy -= GRAVITY * dt;
       p.x += p.vx * dt;
       p.y = Math.max(0.1, p.y + p.vy * dt);
       p.z += p.vz * dt;
+      pieces[kept++] = p;
     }
-    pieces = pieces.filter((p) => p.remaining > 0).slice(-MAX);
+    pieces.length = kept;
+    if (kept > MAX) pieces.splice(0, kept - MAX);
 
     for (const [i, p] of pieces.entries()) {
       const size = Math.min(1, p.remaining / DURATION) * p.size;

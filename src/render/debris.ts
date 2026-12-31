@@ -1,7 +1,7 @@
 import { BoxGeometry, BufferAttribute, type BufferGeometry, CapsuleGeometry, Color, CylinderGeometry, IcosahedronGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, SphereGeometry, type Texture, Vector3 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { relief } from "./noise";
-import type { Cleansing } from "./floor";
+import { bindUniforms, type Cleansing, CLEANSING_GLSL, NOISE_GLSL } from "./cleansing-shader";
 
 /*
  * The debris scattered over the arena: bones, skulls, loose stones, broken swords and shields. Hundreds of
@@ -11,23 +11,28 @@ import type { Cleansing } from "./floor";
 
 type Paint = (p: Vector3, c: Color) => void;
 
+function withoutUv(g: BufferGeometry) {
+  return g.deleteAttribute("uv");
+}
+
 function paint(g: BufferGeometry, paintPoint: Paint) {
-  if (g.getAttribute("uv")) g.deleteAttribute("uv");
+  withoutUv(g);
   const pos = g.getAttribute("position"), colors = new Float32Array(pos.count * 3), p = new Vector3(), c = new Color();
   for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i); paintPoint(p, c); c.toArray(colors, i * 3); }
   g.setAttribute("color", new BufferAttribute(colors, 3));
   return g;
 }
 
+const RUST = new Color(0.2, 0.07, 0.03);
 const bone: Paint = (p, c) => { c.setRGB(0.42, 0.37, 0.28).multiplyScalar(0.75 + relief(p.x * 14, p.y * 14, p.z * 14, 2) * 0.8); };
 const stone: Paint = (p, c) => { c.setRGB(0.16, 0.14, 0.14).multiplyScalar(0.75 + relief(p.x * 6, p.y * 6, p.z * 6, 2) * 0.9); };
-const iron: Paint = (p, c) => { c.setRGB(0.16, 0.15, 0.15).lerp(new Color(0.2, 0.07, 0.03), Math.max(0, relief(p.x * 10, p.y * 10, p.z * 10, 2) * 2)); };
+const iron: Paint = (p, c) => { c.setRGB(0.16, 0.15, 0.15).lerp(RUST, Math.max(0, relief(p.x * 10, p.y * 10, p.z * 10, 2) * 2)); };
 const wood: Paint = (p, c) => { c.setRGB(0.12, 0.06, 0.03).multiplyScalar(0.8 + 0.4 * Math.abs(Math.sin(p.x * 40 + relief(p.x * 3, 0, p.z * 3, 1) * 6))); };
 
 function femur() {
   const shaft = new CylinderGeometry(0.035, 0.035, 0.55, 8).rotateZ(Math.PI / 2);
   const ends = [-1, 1].flatMap((s) => [new SphereGeometry(0.06, 8, 6).translate(s * 0.28, 0, 0.025), new SphereGeometry(0.055, 8, 6).translate(s * 0.28, 0, -0.03)]);
-  return paint(mergeGeometries([shaft, ...ends].map((g) => { g.deleteAttribute("uv"); return g; })).translate(0, 0.05, 0), bone);
+  return paint(mergeGeometries([shaft, ...ends].map(withoutUv)).translate(0, 0.05, 0), bone);
 }
 
 function skull() {
@@ -70,7 +75,7 @@ function sword() {
   const guard = new BoxGeometry(0.22, 0.03, 0.035).translate(0, 0.025, -0.08);
   const grip = new CylinderGeometry(0.018, 0.018, 0.16, 6).rotateX(Math.PI / 2).translate(0, 0.025, -0.18);
   const pommel = new SphereGeometry(0.03, 8, 6).translate(0, 0.025, -0.27);
-  return paint(mergeGeometries([blade, guard, grip, pommel].map((g) => { g.deleteAttribute("uv"); return g.index ? g : mergeVertices(g); })), (p, c) => (p.z < -0.12 && p.z > -0.26 ? wood(p, c) : iron(p, c)));
+  return paint(mergeGeometries([blade, guard, grip, pommel].map((g) => { withoutUv(g); return g.index ? g : mergeVertices(g); })), (p, c) => (p.z < -0.12 && p.z > -0.26 ? wood(p, c) : iron(p, c)));
 }
 
 function shield() {
@@ -78,7 +83,7 @@ function shield() {
   const disc = new CylinderGeometry(0.32, 0.32, 0.04, 20, 1, false, 0.6, Math.PI * 2 - 1.1).translate(0, 0.03, 0);
   const umbo = new SphereGeometry(0.07, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 0.05, 0);
   const rim = new CylinderGeometry(0.33, 0.33, 0.05, 20, 1, true, 0.6, Math.PI * 2 - 1.1).translate(0, 0.03, 0);
-  return paint(mergeGeometries([disc, umbo, rim].map((g) => { g.deleteAttribute("uv"); return g; })), (p, c) => (Math.hypot(p.x, p.z) > 0.31 || Math.hypot(p.x, p.z) < 0.08 ? iron(p, c) : wood(p, c)));
+  return paint(mergeGeometries([disc, umbo, rim].map(withoutUv)), (p, c) => (Math.hypot(p.x, p.z) > 0.31 || Math.hypot(p.x, p.z) < 0.08 ? iron(p, c) : wood(p, c)));
 }
 
 function rib() {
@@ -89,53 +94,55 @@ function rib() {
   return paint(g, bone);
 }
 
-const SHADER_HEADER = `
-uniform float uFrom, uTo; uniform vec3 uWave;
-varying vec3 vWorld;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-`;
+/** A fixed random value for each index, so the debris always lands in the same places. */
+const random = (k: number) => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+const UP = new Vector3(0, 1, 0);
+
+/** Where piece "k" lies: they gather in piles around random points, with some loose ones. */
+function placeAt(k: number, size: number, spread: number): Matrix4 {
+  const pile = Math.floor(random(k) * 40), loose = random(k + 0.5) < 0.35;
+  // The first pile sits near the center, where the run starts.
+  const cx = pile === 0 ? 3 : (random(pile + 1000) - 0.5) * (size - 6), cz = pile === 0 ? -2.5 : (random(pile + 2000) - 0.5) * (size - 6);
+  const r = random(k + 3) * 2.2, a = random(k + 4) * Math.PI * 2;
+  const x = loose ? (random(k + 5) - 0.5) * (size - 4) : cx + Math.cos(a) * r, z = loose ? (random(k + 6) - 0.5) * (size - 4) : cz + Math.sin(a) * r;
+  const axis = new Vector3(random(k + 7) - 0.5, 4, random(k + 8) - 0.5).normalize();
+  const q = new Quaternion().setFromAxisAngle(UP, random(k + 9) * Math.PI * 2).premultiply(new Quaternion().setFromUnitVectors(UP, axis));
+  const s = 0.8 + random(k + 10) * 0.5 * spread;
+  return new Matrix4().compose(new Vector3(x, 0, z), q, new Vector3(s, s, s));
+}
+
+/** The color of each piece, stained with blood where the Storm still rules. */
+function createMaterial(cleansing: Cleansing, environment: Texture, flatShading: boolean) {
+  const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading, envMap: environment, envMapIntensity: 0.5 });
+  material.onBeforeCompile = (s) => {
+    bindUniforms(s, cleansing);
+    s.vertexShader = "varying vec3 vWorld;\n" + s.vertexShader.replace("#include <worldpos_vertex>", `#include <worldpos_vertex>
+      vWorld = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;`);
+    s.fragmentShader = "varying vec3 vWorld;\n" + CLEANSING_GLSL + NOISE_GLSL + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+      float clean_ = cleanAt(vWorld.xz);
+      // Blood on top, thicker on the lower parts, gone as the arena is cleansed.
+      float blood_ = clamp(smoothstep(.55, .8, noise(vWorld.xz * 19. + vWorld.y * 13.) * .6 + noise(vWorld.xz * 47.) * .4) * .6 + (1. - smoothstep(0., .1, vWorld.y)) * .7, 0., 1.);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.06, .002, .004), blood_ * (1. - clean_) * .9);`);
+  };
+  material.customProgramCacheKey = () => "debris";
+  return material;
+}
+
+interface Kind { geometry: BufferGeometry; count: number; /** How much the size varies. */ spread?: number; flatShading?: boolean; /** Only tall pieces cast shadows. */ tall?: boolean }
 
 /** Scatters the debris over the arena: always in the same places. */
 export function createDebris(size: number, cleansing: Cleansing, environment: Texture): InstancedMesh[] {
-  const kinds: [BufferGeometry, number][] = [[femur(), 220], [skull(), 70], [stones(), 260], [sword(), 45], [shield(), 30], [rib(), 140]];
-  const random = (k: number) => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-  const meshes: InstancedMesh[] = [];
-  const m = new Matrix4(), q = new Quaternion(), p = new Vector3(), e = new Vector3(), axis = new Vector3();
+  const kinds: Kind[] = [
+    { geometry: femur(), count: 220 }, { geometry: skull(), count: 70, tall: true }, { geometry: stones(), count: 260, tall: true, spread: 2, flatShading: true },
+    { geometry: sword(), count: 45 }, { geometry: shield(), count: 30 }, { geometry: rib(), count: 140 },
+  ];
   let k = 0;
-  kinds.forEach(([geometry, count], t) => {
-    const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: t === 2, envMap: environment, envMapIntensity: 0.5 });
-    material.onBeforeCompile = (s) => {
-      s.uniforms["uFrom"] = cleansing.uFrom; s.uniforms["uTo"] = cleansing.uTo; s.uniforms["uWave"] = cleansing.uWave;
-      s.vertexShader = SHADER_HEADER + s.vertexShader.replace("#include <worldpos_vertex>", `#include <worldpos_vertex>
-        vWorld = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;`);
-      s.fragmentShader = SHADER_HEADER + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
-        // Same math as the floor: how clean this spot already is.
-        float d_ = length(vWorld.xz - uWave.xy);
-        float clean_ = mix(uFrom, uTo, 1. - smoothstep(uWave.z - 1.5, uWave.z, d_));
-        // Blood on top, thicker on the lower parts, gone as the arena is cleansed.
-        float blood_ = clamp(smoothstep(.55, .8, noise(vWorld.xz * 19. + vWorld.y * 13.) * .6 + noise(vWorld.xz * 47.) * .4) * .6 + (1. - smoothstep(0., .1, vWorld.y)) * .7, 0., 1.);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.06, .002, .004), blood_ * (1. - clean_) * .9);`);
-    };
-    material.customProgramCacheKey = () => "debris";
-    const mesh = new InstancedMesh(geometry, material, count);
-    for (let i = 0; i < count; i++, k++) {
-      // They gather in piles around random points, with some loose ones.
-      const pile = Math.floor(random(k) * 40), loose = random(k + 0.5) < 0.35;
-      // The first pile sits near the center, where the run starts.
-      const cx = pile === 0 ? 3 : (random(pile + 1000) - 0.5) * (size - 6), cz = pile === 0 ? -2.5 : (random(pile + 2000) - 0.5) * (size - 6);
-      const r = loose ? random(k + 3) * size * 0.5 : random(k + 3) * 2.2, a = random(k + 4) * Math.PI * 2;
-      const x = loose ? (random(k + 5) - 0.5) * (size - 4) : cx + Math.cos(a) * r, z = loose ? (random(k + 6) - 0.5) * (size - 4) : cz + Math.sin(a) * r;
-      axis.set(random(k + 7) - 0.5, 4, random(k + 8) - 0.5).normalize();
-      q.setFromAxisAngle(new Vector3(0, 1, 0), random(k + 9) * Math.PI * 2).premultiply(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), axis));
-      const s = 0.8 + random(k + 10) * 0.5 * (t === 2 ? 2 : 1);
-      mesh.setMatrixAt(i, m.compose(p.set(x, 0, z), q, e.set(s, s, s)));
-    }
+  return kinds.map(({ geometry, count, spread = 1, flatShading = false, tall = false }) => {
+    const mesh = new InstancedMesh(geometry, createMaterial(cleansing, environment, flatShading), count);
+    for (let i = 0; i < count; i++, k++) mesh.setMatrixAt(i, placeAt(k, size, spread));
     mesh.receiveShadow = true;
-    // Only tall pieces cast shadows: skulls and stones.
-    mesh.castShadow = t === 1 || t === 2;
-    meshes.push(mesh);
+    mesh.castShadow = tall;
+    return mesh;
   });
-  return meshes;
 }

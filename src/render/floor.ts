@@ -1,21 +1,19 @@
 import { Mesh, MeshStandardMaterial, PlaneGeometry, type Texture, Vector3, type WebGLRenderer } from "three";
+import { bindUniforms, type Cleansing, CLEANSING_GLSL, NOISE_GLSL } from "./cleansing-shader";
 import { bakeFloor, FLOOR_TILE } from "./floor-texture";
 
 /*
  * The arena floor, with the Storm receding. The stone comes ready from floor-texture.ts; only the colors
  * of the Storm and of the ruin, the large stains, the puddles and the cleansing wave are added here.
  */
-const FLOOR_HEADER = `
-uniform float uTime, uFrom, uTo; uniform vec3 uWave; uniform sampler2D uSurface, uRelief;
+const FLOOR_HEADER = `${CLEANSING_GLSL}${NOISE_GLSL}
+uniform sampler2D uSurface, uRelief;
 varying vec2 vFloor;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { return noise(p) * .53 + noise(p * 2.03 + 7.1) * .27 + .07; }
 `;
 const FLOOR_COLOR = `
   float waveDistance_ = length(vFloor - uWave.xy);
-  float clean_ = mix(uFrom, uTo, 1. - smoothstep(uWave.z - 1.5, uWave.z, waveDistance_));
+  float clean_ = cleanAt(vFloor);
   float front_ = (1. - smoothstep(0., 1.2, abs(waveDistance_ - uWave.z))) * step(.001, uWave.z) * step(uWave.z, 200.);
   vec4 surface_ = texture2D(uSurface, vFloor / ${FLOOR_TILE}.), relief_ = texture2D(uRelief, vFloor / ${FLOOR_TILE}.);
   // Large stains: where the Storm took over, where the stone sank into dirt.
@@ -40,17 +38,6 @@ const FLOOR_COLOR = `
 `;
 
 /**
- * The values that change the scenery: time, how clean it is (before and after the wave) and the wave (x, z
- * and radius).
- */
-export interface Cleansing {
-  uTime: { value: number };
-  uFrom: { value: number };
-  uTo: { value: number };
-  uWave: { value: Vector3 };
-}
-
-/**
  * The slab floor in a single piece, as large as the arena. "lights" is where the torches light the floor;
  * "resolution", the sharpness of the floor texture.
  */
@@ -62,12 +49,7 @@ export function createFloor(size: number, environment: Texture, lights: { x: num
   const material = new MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, envMap: environment, envMapIntensity: 1 });
   const cleansing: Cleansing = { uTime: { value: 0 }, uFrom: { value: 0 }, uTo: { value: 0 }, uWave: { value: new Vector3() } };
   material.onBeforeCompile = (s) => {
-    s.uniforms["uTime"] = cleansing.uTime;
-    s.uniforms["uFrom"] = cleansing.uFrom;
-    s.uniforms["uTo"] = cleansing.uTo;
-    s.uniforms["uWave"] = cleansing.uWave;
-    s.uniforms["uSurface"] = { value: surface };
-    s.uniforms["uRelief"] = { value: relief };
+    bindUniforms(s, { ...cleansing, uSurface: { value: surface }, uRelief: { value: relief } });
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vFloor;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFloor = (modelMatrix * vec4(position, 1.)).xz;");
