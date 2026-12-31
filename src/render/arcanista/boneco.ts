@@ -211,7 +211,9 @@ export function montarBoneco(ambiente: T.Texture) {
   const saia = pano(48, 9, (u, v, p) => {
     const a = 0.42 + u * (Math.PI * 2 - 0.84), tras = (1 - Math.cos(a)) / 2, prega = Math.sin(u * 58) * 0.055 * v;
     const r = (0.125 + 0.17 * v ** 0.8) * (1 + prega) + Math.sin(t * 3 + u * 9 + passo) * (0.012 + 0.02 * anda) * v;
-    p.set(Math.sin(a) * r + ladoV * v * 0.09, 0.05 - v * (0.36 + 0.15 * tras), Math.cos(a) * r * 0.92 - v * v * (0.05 * capaV + 0.035 * Math.sin(passo * 2 - v * 2.5) * anda + 0.16 * voo) + empurra(Math.sin(a)) * v * (Math.cos(a) > 0 ? 0.24 : 0.1));
+    p.set(Math.sin(a) * r + ladoV * v * 0.09, 0.05 - v * (0.36 + 0.15 * tras), Math.cos(a) * r * 0.92 - v * v * (0.05 * capaV + 0.035 * Math.sin(passo * 2 - v * 2.5) * anda + 0.1 * voo) + empurra(Math.sin(a)) * v * (Math.cos(a) > 0 ? 0.24 : 0.1));
+    // Sentada no cajado, a frente da saia acompanha as coxas.
+    const colo = voo * Math.max(0, Math.cos(a) + 0.35) * v; p.z += colo * 0.3; p.y += colo * 0.26;
   }, () => 0.03 - corpo.position.y - 0.4 * voo);
   const saiaMalha = peca(saia.g, saiaM); saiaMalha.frustumCulled = false; corpo.add(saiaMalha);
 
@@ -222,7 +224,7 @@ export function montarBoneco(ambiente: T.Texture) {
     const r = 0.155 + 0.05 * suave(0, 0.12, v) + 0.24 * v + 0.05 * v * Math.sin(w * 11 + Math.sin(w * 4)) + 0.03 * v * Math.sin(t * 2.2 - v * 4 + w * 3);
     // A onda nasce nos ombros e viaja até a barra; o voo vem da mola, então a capa sobe e cai com atraso.
     const onda = (Math.sin(passo * 2 - v * 5) * 0.045 + Math.sin(passo - v * 3.5 + w * 2.5) * 0.055) * v * anda, lado = Math.sin(passo - v * 4) * 0.07 * v * anda;
-    p.set(Math.sin(a) * r * (1 + 0.12 * anda * v) + ladoV * solta * 0.42 + lado, 0.375 - 0.03 * Math.abs(w) - v * 0.94 + solta * 0.3 * Math.max(0, capaV) + onda, Math.cos(a) * r * 0.9 - solta * (0.06 + 0.4 * capaV + 0.12 * sopro));
+    p.set(Math.sin(a) * r * (1 + (0.12 * anda + 0.1 * voo) * v) + ladoV * solta * 0.42 + lado, 0.375 - 0.03 * Math.abs(w) - v * 0.94 + solta * 0.3 * Math.max(0, capaV) + onda, Math.cos(a) * r * 0.9 - solta * (0.06 + 0.4 * capaV + 0.12 * sopro));
   }, () => 0.03 - corpo.position.y - 0.4 * voo);
   const capaMalha = peca(capa.g, capaM); capaMalha.frustumCulled = false; tronco.add(capaMalha);
 
@@ -359,20 +361,31 @@ export function montarBoneco(ambiente: T.Texture) {
   const estado = { andando: false, mirando: false, conjura: -1, dano: -1, queda: -1, rapidez: 6, voando: false };
   let ergue = 0;
 
-  /** O voo: corpo comprido e inclinado, peito aberto, uma perna esticada e a outra dobrada, um braço solto para trás. */
+  /** O voo: sentada de lado no cajado, como numa vassoura, pernas dobradas juntas e o rosto virado para a frente. */
   function voar(): void {
-    const v = voo, boia = Math.sin(t * 2.1), nada = Math.sin(t * 2.1 - 0.9), inclina = 0.62 * v, alto = 0.3 * v + 0.035 * boia * v;
-    todo.rotation.set(inclina, 0, vira * 0.38 * v);
-    todo.position.set(0, 0.6, 0).applyEuler(todo.rotation).multiplyScalar(-1); todo.position.y += 0.6 + alto;
+    const v = voo, onda = (atraso: number) => Math.sin(t * 1.8 - atraso * 0.7);
+    todo.rotation.set((0.05 + 0.04 * Math.sin(t * 1.8 - 0.9)) * v, 1.1 * v, (vira * 0.3 + 0.05 * Math.sin(t * 0.9)) * v);
+    todo.position.set(0, 0.6, 0).applyEuler(todo.rotation).multiplyScalar(-1); todo.position.y += 0.6 + (0.3 + 0.055 * onda(0)) * v;
+    cajado.position.copy(NA_MAO);
     if (v < 0.001) return;
     const mais = (g: T.Object3D, x: number, y = 0, z = 0) => { g.rotation.x += x * v; g.rotation.y += y * v; g.rotation.z += z * v; };
-    for (const { coxa, canela, pe, lado } of pernas) {
-      if (lado > 0) { mais(coxa, 0.42 + 0.05 * nada, 0, -0.02); mais(canela, 0.08 - 0.05 * nada); mais(pe, 0.75); }
-      else { mais(coxa, -0.22 - 0.05 * nada, 0, 0.03); mais(canela, 0.72 + 0.1 * nada); mais(pe, 0.7); }
-    }
-    mais(cintura, -0.2 + 0.03 * nada, 0.1); mais(pescoco, -0.3 - 0.03 * nada, -0.08);
-    mais(bracoE, 0.55 + 0.06 * nada, 0, 0.42 + 0.07 * boia); mais(cotoveloE, 0.12);
-    mais(bracoD, -0.35, 0, -0.18); cajado.rotation.x += (0.35 - inclina * 0.4) * v;
+    for (const { coxa, canela, pe, lado } of pernas) { mais(coxa, lado > 0 ? -1.38 : -1.28, 0.06 * lado, -0.05 * lado); mais(canela, lado > 0 ? 0.98 + 0.12 * onda(1) : 1.2 + 0.12 * onda(2)); mais(pe, 0.75); }
+    mais(cintura, 0.02, -0.4, 0.2 + 0.04 * onda(0.5)); mais(pescoco, 0.02, -0.52, -0.1);
+    mais(bracoE, 0.3, 0, 0.42 + 0.1 * onda(0)); mais(cotoveloE, 0.1);
+  }
+
+  const NA_MAO = V(0, -0.16, 0), UM = V(1, 1, 1), BAIXO = V(0, -1, 0), DEITADO = new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2 - 0.3, 0, 0));
+  const noChao = new T.Matrix4(), paraMao = new T.Matrix4(), lugar = V(0, 0, 0), tamanho = V(1, 1, 1), giroU = new T.Quaternion();
+  /** Põe o cajado deitado debaixo dela, com o cristal para a frente, e a mão direita segurando nele. */
+  function montarNoCajado(): void {
+    const v = Math.min(1, voo); todo.updateMatrix();
+    lugar.set(0, corpo.position.y - 0.055, 0.03).applyMatrix4(todo.matrix); lugar.z -= 0.02; noChao.compose(lugar, DEITADO, UM);
+    raiz.updateMatrixWorld(true);
+    // O braço inteiro aponta para o cajado, logo à frente do quadril.
+    lugar.set(0.012, 0.23, 0).applyMatrix4(noChao); tronco.worldToLocal(raiz.localToWorld(lugar)).sub(bracoD.position).normalize();
+    bracoD.quaternion.slerp(giroU.setFromUnitVectors(BAIXO, lugar), v); cotoveloD.rotation.x *= 1 - v; raiz.updateMatrixWorld(true);
+    paraMao.copy(cotoveloD.matrixWorld).invert().multiply(raiz.matrixWorld).multiply(noChao).decompose(lugar, giroU, tamanho);
+    cajado.position.lerpVectors(NA_MAO, lugar, v); cajado.quaternion.slerp(giroU, v);
   }
 
   /** Avança a animação. */
@@ -381,7 +394,7 @@ export function montarBoneco(ambiente: T.Texture) {
     // Rápida demais para andar com graça, ela voa: as pernas param de dar passos e o corpo desliza.
     voo = Math.max(0, molaVoo(estado.voando && estado.queda < 0 ? 1 : 0, dt)); pisa = anda * Math.max(0, 1 - voo);
     // A passada acompanha a rapidez dela, para o pé apoiado não patinar no chão.
-    passo += dt * T.MathUtils.lerp(T.MathUtils.clamp(estado.rapidez * 1.7, 6, 18) * anda, 4.2, Math.min(1, voo));
+    passo += dt * T.MathUtils.lerp(T.MathUtils.clamp(estado.rapidez * 1.7, 6, 18) * anda, 3, Math.min(1, voo));
     // O quanto ela virou neste quadro: a capa, o cabelo e o chapéu ficam para trás e depois alcançam.
     const giro = raiz.rotation.y, virou = Math.atan2(Math.sin(giro - giroAntes), Math.cos(giro - giroAntes)) / Math.max(dt, 0.001); giroAntes = giro;
     vira += (T.MathUtils.clamp(-virou * 0.15, -1, 1) - vira) * Math.min(1, dt * 7);
@@ -399,7 +412,7 @@ export function montarBoneco(ambiente: T.Texture) {
     }
     // O quadril apoia no pé mais baixo; a troca de um pé para o outro é gradual.
     const quadril = Math.log(soma) / 28 - 0.012 + 0.04 * pisa * s * s, meio = Math.sin(passo * 2 - 0.9), lento = Math.sin(t * 0.8) * (1 - anda);
-    corre = Math.max(0, anda - 0.02); capaV = molaCapa(corre * (0.85 + 0.35 * voo), dt); cabeloV = molaCabelo(corre * (0.8 + 0.25 * voo) + meio * 0.09 * pisa, dt); ladoV = molaLado(vira + s * 0.2 * pisa + lento * 0.08, dt);
+    corre = Math.max(0, anda - 0.02); capaV = molaCapa(corre * (0.85 - 0.15 * voo), dt); cabeloV = molaCabelo(corre * (0.8 - 0.1 * voo) + meio * 0.09 * pisa, dt); ladoV = molaLado(vira + s * 0.2 * pisa + lento * 0.08, dt);
     for (const { coxa, lado } of pernas) coxa.position.set(0.06 * lado - 0.03 * s * pisa + lento * 0.012, quadril - 0.012 * s * lado * pisa, -0.02 * s * lado * pisa);
     // Quadril: balança de lado e acompanha a perna que avança.
     corpo.position.set(-0.03 * s * pisa + lento * 0.012, quadril + respira * 0.003, 0);
@@ -439,10 +452,12 @@ export function montarBoneco(ambiente: T.Texture) {
       if (c >= 1) { estado.conjura = -1; runas.material.opacity = 0; }
     }
     sopro += (tranco - sopro) * Math.min(1, dt * 14);
-    if (ergue > 0.001) {
-      bracoD.rotation.x = T.MathUtils.lerp(bracoD.rotation.x, -1.35 - 0.45 * voo + tranco * 0.18, ergue); bracoD.rotation.z = -0.5 + 0.2 * ergue; cotoveloD.rotation.x *= 1 - ergue;
-      cajado.rotation.x = -bracoD.rotation.x - cotoveloD.rotation.x + 0.1 + (0.62 - 0.35 * voo) * ergue - tranco * 0.25; cajado.rotation.z = -bracoD.rotation.z + 0.1;
-      bracoE.rotation.z += 0.45 * ergue * (1 - anda * 0.6) * (1 - voo * 0.7); corpo.rotation.x -= 0.05 * ergue + 0.05 * tranco;
+    // Sentada no cajado, ela não o ergue: atira de onde está.
+    const aponta = ergue * Math.max(0, 1 - voo);
+    if (aponta > 0.001) {
+      bracoD.rotation.x = T.MathUtils.lerp(bracoD.rotation.x, -1.35 + tranco * 0.18, aponta); bracoD.rotation.z = -0.5 + 0.2 * aponta; cotoveloD.rotation.x *= 1 - aponta;
+      cajado.rotation.x = -bracoD.rotation.x - cotoveloD.rotation.x + 0.1 + 0.62 * aponta - tranco * 0.25; cajado.rotation.z = -bracoD.rotation.z + 0.1;
+      bracoE.rotation.z += 0.45 * aponta * (1 - anda * 0.6); corpo.rotation.x -= 0.05 * aponta + 0.05 * tranco;
     }
     aura.scale.setScalar(0.42 + estouro * 0.5 + Math.sin(t * 4) * 0.03); cristalM.emissiveIntensity = 1.5 + estouro * 2.5;
 
@@ -465,6 +480,7 @@ export function montarBoneco(ambiente: T.Texture) {
       bracoD.rotation.set(-0.3 * k, 0, -0.5 - 0.6 * k); cajado.rotation.set(0.3 * k, 0, 0.62 + 1.1 * k); bracoE.rotation.set(-0.3 * k, 0, 0.42 + 0.5 * k);
       livro.position.set(0.45, 0.95 - 0.87 * k, 0.15); livro.rotation.set((-Math.PI / 2) * k - 0.85 * (1 - k), -0.25, 0); tontura.rotation.y = t * 4;
     }
+    if (voo > 0.001) montarNoCajado();
     medir(); cone.mover(); saia.mover(); capa.mover(); const fim = linha[24]; if (fim) pingente.position.copy(fim.c); pingente.rotation.x = -chapeu.rotation.x - pescoco.rotation.x;
   }
   return { raiz, estado, animar, luz, rostos: Object.values(rostos) };
