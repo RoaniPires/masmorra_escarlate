@@ -134,3 +134,20 @@ test("sem a pá, o escaravelho fere ao encostar e não empurra", () => {
   expect(vida.resta).toBe(4);
   expect(empurrao.x).toBe(0);
 });
+
+test("o monstro paralisado ou congelado não fere ao encostar", () => {
+  const { mundo, vida, passar } = preparar(0.9);
+  for (const inimigo of [...mundo.with("persegue")]) mundo.addComponent(inimigo, "paralisado", { resta: 1 });
+  passar(0.1);
+  expect(vida.resta).toBe(5);
+});
+
+test("o chefe paralisado continua ferindo quem encosta", () => {
+  const { mundo, vida, passar } = preparar(0.9);
+  for (const inimigo of [...mundo.with("persegue")]) {
+    mundo.addComponent(inimigo, "chefe", { total: 9 });
+    mundo.addComponent(inimigo, "paralisado", { resta: 1 });
+  }
+  passar(0.1);
+  expect(vida.resta).toBe(4);
+});

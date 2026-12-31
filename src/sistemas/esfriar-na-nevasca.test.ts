@@ -32,7 +32,7 @@ test("quem fica dentro da nevasca vai ficando mais lento", () => {
   expect(alvo.paralisado).toBeUndefined();
 });
 
-test("depois de 2 s seguidos dentro, congela e para de vez", () => {
+test("depois do tempo seguido dentro, congela e para de vez", () => {
   const { alvo, passar } = nevasca({});
   passar(PULSO.ateCongelar);
   expect(alvo.paralisado).toBeDefined();
@@ -58,10 +58,10 @@ test("fora da nevasca, descongela devagar e volta a andar", () => {
   expect(alvo.velocidade.x).toBe(-2);
 });
 
-test("a nevasca tira 1 de vida por segundo de quem está dentro", () => {
+test("a nevasca tira 1,5 de vida por segundo de quem está dentro", () => {
   const { alvo, passar } = nevasca({});
   passar(2);
-  expect(alvo.vida?.resta).toBe(7);
+  expect(alvo.vida?.resta).toBe(6);
 });
 
 test("quem a nevasca mata some e deixa gema", () => {
@@ -99,9 +99,16 @@ test("com a nevasca maior, alcança mais longe", () => {
   expect(alvo.velocidade.x).toBeGreaterThan(-2);
 });
 
-test("com o frio cortante, congela antes dos 2 s", () => {
+test("com o frio cortante, congela antes do tempo normal", () => {
   const { mundo, alvo, passar } = nevasca({ vida: { resta: 99, protecao: 0 } });
-  for (const { arma } of mundo.with("arma")) arma.ateCongelar = 1;
-  passar(1);
+  for (const { arma } of mundo.with("arma")) arma.ateCongelar = PULSO.ateCongelar - 0.5;
+  passar(PULSO.ateCongelar - 0.5);
   expect(alvo.paralisado).toBeDefined();
+});
+
+test("com o Golpe forte, a nevasca fere mais", () => {
+  const { mundo, alvo, passar } = nevasca({});
+  for (const { arma } of mundo.with("arma")) arma.dano = 2;
+  passar(1);
+  expect(alvo.vida?.resta).toBe(6);
 });
