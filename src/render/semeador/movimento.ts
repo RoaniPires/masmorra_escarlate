@@ -2,33 +2,33 @@ import * as T from "three";
 
 /*
  * Todo o movimento acontece na placa de vídeo.
- * aPeca: número da peça e brilho próprio (os números estão em escultura.ts); aOnda: 0 na raiz do filamento, 1 na ponta.
+ * aPart: número da peça e brilho próprio (os números estão em escultura.ts); aOnda: 0 na raiz do filamento, 1 na ponta.
  * aEstado, um por Semeador: sorte (0 a 1), ataque (0 a 1: até 0,65 enche, depois cospe), morte (0 a 1) e se está andando (0 ou 1).
  * aClarao, um por Semeador: 1 logo depois de levar um tiro.
  */
 const DOBRAR = `
-attribute vec2 aPeca; attribute float aOnda; attribute vec4 aEstado; attribute float aClarao; uniform float uT;
+attribute vec2 aPart; attribute float aOnda; attribute vec4 aEstado; attribute float aClarao; uniform float uTime;
 varying float vBrilho, vMorte, vPeca, vCarga, vClarao; varying vec3 vLocal;
 void girar(inout vec2 a, inout vec2 b, vec2 eixo, float g) { mat2 m = mat2(cos(g), sin(g), -sin(g), cos(g)); a = m * (a - eixo) + eixo; b = m * b; }
 float pulso(float x, float a, float b, float c, float d) { return smoothstep(a, b, x) - smoothstep(c, d, x); }
-void dobrar(inout vec3 p, inout vec3 n) {
-  float id = floor(aPeca.x + .5), t = uT + aEstado.x * 20., atq = aEstado.y, m = aEstado.z, anda = aEstado.w;
+void bend(inout vec3 p, inout vec3 n) {
+  float id = floor(aPart.x + .5), t = uTime + aEstado.x * 20., atq = aEstado.y, m = aEstado.z, anda = aEstado.w;
   vPeca = id; vLocal = p; vMorte = m; vClarao = aClarao;
   // Carga: a bolsa incha devagar. Disparo: espreme de uma vez e a chaminé dá o coice.
   float carga = smoothstep(.0, .62, atq) * (1. - smoothstep(.62, .7, atq));
   float aperta = pulso(atq, .62, .67, .72, 1.);
   vCarga = carga;
-  vBrilho = aPeca.y * (1. + .35 * sin(t * 3. + p.y * 4.)) * (1. + carga * 1.8);
+  vBrilho = aPart.y * (1. + .35 * sin(t * 3. + p.y * 4.)) * (1. + carga * 1.8);
   bool corpo = id < 1.5 || id == 5.;
   if (corpo) {
     float barriga = smoothstep(.55, 1., p.y) * (1. - smoothstep(1.5, 1.9, p.y));
     float respira = .025 * sin(t * 1.9);
-    p.xz *= 1. + respira + barriga * (.24 * carga - .14 * aperta) + barriga * .02 * sin(uT * 40.) * carga;
+    p.xz *= 1. + respira + barriga * (.24 * carga - .14 * aperta) + barriga * .02 * sin(uTime * 40.) * carga;
     p.y += (p.y - 1.2) * (.08 * carga - .05 * aperta);
   }
   if (id == 2. || id == 3.) {
     // Coice: a chaminé afunda e tomba para trás; na carga, treme.
-    vec2 a = p.zy, b = n.zy; girar(a, b, vec2(-.4, 1.84), .22 * aperta - .05 * carga * sin(uT * 30.)); p.zy = a; n.zy = b;
+    vec2 a = p.zy, b = n.zy; girar(a, b, vec2(-.4, 1.84), .22 * aperta - .05 * carga * sin(uTime * 30.)); p.zy = a; n.zy = b;
     p.y -= .08 * aperta;
   }
   if (id == 4.) {
@@ -64,10 +64,10 @@ export interface Relogio { value: number }
 function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string): void {
   m.customProgramCacheKey = () => chave;
   m.onBeforeCompile = (s) => {
-    s.uniforms["uT"] = relogio;
+    s.uniforms["uTime"] = relogio;
     s.vertexShader = DOBRAR + s.vertexShader
-      .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; dobrar(pD, objectNormal);")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (sombra ? "vec3 nD = vec3(0., 1., 0.); dobrar(transformed, nD);" : "transformed = pD;"));
+      .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; bend(pD, objectNormal);")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (sombra ? "vec3 nD = vec3(0., 1., 0.); bend(transformed, nD);" : "transformed = pD;"));
     s.fragmentShader = ACABAMENTO + s.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
       float some_ = clamp((vMorte - .45) / .4, 0., 1.), grao_ = grao3(vLocal * 12.);
       if (grao_ < some_) discard;`);

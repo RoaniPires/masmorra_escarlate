@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { relevo } from "../guardiao/ruido";
+import { relief } from "../noise";
 
 /*
  * O Lorde do Instante: um lekael, senhor de uma área de Tormenta, que domina o tempo.
@@ -14,7 +14,7 @@ import { relevo } from "../guardiao/ruido";
 const { clamp } = T.MathUtils;
 const C = (h: string) => new T.Color(h);
 
-/** aPeca.x: 0 quitina, 1 carne, 2 osso, 3 brilho, 4 vidro, 5 pano, 6 coração. aPeca.y: brilho próprio. */
+/** aPart.x: 0 quitina, 1 carne, 2 osso, 3 brilho, 4 vidro, 5 pano, 6 coração. aPart.y: brilho próprio. */
 const P = { quitina: 0, carne: 1, osso: 2, brilho: 3, vidro: 4, pano: 5, coracao: 6 };
 /** aRegiao: 0 corpo, 1 cauda, 2 foice, 3 mãos, 4 manto, 5 anel, 6 cabeça. aLado: (lado ou anel, 0 a 1 ao longo da peça). */
 const R = { corpo: 0, cauda: 1, foice: 2, maos: 3, manto: 4, anel: 5, cabeca: 6 };
@@ -30,7 +30,7 @@ function tingir(g: T.BufferGeometry, peca: number, regiao: number, tinta: Tinta,
     dados.set([peca, tinta(p, c)], i * 2); c.toArray(cores, i * 3); reg[i] = regiao; lados.set([lado, onda ? onda(p) : 0], i * 2);
   }
   g.setAttribute("color", new T.BufferAttribute(cores, 3));
-  g.setAttribute("aPeca", new T.BufferAttribute(dados, 2));
+  g.setAttribute("aPart", new T.BufferAttribute(dados, 2));
   g.setAttribute("aRegiao", new T.BufferAttribute(reg, 1));
   g.setAttribute("aLado", new T.BufferAttribute(lados, 2));
   return g;
@@ -66,12 +66,12 @@ function membro(pontos: T.Vector3[], raio: (t: number) => number, lados = 10, pa
 }
 
 const quitina: Tinta = (p, c) => {
-  c.lerpColors(C("#120406"), C("#4a1016"), clamp(0.5 + relevo(p.x * 4, p.y * 4, p.z * 4, 3) * 1.6, 0, 1));
-  c.lerp(C("#6a1a1a"), clamp(relevo(p.x * 9 + 4, p.y * 9, p.z * 9, 2) * 2.4 - 0.4, 0, 0.5));
+  c.lerpColors(C("#120406"), C("#4a1016"), clamp(0.5 + relief(p.x * 4, p.y * 4, p.z * 4, 3) * 1.6, 0, 1));
+  c.lerp(C("#6a1a1a"), clamp(relief(p.x * 9 + 4, p.y * 9, p.z * 9, 2) * 2.4 - 0.4, 0, 0.5));
   return 0;
 };
-const osso: Tinta = (p, c) => { c.lerpColors(C("#5a4838"), C("#cdbb98"), clamp(0.5 + relevo(p.x * 10, p.y * 10, p.z * 10, 2) * 1.6, 0, 1)); return 0; };
-const carne: Tinta = (p, c) => { c.lerpColors(C("#2a0408"), C("#8a1420"), clamp(0.5 + relevo(p.x * 7, p.y * 7, p.z * 7, 2) * 1.6, 0, 1)); return 0.12; };
+const osso: Tinta = (p, c) => { c.lerpColors(C("#5a4838"), C("#cdbb98"), clamp(0.5 + relief(p.x * 10, p.y * 10, p.z * 10, 2) * 1.6, 0, 1)); return 0; };
+const carne: Tinta = (p, c) => { c.lerpColors(C("#2a0408"), C("#8a1420"), clamp(0.5 + relief(p.x * 7, p.y * 7, p.z * 7, 2) * 1.6, 0, 1)); return 0.12; };
 
 /** Onde fica o peito, com a ampulheta, e o centro dos anéis. */
 export const PEITO = new T.Vector3(0, 2.75, 0.05);
@@ -81,7 +81,7 @@ function corpo() {
   // O tórax: segmentado como de vespa, com uma janela funda na frente, onde fica a ampulheta.
   lista.push(tingir(bolha(PEITO, new T.Vector3(0.58, 0.82, 0.45), 40, (d) => {
     const janela = d.z > 0.35 && Math.abs(d.y) < 0.55 && Math.abs(d.x) < 0.5 ? 0.45 : 0;
-    return 1 - janela * clamp((d.z - 0.35) * 4, 0, 1) - 0.04 * Math.abs(Math.sin(d.y * 9)) + relevo(d.x * 2, d.y * 2, d.z * 2, 3) * 0.14 + (d.x > 0.3 && d.y > 0.2 ? 0.12 : 0);
+    return 1 - janela * clamp((d.z - 0.35) * 4, 0, 1) - 0.04 * Math.abs(Math.sin(d.y * 9)) + relief(d.x * 2, d.y * 2, d.z * 2, 3) * 0.14 + (d.x > 0.3 && d.y > 0.2 ? 0.12 : 0);
   }), P.quitina, R.corpo, quitina));
   // A ampulheta: dois cones de vidro, ponta com ponta, presos por hastes de osso.
   const vidro: Tinta = (_p, c) => { c.set("#ffffff"); return 0; };
@@ -89,7 +89,7 @@ function corpo() {
   const baixo = new T.ConeGeometry(0.2, 0.42, 24, 6, true).translate(PEITO.x, PEITO.y - 0.21, PEITO.z + 0.22);
   lista.push(tingir(cima, P.vidro, R.corpo, vidro), tingir(baixo, P.vidro, R.corpo, vidro));
   // A ampulheta presa por carne: tendões que saem das bordas e entram no peito.
-  for (const y of [0.44, -0.44]) lista.push(tingir(bolha(new T.Vector3(PEITO.x, PEITO.y + y, PEITO.z + 0.22), new T.Vector3(0.24, 0.06, 0.24), 12, (d) => 1 + relevo(d.x * 5, d.y * 5 + y, d.z * 5, 1) * 0.3), P.carne, R.corpo, carne));
+  for (const y of [0.44, -0.44]) lista.push(tingir(bolha(new T.Vector3(PEITO.x, PEITO.y + y, PEITO.z + 0.22), new T.Vector3(0.24, 0.06, 0.24), 12, (d) => 1 + relief(d.x * 5, d.y * 5 + y, d.z * 5, 1) * 0.3), P.carne, R.corpo, carne));
   for (const a of [0.3, 2.4, 4.4]) for (const y of [0.4, -0.4]) {
     const de = new T.Vector3(PEITO.x + Math.cos(a) * 0.2, PEITO.y + y, PEITO.z + 0.22 + Math.sin(a) * 0.2);
     const ate = new T.Vector3(PEITO.x + Math.cos(a) * 0.42, PEITO.y + y * 1.3, PEITO.z + 0.05 + Math.sin(a) * 0.15);
@@ -103,7 +103,7 @@ function corpo() {
   // Ombreiras de quitina com espinhos.
   for (const s of [-1, 1]) {
     const c = new T.Vector3(s * 0.55, 3.38, -0.02);
-    lista.push(tingir(bolha(c, new T.Vector3(0.36, 0.22, 0.36), 16, (d) => 1 + relevo(d.x * 3 + s, d.y * 3, d.z * 3, 2) * 0.1), P.quitina, R.corpo, quitina));
+    lista.push(tingir(bolha(c, new T.Vector3(0.36, 0.22, 0.36), 16, (d) => 1 + relief(d.x * 3 + s, d.y * 3, d.z * 3, 2) * 0.1), P.quitina, R.corpo, quitina));
     for (let k = 0; k < 3; k++) {
       const espinho = new T.ConeGeometry(0.04, 0.35 - k * 0.07, 6).translate(0, 0.17, 0).rotateZ(-s * (0.5 + k * 0.35)).translate(c.x + s * 0.1 * k, c.y + 0.12, c.z - 0.1 + k * 0.1);
       lista.push(tingir(espinho, P.osso, R.corpo, osso));
@@ -135,7 +135,7 @@ function corpo() {
   }
   const bolhas: [number, number, number, number][] = [[0.42, 3.05, -0.25, 0.11], [0.5, 2.88, -0.12, 0.08], [-0.38, 2.35, -0.3, 0.09], [0.15, 1.6, -0.35, 0.1], [-0.12, 1.25, -0.48, 0.07], [0.62, 3.5, 0.05, 0.07]];
   for (const [x, y, z, r] of bolhas) {
-    lista.push(tingir(bolha(new T.Vector3(x, y, z), new T.Vector3(r, r, r), 10, (d) => 1 + relevo(d.x * 4 + x * 9, d.y * 4, d.z * 4, 1) * 0.25), P.brilho, R.corpo, (p, c) => {
+    lista.push(tingir(bolha(new T.Vector3(x, y, z), new T.Vector3(r, r, r), 10, (d) => 1 + relief(d.x * 4 + x * 9, d.y * 4, d.z * 4, 1) * 0.25), P.brilho, R.corpo, (p, c) => {
       const k = clamp((p.distanceTo(new T.Vector3(0, y, 0)) - Math.hypot(x, z)) / r * 0.7 + 0.3, 0, 1); c.lerpColors(C("#3a0206"), C("#ff3a12"), k); return 0.2 + 0.9 * k;
     }));
   }
@@ -225,8 +225,8 @@ function manto() {
     }
     g.computeVertexNormals();
     lista.push(tingir(g, P.pano, R.manto, (p, c) => {
-      c.lerpColors(C("#140204"), C("#4a0a12"), clamp(0.5 + relevo(p.x * 3, p.y * 3, p.z * 3, 2) * 1.6, 0, 1));
-      const veia = Math.pow(1 - Math.abs(relevo(p.x * 5, p.y * 2, p.z * 5, 1) * 4), 12);
+      c.lerpColors(C("#140204"), C("#4a0a12"), clamp(0.5 + relief(p.x * 3, p.y * 3, p.z * 3, 2) * 1.6, 0, 1));
+      const veia = Math.pow(1 - Math.abs(relief(p.x * 5, p.y * 2, p.z * 5, 1) * 4), 12);
       c.lerp(C("#c0200f"), clamp(veia, 0, 0.35)); return clamp(veia, 0, 1) * 0.18;
     }, k, (p) => clamp((3.35 - p.y) / comp, 0, 1)));
   }
@@ -239,7 +239,7 @@ function manto() {
  */
 function aneis() {
   const lista: T.BufferGeometry[] = [];
-  const pele: Tinta = (p, c) => { c.lerpColors(C("#1a0204"), C("#5a0a12"), clamp(0.5 + relevo(p.x * 9, p.y * 9, p.z * 9, 1), 0, 1)); return 0.25; };
+  const pele: Tinta = (p, c) => { c.lerpColors(C("#1a0204"), C("#5a0a12"), clamp(0.5 + relief(p.x * 9, p.y * 9, p.z * 9, 1), 0, 1)); return 0.25; };
   [1.55, 1.88, 2.2].forEach((raio, k) => {
     const pedacos = 28 + k * 6;
     lista.push(tingir(new T.TorusGeometry(raio, 0.022, 6, 120).translate(PEITO.x, PEITO.y, PEITO.z), P.carne, R.anel, pele, k));
@@ -248,7 +248,7 @@ function aneis() {
       const tg = new T.Vector3(-Math.sin(a), Math.cos(a), 0), fora = c.clone().normalize(), base = c.clone().add(PEITO);
       if (i % 7 === 3) {
         // Um olho, no lugar de uma vértebra, preso num casulo de carne.
-        lista.push(tingir(bolha(base, new T.Vector3(0.13, 0.13, 0.13), 8, (d) => 1 + relevo(d.x * 4 + i, d.y * 4, d.z * 4, 1) * 0.25), P.carne, R.anel, pele, k));
+        lista.push(tingir(bolha(base, new T.Vector3(0.13, 0.13, 0.13), 8, (d) => 1 + relief(d.x * 4 + i, d.y * 4, d.z * 4, 1) * 0.25), P.carne, R.anel, pele, k));
         const olho = base.clone().addScaledVector(new T.Vector3(0, 0, 1), 0.06), olhar = new T.Vector3(fora.x * 0.4, fora.y * 0.4, 1).normalize();
         lista.push(tingir(new T.SphereGeometry(0.09, 14, 10).translate(olho.x, olho.y, olho.z), P.brilho, R.anel, (p, cor) => {
           const f = p.clone().sub(olho).normalize().dot(olhar);
@@ -285,29 +285,29 @@ export function esculpirCoracao() {
   lista.push(tingir(bolha(new T.Vector3(0, 0.55, 0), new T.Vector3(0.85, 0.75, 0.75), 36, (d) => {
     // Dois lobos em cima e a ponta para baixo, de leve, como um coração de verdade, torto.
     const lobos = 0.12 * Math.max(0, d.y) * Math.abs(Math.sin(Math.atan2(d.z, d.x) * 1));
-    return 1 + lobos + relevo(d.x * 3, d.y * 3, d.z * 3, 3) * 0.12 - Math.max(0, -d.y - 0.5) * 0.3;
-  }), P.coracao, R.corpo, (p, c) => { c.lerpColors(C("#140103"), C("#6a0a14"), clamp(0.5 + relevo(p.x * 5, p.y * 5, p.z * 5, 3) * 1.8, 0, 1)); return 0.05; }));
+    return 1 + lobos + relief(d.x * 3, d.y * 3, d.z * 3, 3) * 0.12 - Math.max(0, -d.y - 0.5) * 0.3;
+  }), P.coracao, R.corpo, (p, c) => { c.lerpColors(C("#140103"), C("#6a0a14"), clamp(0.5 + relief(p.x * 5, p.y * 5, p.z * 5, 3) * 1.8, 0, 1)); return 0.05; }));
   // As aortas: tubos grossos saindo de cima, cortados.
   for (const [x, z, inc] of [[-0.25, 0.1, -0.4], [0.2, -0.05, 0.3], [0.05, 0.3, 0.1]] as const) {
     const pontos = [new T.Vector3(x, 1.1, z), new T.Vector3(x + inc * 0.4, 1.55, z), new T.Vector3(x + inc, 1.8, z - 0.15)];
-    lista.push(tingir(membro(pontos, (t) => 0.16 - 0.04 * t, 12, 12), P.coracao, R.corpo, (p, c) => { c.lerpColors(C("#2a0206"), C("#8a1a20"), clamp(0.5 + relevo(p.x * 6, p.y * 6, p.z * 6, 2), 0, 1)); return 0.05; }));
+    lista.push(tingir(membro(pontos, (t) => 0.16 - 0.04 * t, 12, 12), P.coracao, R.corpo, (p, c) => { c.lerpColors(C("#2a0206"), C("#8a1a20"), clamp(0.5 + relief(p.x * 6, p.y * 6, p.z * 6, 2), 0, 1)); return 0.05; }));
   }
   for (let k = 0; k < 5; k++) {
     const a = (k / 5) * Math.PI * 2 + 0.3, longe = 1.4 + (k % 3) * 0.35;
     const pontos = [new T.Vector3(Math.cos(a) * 0.5, 0.75 + (k % 2) * 0.25, Math.sin(a) * 0.45), new T.Vector3(Math.cos(a) * 1.0, 0.35, Math.sin(a) * 0.95), new T.Vector3(Math.cos(a + 0.2) * longe, 0.04, Math.sin(a + 0.2) * longe)];
-    lista.push(tingir(membro(pontos, (t) => 0.2 * (1 - t * 0.6), 10, 18), P.coracao, R.corpo, (p, c) => { c.lerpColors(C("#1a0204"), C("#701018"), clamp(0.5 + relevo(p.x * 6, p.y * 6, p.z * 6, 2), 0, 1)); return 0.3; }));
+    lista.push(tingir(membro(pontos, (t) => 0.2 * (1 - t * 0.6), 10, 18), P.coracao, R.corpo, (p, c) => { c.lerpColors(C("#1a0204"), C("#701018"), clamp(0.5 + relief(p.x * 6, p.y * 6, p.z * 6, 2), 0, 1)); return 0.3; }));
   }
   return mergeGeometries(lista);
 }
 
 const DOBRAR = `
-attribute vec2 aPeca, aLado; attribute float aRegiao; attribute vec4 aEstado; uniform float uT;
+attribute vec2 aPart, aLado; attribute float aRegiao; attribute vec4 aEstado; uniform float uTime;
 varying float vBrilho, vPeca, vMorte, vReg; varying vec3 vLocal; varying vec2 vLado;
 vec3 girarEm(vec3 p, vec3 eixo, float a) { float c = cos(a), s = sin(a); return p * c + cross(eixo, p) * s + eixo * dot(eixo, p) * (1. - c); }
-void dobrar(inout vec3 p, inout vec3 n) {
-  float reg = floor(aRegiao + .5), t = uT + aEstado.x * 20., golpe = aEstado.y, m = aEstado.z, pressa = aEstado.w;
-  vPeca = floor(aPeca.x + .5); vLocal = p; vMorte = m; vReg = reg; vLado = aLado;
-  vBrilho = aPeca.y * (1. + .4 * sin(t * 3.3 + p.y * 2.));
+void bend(inout vec3 p, inout vec3 n) {
+  float reg = floor(aRegiao + .5), t = uTime + aEstado.x * 20., golpe = aEstado.y, m = aEstado.z, pressa = aEstado.w;
+  vPeca = floor(aPart.x + .5); vLocal = p; vMorte = m; vReg = reg; vLado = aLado;
+  vBrilho = aPart.y * (1. + .4 * sin(t * 3.3 + p.y * 2.));
   vec3 peito = vec3(${PEITO.x.toFixed(3)}, ${PEITO.y.toFixed(3)}, ${PEITO.z.toFixed(3)});
   // Os anéis: cada um gira num eixo, como uma esfera armilar; aceleram quando ele usa o tempo.
   if (reg == 5.) {
@@ -350,7 +350,7 @@ void dobrar(inout vec3 p, inout vec3 n) {
 
 const ACABAMENTO = `
 varying float vBrilho, vPeca, vMorte, vReg; varying vec3 vLocal; varying vec2 vLado;
-uniform float uT;
+uniform float uTime;
 float s3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float grao3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(mix(s3(i), s3(i + vec3(1,0,0)), f.x), mix(s3(i + vec3(0,1,0)), s3(i + vec3(1,1,0)), f.x), f.y),
@@ -378,11 +378,11 @@ export interface Relogio { value: number }
 function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string, fantasma: boolean): void {
   m.customProgramCacheKey = () => chave;
   m.onBeforeCompile = (s) => {
-    s.uniforms["uT"] = relogio;
+    s.uniforms["uTime"] = relogio;
     const def = fantasma ? "#define FANTASMA_\n" : "";
     s.vertexShader = def + DOBRAR + s.vertexShader
-      .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; dobrar(pD, objectNormal);")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (sombra ? "vec3 nD = vec3(0., 1., 0.); dobrar(transformed, nD);" : "transformed = pD;"));
+      .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; bend(pD, objectNormal);")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (sombra ? "vec3 nD = vec3(0., 1., 0.); bend(transformed, nD);" : "transformed = pD;"));
     s.fragmentShader = def + ACABAMENTO + s.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
       float pc_ = floor(vPeca + .5);
       float grao_ = grao3(vLocal * 10.);
@@ -418,7 +418,7 @@ function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string, 
         metalnessFactor = pc_ == 4. ? .15 : 0.;`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         totalEmissiveRadiance += vec3(1., .2, .07) * vBrilho;
-        totalEmissiveRadiance += vec3(.9, .08, .04) * fresta_ * (.25 + .2 * sin(uT * 2. + vLocal.y * 5.));
+        totalEmissiveRadiance += vec3(.9, .08, .04) * fresta_ * (.25 + .2 * sin(uTime * 2. + vLocal.y * 5.));
         // Olhos compostos: cada faceta acesa por dentro, com borda escura.
         if (pc_ == 3. && vLado.x > 1.5) {
           vec3 d_ = normalize(vLocal - vec3(sign(vLocal.x) * .2, 3.86, .3));
@@ -428,16 +428,16 @@ function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string, 
         // A areia da ampulheta: escorre de cima para baixo, e o fio no meio.
         if (vidro_ > .5) {
           vec3 a_ = vLocal - vec3(${PEITO.x.toFixed(3)}, ${PEITO.y.toFixed(3)}, ${(PEITO.z + 0.22).toFixed(3)});
-          float nivel_ = fract(uT * .08);
+          float nivel_ = fract(uTime * .08);
           float areia_ = a_.y > 0. ? step(a_.y, .42 * (1. - nivel_)) : step(a_.y, -.42 + .42 * nivel_);
-          float grao_a = .7 + .3 * grao3(vec3(a_.xz * 40., a_.y * 40. + uT * 6.));
+          float grao_a = .7 + .3 * grao3(vec3(a_.xz * 40., a_.y * 40. + uTime * 6.));
           totalEmissiveRadiance += vec3(1., .16, .05) * areia_ * grao_a * 1.4;
           float fres_ = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.);
           totalEmissiveRadiance += vec3(1., .5, .4) * fres_ * .25;
         }
         // O coração bate: as veias acendem a cada batida.
         if (pc_ == 6.) {
-          float bate_ = pow(max(0., sin(uT * 5.)), 10.) + .6 * pow(max(0., sin(uT * 5. - .9)), 10.);
+          float bate_ = pow(max(0., sin(uTime * 5.)), 10.) + .6 * pow(max(0., sin(uTime * 5. - .9)), 10.);
           float veia_ = pow(1. - abs(grao3(vLocal * 3.5) * 2. - 1.), 14.);
           totalEmissiveRadiance += vec3(1., .12, .04) * (veia_ * (.15 + 1.4 * bate_) + .08 * bate_);
         }

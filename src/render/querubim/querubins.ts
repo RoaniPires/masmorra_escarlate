@@ -1,4 +1,4 @@
-import { congelar, haNevasca } from "../gelo-shader";
+import { chill, hasBlizzard } from "../ice-shader";
 import { InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, type Scene, Vector3 } from "three";
 import type { ReadonlyWorld } from "../../mundo/world";
 import { esculpirQuerubim } from "./escultura";
@@ -18,8 +18,8 @@ const DESCANSO = 0.3;
 const VIRADA = 10;
 
 interface Querubim {
-  gelo?: number;
-  pausa?: number;
+  ice?: number;
+  frozenAt?: number;
   x: number;
   z: number;
   giro: number;
@@ -44,11 +44,11 @@ export function criarQuerubins(cena: Scene): (world: ReadonlyWorld, dt: number) 
   const { corpo, asas } = esculpirQuerubim();
   const estado = new InstancedBufferAttribute(new Float32Array(MAXIMO * 4), 4);
   const clarao = new InstancedBufferAttribute(new Float32Array(MAXIMO), 1);
-  const gelo = new InstancedBufferAttribute(new Float32Array(MAXIMO * 2), 2);
+  const ice = new InstancedBufferAttribute(new Float32Array(MAXIMO * 2), 2);
   for (const forma of [corpo, asas]) {
     forma.setAttribute("aEstado", estado);
     forma.setAttribute("aClarao", clarao);
-    forma.setAttribute("aGelo", gelo);
+    forma.setAttribute("aIce", ice);
   }
   const malhaDoCorpo = new InstancedMesh(corpo, materiais.corpo, MAXIMO);
   const malhaDasAsas = new InstancedMesh(asas, materiais.asas, MAXIMO);
@@ -76,7 +76,7 @@ export function criarQuerubins(cena: Scene): (world: ReadonlyWorld, dt: number) 
     malhaDasAsas.setMatrixAt(i, matriz);
     estado.setXYZW(i, q.sorte, Math.min(1, q.mergulho / MERGULHO), q.morte, 0);
     clarao.setX(i, q.clarao > 0 ? 1 : 0);
-    gelo.setXY(i, q.gelo ?? 0, q.pausa ?? 0);
+    ice.setXY(i, q.ice ?? 0, q.frozenAt ?? 0);
   }
 
   return (world, dt) => {
@@ -85,7 +85,7 @@ export function criarQuerubins(cena: Scene): (world: ReadonlyWorld, dt: number) 
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
-    const gela = haNevasca(world);
+    const gela = hasBlizzard(world);
     for (const entidade of world.with("position", "health", "appearance")) {
       if (entidade.appearance !== "runner" || i >= MAXIMO) continue;
       sumidos.delete(entidade);
@@ -101,7 +101,7 @@ export function criarQuerubins(cena: Scene): (world: ReadonlyWorld, dt: number) 
       mergulhar(q, longe < PERTO, dt);
       q.clarao = health.remaining < q.vida ? CLARAO : Math.max(0, q.clarao - dt);
       q.vida = health.remaining;
-      congelar(q, gela ? (entidade.cold?.level ?? 0) : 0, relogio.value, dt);
+      chill(q, gela ? (entidade.cold?.level ?? 0) : 0, relogio.value, dt);
       pintar(i, q);
       i += 1;
     }
@@ -128,7 +128,7 @@ export function criarQuerubins(cena: Scene): (world: ReadonlyWorld, dt: number) 
     malhaDasAsas.instanceMatrix.needsUpdate = true;
     estado.needsUpdate = true;
     clarao.needsUpdate = true;
-    gelo.needsUpdate = true;
+    ice.needsUpdate = true;
   };
 }
 

@@ -19,7 +19,7 @@ void main() {
 }`;
 
 const FRAG = `
-uniform float uT; varying vec2 vUv; varying vec2 vTufo;
+uniform float uTime; varying vec2 vUv; varying vec2 vTufo;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
@@ -27,7 +27,7 @@ float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a *
 void main() {
   vec2 p = vUv * 2. - 1.; float semente = vTufo.y * 37.;
   // Um tufo de fumaça: redondo por dentro, com a borda em couve-flor que se mexe devagar.
-  float d = fbm(p * 2.2 + semente + vec2(uT * .12, -uT * .08));
+  float d = fbm(p * 2.2 + semente + vec2(uTime * .12, -uTime * .08));
   float r = length(p) + (d - .5) * .7;
   float tufo = 1. - smoothstep(.35, 1., r);
   if (tufo <= .01) discard;
@@ -44,7 +44,7 @@ const sorte = (a: number, b: number) => a + Math.random() * (b - a);
 export function criarNuvens(cena: T.Scene, quantas: number, relogio: { value: number }) {
   const total = quantas * TUFOS, dados = new T.InstancedBufferAttribute(new Float32Array(total * 2), 2);
   const g = new T.PlaneGeometry(1, 1); g.setAttribute("aTufo", dados);
-  const malha = new T.InstancedMesh(g, new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, uniforms: { uT: relogio } }), total);
+  const malha = new T.InstancedMesh(g, new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, uniforms: { uTime: relogio } }), total);
   malha.frustumCulled = false; malha.renderOrder = 2; malha.count = 0; cena.add(malha);
 
   const nuvens: Nuvem[] = [];

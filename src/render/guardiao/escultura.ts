@@ -3,7 +3,7 @@ import {
   SphereGeometry, TorusGeometry, TubeGeometry, Vector3,
 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { criarSorteio, relevo, ruido } from "./ruido";
+import { createRandom, relief, noise } from "../noise";
 import { anotar, QUANTOS } from "./tentaculos";
 
 const { smoothstep: suave, clamp } = MathUtils;
@@ -60,10 +60,10 @@ export function esculpirPalpebra(lado: 1 | -1): BufferGeometry {
     d.fromBufferAttribute(pontos, i).normalize();
     const y = d.y * lado;
     const frente = suave(d.z, 0.1, 0.9);
-    const massa = relevo(d.x * 2.4, y * 2.4, d.z * 2.4);
+    const massa = relief(d.x * 2.4, y * 2.4, d.z * 2.4);
     const faixa = frente * suave(d.y, 0.03, 0.2) * (1 - suave(d.y, 0.5, 0.95));
-    const ruga = Math.sin(d.y * 34 + relevo(d.x * 3, y * 3, d.z * 3) * 7) * faixa;
-    const verruga = Math.max(0, ruido(d.x * 8, y * 8, d.z * 8) - 0.28) * (1 - frente * 0.7);
+    const ruga = Math.sin(d.y * 34 + relief(d.x * 3, y * 3, d.z * 3) * 7) * faixa;
+    const verruga = Math.max(0, noise(d.x * 8, y * 8, d.z * 8) - 0.28) * (1 - frente * 0.7);
     const beirada = Math.exp(-((d.y / 0.07) ** 2)) * 0.1;
     altos.push(massa * 1.3 + ruga * 0.35 + verruga * 1.5);
     const raio = 1.12 + massa * 0.18 + ruga * 0.024 + verruga * 0.45 + beirada;
@@ -98,7 +98,7 @@ function esculpirTubo(curva: Curve<Vector3>, { partes, lados, raio, grossura, co
   const anel = lados + 1;
   const irregular = (i: number): number => {
     const volta = ((i % anel) / lados) * Math.PI * 2;
-    return relevo(Math.cos(volta) * 1.5 + centro.x * 3, centro.y * 5, Math.sin(volta) * 1.5 + centro.z * 3, 3);
+    return relief(Math.cos(volta) * 1.5 + centro.x * 3, centro.y * 5, Math.sin(volta) * 1.5 + centro.z * 3, 3);
   };
   const altos: number[] = [];
   for (let i = 0; i < pontos.count; i++) {
@@ -156,7 +156,7 @@ export function esculpirCilios(lado: 1 | -1): BufferGeometry {
 
 /** Dez tentáculos que descem e se abrem pelo chão, com ventosas. */
 export function esculpirTentaculos(): BufferGeometry {
-  const random = criarSorteio(7);
+  const random = createRandom(7);
   const pecas: BufferGeometry[] = [];
   for (let i = 0; i < QUANTOS; i++) {
     const volta = (i / QUANTOS) * Math.PI * 2 + 0.2;

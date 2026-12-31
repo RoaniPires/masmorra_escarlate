@@ -1,6 +1,6 @@
 import { BufferAttribute, type BufferGeometry, Color, ConeGeometry, MathUtils, PlaneGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { relevo, ruido } from "../guardiao/ruido";
+import { relief, noise } from "../noise";
 
 const { clamp, smoothstep: suave } = MathUtils;
 
@@ -36,7 +36,7 @@ function tingir(forma: BufferGeometry, peca: number, tinta: Tinta): BufferGeomet
     dados.set([peca, brilho], i * 2);
   }
   forma.setAttribute("color", new BufferAttribute(cores, 3));
-  forma.setAttribute("aPeca", new BufferAttribute(dados, 2));
+  forma.setAttribute("aPart", new BufferAttribute(dados, 2));
   forma.deleteAttribute("uv");
   return forma;
 }
@@ -61,13 +61,13 @@ function relevoDoRosto(d: Vector3): Relevo {
   const boca = 0.045 * morro(d.x, 0.11) * morro(d.y + 0.315, 0.028) - 0.02 * morro(d.x, 0.02) * morro(d.y + 0.27, 0.035) + 0.045 * morro(d.x, 0.1) * morro(d.y + 0.44, 0.03) - 0.025 * morro(d.x, 0.13) * morro(d.y + 0.5, 0.025);
   const rosto = (0.15 * morro(ax - 0.4, 0.19) * morro(d.y + 0.21, 0.16) + nariz + olhos + boca + 0.09 * morro(d.x, 0.17) * morro(d.y + 0.64, 0.11)) * frente;
   const sulco = -0.06 * morro(racha(d), 0.028) * suave(d.z, -0.3, 0.2);
-  return { cabelo, olho, alto: rosto + sulco + 0.035 * cabelo + relevo(d.x * 5, d.y * 5, d.z * 5, 2) * 0.012 };
+  return { cabelo, olho, alto: rosto + sulco + 0.035 * cabelo + relief(d.x * 5, d.y * 5, d.z * 5, 2) * 0.012 };
 }
 
 function pintarPedra(d: Vector3, cor: Color, { alto, cabelo, olho }: Relevo): number {
-  cor.lerpColors(PEDRA_ESCURA, PEDRA_CLARA, clamp(0.72 + alto * 3 + relevo(d.x * 7, d.y * 7, d.z * 7, 3) * 0.5 - cabelo * 0.15 - olho * 0.3, 0, 1));
+  cor.lerpColors(PEDRA_ESCURA, PEDRA_CLARA, clamp(0.72 + alto * 3 + relief(d.x * 7, d.y * 7, d.z * 7, 3) * 0.5 - cabelo * 0.15 - olho * 0.3, 0, 1));
   cor.lerp(new Color("#2a1614"), clamp(olho * 0.9, 0, 0.85));
-  const veia = (1 - Math.abs(ruido(d.x * 6, d.y * 6, d.z * 6))) ** 18 * morro(racha(d), 0.12);
+  const veia = (1 - Math.abs(noise(d.x * 6, d.y * 6, d.z * 6))) ** 18 * morro(racha(d), 0.12);
   const corte = morro(racha(d), 0.026) * suave(d.z, -0.3, 0.2);
   cor.lerp(new Color("#5a0710"), clamp(veia * 0.9, 0, 1)).lerp(new Color("#3a0608"), clamp(corte * 0.8, 0, 1));
   return veia * 0.3;
@@ -88,13 +88,13 @@ function esculpirCabeca(inicio: number, tamanho: number, peca: number, aneis: nu
     relevos.push(r);
     const raio = RAIO * (1 + r.alto);
     // O pescoço, quebrado onde a cabeça se soltou da estátua.
-    const y = Math.max(-0.235 + relevo(d.x * 9, 0, d.z * 9, 2) * 0.035, d.y * raio);
+    const y = Math.max(-0.235 + relief(d.x * 9, 0, d.z * 9, 2) * 0.035, d.y * raio);
     pontos.setXYZ(i, d.x * raio, y, d.z * raio * 0.96);
   }
   forma.computeVertexNormals();
   return tingir(forma, peca, (p, cor, i) => {
     if (p.y < -0.21) {
-      cor.lerpColors(new Color("#3a0508"), RUBRO, clamp(0.6 + relevo(p.x * 20, 0, p.z * 20, 2) * 2, 0, 1));
+      cor.lerpColors(new Color("#3a0508"), RUBRO, clamp(0.6 + relief(p.x * 20, 0, p.z * 20, 2) * 2, 0, 1));
       return 0.9;
     }
     return pintarPedra(d.copy(p).normalize(), cor, relevos[i] ?? { alto: 0, cabelo: 0, olho: 0 });
@@ -134,7 +134,7 @@ function esculpirCachos(): BufferGeometry[] {
     cacho.translate(lugar.x, lugar.y, lugar.z * 0.96);
     cachos.push(
       tingir(cacho, PECA.cranio, (p, cor) => {
-        cor.lerpColors(PEDRA_ESCURA, PEDRA_CLARA, clamp(0.55 + (p.length() - RAIO * 1.05) * 6 + relevo(p.x * 20, p.y * 20, p.z * 20, 2), 0, 1));
+        cor.lerpColors(PEDRA_ESCURA, PEDRA_CLARA, clamp(0.55 + (p.length() - RAIO * 1.05) * 6 + relief(p.x * 20, p.y * 20, p.z * 20, 2), 0, 1));
         return 0;
       }),
     );

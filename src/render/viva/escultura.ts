@@ -11,7 +11,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const { clamp, smoothstep } = T.MathUtils;
 const C = (h: string) => new T.Color(h);
 
-/** aPeca.x: 0 sino, 1 tentáculo, 2 braço, 3 olho, 4 órgão. aPeca.y: brilho próprio. aOnda: 0 na raiz, 1 na ponta (no sino: 0 no topo, 1 na borda). aLado: fase. */
+/** aPart.x: 0 sino, 1 tentáculo, 2 braço, 3 olho, 4 órgão. aPart.y: brilho próprio. aOnda: 0 na raiz, 1 na ponta (no sino: 0 no topo, 1 na borda). aLado: fase. */
 const P = { sino: 0, tentaculo: 1, braco: 2, olho: 3, orgao: 4 };
 type Tinta = (p: T.Vector3, c: T.Color, i: number) => number;
 
@@ -25,7 +25,7 @@ function tingir(g: T.BufferGeometry, peca: number, tinta: Tinta, onda?: (p: T.Ve
     dados.set([peca, tinta(p, c, i)], i * 2); c.toArray(cores, i * 3); lados[i] = lado;
   }
   g.setAttribute("color", new T.BufferAttribute(cores, 3));
-  g.setAttribute("aPeca", new T.BufferAttribute(dados, 2));
+  g.setAttribute("aPart", new T.BufferAttribute(dados, 2));
   g.setAttribute("aOnda", new T.BufferAttribute(ondas, 1));
   g.setAttribute("aLado", new T.BufferAttribute(lados, 1));
   return g;
@@ -130,11 +130,11 @@ function orgaos() {
 }
 
 const DOBRAR = `
-attribute vec2 aPeca; attribute float aOnda, aLado; attribute vec4 aEstado; uniform float uT;
+attribute vec2 aPart; attribute float aOnda, aLado; attribute vec4 aEstado; uniform float uTime;
 varying float vBrilho, vMorte, vPeca, vRasga, vOnda, vCorte, vPulso; varying vec3 vLocal;
-void dobrar(inout vec3 p, inout vec3 n) {
-  float id = floor(aPeca.x + .5), t = uT + aEstado.x * 20., rasga = aEstado.y, m = aEstado.z, anda = aEstado.w;
-  vPeca = id; vLocal = p; vMorte = m; vRasga = rasga; vOnda = aOnda; vBrilho = aPeca.y;
+void bend(inout vec3 p, inout vec3 n) {
+  float id = floor(aPart.x + .5), t = uTime + aEstado.x * 20., rasga = aEstado.y, m = aEstado.z, anda = aEstado.w;
+  vPeca = id; vLocal = p; vMorte = m; vRasga = rasga; vOnda = aOnda; vBrilho = aPart.y;
   // Os embriões giram em volta do olho.
   if (id == 4.) {
     // Os fiapos das filhas ondulam, cada um no seu tempo, e se encolhem a cada pulso.
@@ -173,7 +173,7 @@ void dobrar(inout vec3 p, inout vec3 n) {
 `;
 
 const ACABAMENTO = `
-uniform float uT;
+uniform float uTime;
 varying float vBrilho, vMorte, vPeca, vRasga, vOnda, vCorte, vPulso; varying vec3 vLocal;
 float s3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float grao3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -186,10 +186,10 @@ export interface Relogio { value: number }
 function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string): void {
   m.customProgramCacheKey = () => chave;
   m.onBeforeCompile = (s) => {
-    s.uniforms["uT"] = relogio;
+    s.uniforms["uTime"] = relogio;
     s.vertexShader = DOBRAR + s.vertexShader
-      .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; dobrar(pD, objectNormal);")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (sombra ? "vec3 nD = vec3(0., 1., 0.); dobrar(transformed, nD);" : "transformed = pD;"));
+      .replace("#include <beginnormal_vertex>", sombra ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; bend(pD, objectNormal);")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (sombra ? "vec3 nD = vec3(0., 1., 0.); bend(transformed, nD);" : "transformed = pD;"));
     s.fragmentShader = ACABAMENTO + s.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
       float grao_ = grao3(vLocal * 9.);
       float some_ = clamp((vMorte - .25) / .6, 0., 1.);
@@ -208,7 +208,7 @@ function ligar(m: T.Material, relogio: Relogio, sombra: boolean, chave: string):
           diffuseColor.a = clamp(.16 + fres_ * .55 + canal_ * .35 + borda_ * .4 + mancha_ * .3, 0., .92);
         } else if (vPeca < 1.5) {
           // Tentáculo: luzes que correm da raiz até a ponta.
-          float luz_ = pow(max(0., sin(vOnda * 34. - uT * 7.)), 8.);
+          float luz_ = pow(max(0., sin(vOnda * 34. - uTime * 7.)), 8.);
           totalEmissiveRadiance += vec3(1., .12, .22) * (.2 + luz_ * 2.4);
           diffuseColor.a = (.45 + luz_ * .5) * (1. - vOnda * .45);
         } else if (vPeca < 2.5) {

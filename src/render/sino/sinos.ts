@@ -1,4 +1,4 @@
-import { congelar, haNevasca } from "../gelo-shader";
+import { chill, hasBlizzard } from "../ice-shader";
 import { InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, type Scene, type Texture, Vector3 } from "three";
 import type { ReadonlyWorld } from "../../mundo/world";
 import { esculpirSinoVivo } from "./escultura";
@@ -17,8 +17,8 @@ const DESCANSO = 0.5;
 const VIRADA = 2.5;
 
 interface Sino {
-  gelo?: number;
-  pausa?: number;
+  ice?: number;
+  frozenAt?: number;
   x: number;
   z: number;
   giro: number;
@@ -45,8 +45,8 @@ export function criarSinos(cena: Scene, ambiente: Texture): (world: ReadonlyWorl
   const clarao = new InstancedBufferAttribute(new Float32Array(MAXIMO), 1);
   forma.setAttribute("aEstado", estado);
   forma.setAttribute("aClarao", clarao);
-  const gelo = new InstancedBufferAttribute(new Float32Array(MAXIMO * 2), 2);
-  forma.setAttribute("aGelo", gelo);
+  const ice = new InstancedBufferAttribute(new Float32Array(MAXIMO * 2), 2);
+  forma.setAttribute("aIce", ice);
   const malha = new InstancedMesh(forma, corpo, MAXIMO);
   malha.customDepthMaterial = sombra;
   malha.castShadow = true;
@@ -68,7 +68,7 @@ export function criarSinos(cena: Scene, ambiente: Texture): (world: ReadonlyWorl
     malha.setMatrixAt(i, matriz);
     estado.setXYZW(i, s.sorte, Math.min(1, s.ataque / ATAQUE), s.morte, s.andando && s.ataque === 0 && s.morte === 0 ? 1 : 0);
     clarao.setX(i, s.clarao > 0 ? 1 : 0);
-    gelo.setXY(i, s.gelo ?? 0, s.pausa ?? 0);
+    ice.setXY(i, s.ice ?? 0, s.frozenAt ?? 0);
   }
 
   return (world, dt) => {
@@ -77,7 +77,7 @@ export function criarSinos(cena: Scene, ambiente: Texture): (world: ReadonlyWorl
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
-    const gela = haNevasca(world);
+    const gela = hasBlizzard(world);
     for (const entidade of world.with("position", "velocity", "health", "appearance")) {
       if (entidade.appearance !== "brute" || i >= MAXIMO) continue;
       sumidos.delete(entidade);
@@ -94,7 +94,7 @@ export function criarSinos(cena: Scene, ambiente: Texture): (world: ReadonlyWorl
       atacar(s, longe < PERTO, dt);
       s.clarao = health.remaining < s.vida ? CLARAO : Math.max(0, s.clarao - dt);
       s.vida = health.remaining;
-      congelar(s, gela ? (entidade.cold?.level ?? 0) : 0, relogio.value, dt);
+      chill(s, gela ? (entidade.cold?.level ?? 0) : 0, relogio.value, dt);
       pintar(i, s);
       i += 1;
     }
@@ -119,7 +119,7 @@ export function criarSinos(cena: Scene, ambiente: Texture): (world: ReadonlyWorl
     malha.instanceMatrix.needsUpdate = true;
     estado.needsUpdate = true;
     clarao.needsUpdate = true;
-    gelo.needsUpdate = true;
+    ice.needsUpdate = true;
   };
 }
 

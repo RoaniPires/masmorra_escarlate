@@ -3,7 +3,7 @@ import {
   PlaneGeometry, Quaternion, RingGeometry, SphereGeometry, TorusGeometry, TubeGeometry, Vector3,
 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { criarSorteio, relevo, ruido } from "../guardiao/ruido";
+import { createRandom, relief, noise } from "../noise";
 import { entre, type Marca } from "../guardiao/tempo";
 
 const { clamp, lerp } = MathUtils;
@@ -47,7 +47,7 @@ function tingir(forma: BufferGeometry, peca: number, tinta: Tinta): BufferGeomet
     dados.set([peca, brilho], i * 2);
   }
   forma.setAttribute("color", new BufferAttribute(cores, 3));
-  forma.setAttribute("aPeca", new BufferAttribute(dados, 2));
+  forma.setAttribute("aPart", new BufferAttribute(dados, 2));
   forma.deleteAttribute("uv");
   return forma;
 }
@@ -91,11 +91,11 @@ function costurar({ peca, voltas, alturas, perfil, base, topo, cauda }: Pano): B
     const c = Math.cos(volta);
     const baixo = (1 - altura) ** 1.6;
     const tras = (1 - c) / 2;
-    const prega = Math.sin(volta * 9 + ruido(s * 2, altura * 2, c * 2) * 4);
-    const dente = Math.abs(Math.sin(volta * 6.5 + ruido(s * 3, 1, c * 3) * 3)) * 0.75;
-    const rasgo = (dente + (ruido(s * 5, 4, c * 5) + 0.5) * 0.6) * 0.62;
+    const prega = Math.sin(volta * 9 + noise(s * 2, altura * 2, c * 2) * 4);
+    const dente = Math.abs(Math.sin(volta * 6.5 + noise(s * 3, 1, c * 3) * 3)) * 0.75;
+    const rasgo = (dente + (noise(s * 5, 4, c * 5) + 0.5) * 0.6) * 0.62;
     const y = lerp(base, topo, altura) + rasgo * (1 - altura) ** 3 - tras * cauda * 0.15 * baixo;
-    const irregular = 1 + prega * (0.05 + 0.11 * baixo) + relevo(s * 3, y * 3, c * 3, 2) * 0.12;
+    const irregular = 1 + prega * (0.05 + 0.11 * baixo) + relief(s * 3, y * 3, c * 3, 2) * 0.12;
     const raio = entre(altura, perfil) * irregular + tras * cauda * baixo;
     pregas.push({ altura, prega, volta });
     p.set(s * raio, y, c * raio * 0.86);
@@ -103,7 +103,7 @@ function costurar({ peca, voltas, alturas, perfil, base, topo, cauda }: Pano): B
 
   return tingir(forma, peca, (p, cor, i) => {
     const { altura, prega, volta } = pregas[i] ?? { altura: 1, prega: 0, volta: 0 };
-    cor.lerpColors(PANO_ESCURO, PANO_CLARO, clamp(0.42 + prega * 0.4 + relevo(p.x * 5, p.y * 5, p.z * 5, 2) * 0.6, 0, 1));
+    cor.lerpColors(PANO_ESCURO, PANO_CLARO, clamp(0.42 + prega * 0.4 + relief(p.x * 5, p.y * 5, p.z * 5, 2) * 0.6, 0, 1));
     cor.multiplyScalar(0.55 + 0.45 * clamp(prega * 0.5 + 0.5, 0, 1));
     if (peca === PECA.capa) {
       cor.multiplyScalar(0.8 + altura * 0.5);
@@ -111,7 +111,7 @@ function costurar({ peca, voltas, alturas, perfil, base, topo, cauda }: Pano): B
     }
     cor.multiplyScalar(1 - 0.55 * clamp((p.y - 0.55) * 1.6, 0, 1)); // a sombra da capa
     // A corrupção sobe pela barra como veias.
-    const veia = (1 - Math.abs(ruido(Math.sin(volta) * 4, p.y * 4, Math.cos(volta) * 4))) ** 16 * clamp(1 - altura * 2.2, 0, 1);
+    const veia = (1 - Math.abs(noise(Math.sin(volta) * 4, p.y * 4, Math.cos(volta) * 4))) ** 16 * clamp(1 - altura * 2.2, 0, 1);
     cor.lerp(PODRE, clamp(veia * 0.9, 0, 0.85));
     return veia * 0.75;
   });
@@ -125,7 +125,7 @@ function esculpirCapuz(): BufferGeometry {
   const capuz = esculpir(lisa, (p) => {
     const alto = Math.max(0, p.y);
     const beira = beirada(p);
-    const largo = 1 + relevo(p.x * 2.5, p.y * 2.5, p.z * 2.5, 3) * 0.16 + beira * 0.09;
+    const largo = 1 + relief(p.x * 2.5, p.y * 2.5, p.z * 2.5, 3) * 0.16 + beira * 0.09;
     p.set(
       p.x * 0.33 * largo,
       1.74 + p.y * 0.42 * largo + alto ** 3 * 0.18,
@@ -133,7 +133,7 @@ function esculpirCapuz(): BufferGeometry {
     );
   });
   return tingir(capuz, PECA.capuz, (p, cor) => {
-    cor.lerpColors(PANO_ESCURO, PANO_CLARO, clamp(0.45 + relevo(p.x * 6, p.y * 6, p.z * 6, 3) * 1.5, 0, 1));
+    cor.lerpColors(PANO_ESCURO, PANO_CLARO, clamp(0.45 + relief(p.x * 6, p.y * 6, p.z * 6, 3) * 1.5, 0, 1));
     cor.lerp(BEIRA, beirada(p) * 0.5);
     return 0;
   });
@@ -310,7 +310,7 @@ function esculpirRisco(peca: number, giro: number): BufferGeometry {
 
 /** O Penitente inteiro, numa peça só. */
 export function esculpirPenitente(): BufferGeometry {
-  const random = criarSorteio(5);
+  const random = createRandom(5);
   const inteiro = mergeGeometries([
     costurar({
       peca: PECA.manto, voltas: 44, alturas: 8, base: 0.02, topo: 1.56, cauda: 0.42,
