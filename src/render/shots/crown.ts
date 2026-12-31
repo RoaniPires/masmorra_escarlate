@@ -59,7 +59,7 @@ const STREAK_FRAGMENT = `varying vec3 vEdge, vCore; varying vec2 vUv;
     #include <colorspace_fragment>
   }`;
 
-/** "offset" goes from the shot to the jewel the streak came out of; "x", "y" and "z", where it was last drawn. */
+/** "d" is the shot where it was last seen: the hit bursts there. "offset" goes from the shot to the jewel the streak came out of; "x", "y" and "z", where it was last drawn. */
 interface Streak { d: Shot; age: number; offset: Spot; x: number; y: number; z: number; heading: Vector3; travelled: number }
 
 export function createCrown(scene: Scene, glow: Particles) {
@@ -116,6 +116,7 @@ export function createCrown(scene: Scene, glow: Particles) {
 
   /** The streak leaves the jewel and gradually joins the path of the shot. */
   function advance(v: Streak, d: Shot, dt: number): void {
+    v.d = d;
     v.age += dt;
     const rest = Math.max(0, 1 - v.age / EXIT_TIME) ** 2;
     const x = d.x + v.offset.x * rest, y = HEIGHT + v.offset.y * rest, z = d.z + v.offset.z * rest;
