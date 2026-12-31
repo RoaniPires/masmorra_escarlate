@@ -1,6 +1,6 @@
 import { DoubleSide, InstancedBufferAttribute, InstancedMesh, Matrix4, PlaneGeometry, ShaderMaterial, Vector3, Color, type Scene } from "three";
 import type { Weapon } from "../../componentes/components";
-import { ADAGA } from "../../calculo/adaga";
+import { MIND_DAGGER } from "../../calculo/mind-dagger";
 import type { Ponta } from "./circulo";
 import { sorte, type Disparo, type Particulas } from "./particulas";
 
@@ -19,8 +19,8 @@ const RAPIDEZ_DA_ESTRELA = 16;
 
 /** Diz se o ataque já solta tiros demais para desenhar cada um. */
 export function pedeCoroa(arma: Pick<Weapon, "shots" | "interval" | "dagger" | "bounces">): boolean {
-  const saltos = (arma.bounces ?? 0) + (arma.dagger ? ADAGA.saltos : 0);
-  const voando = VOO / (arma.dagger ? ADAGA.rapidez : RAPIDEZ_DA_ESTRELA);
+  const saltos = (arma.bounces ?? 0) + (arma.dagger ? MIND_DAGGER.bounces : 0);
+  const voando = VOO / (arma.dagger ? MIND_DAGGER.speed : RAPIDEZ_DA_ESTRELA);
   return (arma.shots / arma.interval) * (1 + saltos) * voando >= LIMITE;
 }
 

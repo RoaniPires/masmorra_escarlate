@@ -16,7 +16,7 @@ Um inimigo não "é" uma classe `Inimigo`: ele é uma entidade que tem `position
 Isto se repete umas 60 vezes por segundo, no `main.ts`:
 
 1. `entrada/` lê o teclado.
-2. Cada sistema da `agenda.ts` roda, na ordem da lista, e altera os componentes.
+2. Cada sistema da `schedule.ts` roda, na ordem da lista, e altera os componentes.
 3. `render/` e `hud/` leem o mundo e desenham.
 
 Reiniciar a partida é criar um mundo novo.
@@ -33,7 +33,7 @@ Reiniciar a partida é criar um mundo novo.
 | `entrada/` | teclado | `mundo` |
 | `render/` | Three.js | `componentes`, `mundo` (só `ReadonlyWorld`), `calculo`, `three` |
 | `hud/` | vida e pontos em HTML | `componentes`, `mundo` (só `ReadonlyWorld`) |
-| `agenda.ts` | a ordem dos sistemas | tudo |
+| `schedule.ts` | a ordem dos sistemas | tudo |
 | `main.ts` | liga as peças e roda o quadro, em até 80 linhas | tudo |
 
 Essa tabela existe em código em `arquitetura/camadas.mjs`, que é o que a trava lê.
@@ -47,7 +47,7 @@ Essa tabela existe em código em `arquitetura/camadas.mjs`, que é o que a trava
 - classe em qualquer lugar;
 - componente com função ou código;
 - sistema com estado, com mais de uma exportação ou com nome diferente do arquivo
-  (`perseguir-jogador.ts` exporta `sistemaPerseguirJogador`);
+  (`chase-player.ts` exporta `chasePlayerSystem`);
 - navegador, relógio ou `Math.random` nas camadas do jogo: use `frame.dt` e `frame.random()`;
 - `any`, `@ts-ignore` e `eslint-disable`.
 

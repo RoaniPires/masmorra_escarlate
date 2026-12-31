@@ -1,5 +1,5 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Group, Mesh, NormalBlending, PlaneGeometry, Points, ShaderMaterial, type Vector3 } from "three";
-import { METADE } from "../calculo/arena";
+import { ARENA_HALF_SIZE } from "../calculo/arena";
 import type { Limpeza } from "./chao";
 
 /*
@@ -48,7 +48,7 @@ function particulas(n: number, u: Limpeza & { uFoco: { value: Vector3 } }, brasa
         // Somem perto das bordas da caixa, para a volta não aparecer, e onde a arena já foi limpa.
         vec3 b = abs(p - uFoco - vec3(0., CAIXA.y * .5, 0.)) / (CAIXA * .5);
         vForca = (1. - smoothstep(.75, 1., max(b.x, b.z))) * smoothstep(0., .1, p.y / CAIXA.y) * (1. - smoothstep(.85, 1., p.y / CAIXA.y));
-        vForca *= ${polen ? "limpoEm(p.xz) * smoothstep(3.5, 0., p.y)" : "(1. - limpoEm(p.xz))"} * step(max(abs(p.x), abs(p.z)), ${(METADE + 0.5).toFixed(1)});
+        vForca *= ${polen ? "limpoEm(p.xz) * smoothstep(3.5, 0., p.y)" : "(1. - limpoEm(p.xz))"} * step(max(abs(p.x), abs(p.z)), ${(ARENA_HALF_SIZE + 0.5).toFixed(1)});
         vPisca = .5 + .5 * sin(uT * (6. + s.w * 10.) + s.x * 50.);
         gl_PointSize = ${polen ? "(.4 + .6 * s.w) * (.7 + vPisca * .5)" : brasa ? "(.5 + .8 * s.w) * (.6 + vPisca * .6)" : "(.4 + .6 * s.w)"} * 140. / -vista.z;
       }`,
@@ -97,7 +97,7 @@ function nevoa(altura: number, forca: number, u: Limpeza & { uFoco: { value: Vec
         // Abre uma clareira em volta do herói, onde a luta acontece.
         d *= smoothstep(4., 11., length(vMundo.xz - uFoco.xz));
         // Só dentro da arena.
-        d *= step(max(abs(vMundo.x), abs(vMundo.z)), ${METADE.toFixed(1)});
+        d *= step(max(abs(vMundo.x), abs(vMundo.z)), ${ARENA_HALF_SIZE.toFixed(1)});
         gl_FragColor = vec4(vec3(.42, .12, .14), d * ${forca.toFixed(2)});
       }`,
   });

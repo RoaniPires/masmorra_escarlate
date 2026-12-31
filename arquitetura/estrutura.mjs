@@ -1,7 +1,7 @@
 // Confere o que o lint não vê: pastas, arquivos, testes e a agenda dos sistemas.
 import fs from "node:fs";
 import path from "node:path";
-import { CAMADAS, RAIZ } from "./camadas.mjs";
+import { CAMADAS, nomeDoSistema, RAIZ } from "./camadas.mjs";
 
 /** Devolve a lista de problemas da pasta src recebida. Lista vazia: tudo certo. */
 export function conferirEstrutura(src) {
@@ -14,9 +14,9 @@ export function conferirEstrutura(src) {
     if (/\.(js|jsx|mjs|cjs|tsx|mts|cts)$/.test(arquivo)) problemas.push(`src/${arquivo}: o código do jogo é só em .ts.`);
   }
 
-  const agenda = fs.readFileSync(path.join(src, "agenda.ts"), "utf8");
-  const lista = /export const agenda\b[^=]*=\s*\[([^\]]*)\]/.exec(agenda)?.[1];
-  if (lista === undefined) problemas.push("src/agenda.ts não exporta a lista agenda.");
+  const agenda = fs.readFileSync(path.join(src, "schedule.ts"), "utf8");
+  const lista = /export const schedule\b[^=]*=\s*\[([^\]]*)\]/.exec(agenda)?.[1];
+  if (lista === undefined) problemas.push("src/schedule.ts não exporta a lista schedule.");
   const agendados = (lista ?? "").replace(/\/\/.*$/gm, "").match(/\w+/g) ?? [];
 
   const pasta = path.join(src, "sistemas");
@@ -28,9 +28,9 @@ export function conferirEstrutura(src) {
     }
     if (item.name.endsWith(".test.ts")) continue;
     const base = item.name.replace(/\.ts$/, "");
-    const nome = "sistema" + base.split("-").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
+    const nome = nomeDoSistema(base);
     if (!fs.existsSync(path.join(pasta, `${base}.test.ts`))) problemas.push(`src/sistemas/${item.name} não tem teste (${base}.test.ts).`);
-    if (!agendados.includes(nome)) problemas.push(`${nome} não está na lista de src/agenda.ts, então nunca rodaria.`);
+    if (!agendados.includes(nome)) problemas.push(`${nome} não está na lista de src/schedule.ts, então nunca rodaria.`);
   }
   return problemas;
 }

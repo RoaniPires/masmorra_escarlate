@@ -1,4 +1,4 @@
-import { CHEGADA } from "../../calculo/chefe";
+import { ARRIVAL_SECONDS } from "../../calculo/boss";
 import { entre, type Marca } from "./tempo";
 import type { Ondas } from "./tentaculos";
 
@@ -25,15 +25,15 @@ export const BATIDAS: readonly number[] = SAIDAS.map((saida) => saida + CRESCE +
 
 const FENDA: Marca[] = [[0.2, 0], [0.26, 0.3], [0.55, 0.33], [0.61, 0.6], [0.85, 0.63], [0.91, 0.86], [ROMPE, 1]];
 const BURACO: Marca[] = [[ROMPE, 0], [ROMPE + 0.1, 1.15], [ROMPE + 0.22, 1]];
-const BRASA: Marca[] = [[0.1, 0], [0.26, 1], [0.5, 0.5], [0.62, 1.4], [0.8, 0.8], [ROMPE, 3], [1.8, 1.3], [URRO, 0.9], [URRO + 0.1, 2.2], [CHEGADA, 0.45]];
+const BRASA: Marca[] = [[0.1, 0], [0.26, 1], [0.5, 0.5], [0.62, 1.4], [0.8, 0.8], [ROMPE, 3], [1.8, 1.3], [URRO, 0.9], [URRO + 0.1, 2.2], [ARRIVAL_SECONDS, 0.45]];
 const ESCURO: Marca[] = [[0, 0], [0.7, 1], [4.5, 1], [5.3, 0]];
 const ALTURA: Marca[] = [[2.35, -4], [2.72, -2.15], [2.98, -2.45], [3.36, -1], [3.6, -1.28], [4.02, 0.3], [4.32, 0]];
 const TOMBO: Marca[] = [[2.35, 0], [2.72, 0.17], [2.98, 0.1], [3.36, -0.2], [3.6, -0.11], [4.02, 0.1], [4.35, 0]];
-const ESTICA: Marca[] = [[2.35, 1], [2.55, 1.13], [2.85, 0.92], [3.2, 1.13], [3.48, 0.92], [3.88, 1.15], [4.16, 0.86], [4.45, 1], [4.95, 1], [URRO, 0.84], [URRO + 0.12, 1.13], [CHEGADA, 1]];
-const ABERTO: Marca[] = [[4.3, 0], [4.42, 0.16], [4.54, 0.03], [4.62, 1.2], [4.95, 1], [URRO, 0.55], [URRO + 0.1, 1.55], [CHEGADA, 1]];
+const ESTICA: Marca[] = [[2.35, 1], [2.55, 1.13], [2.85, 0.92], [3.2, 1.13], [3.48, 0.92], [3.88, 1.15], [4.16, 0.86], [4.45, 1], [4.95, 1], [URRO, 0.84], [URRO + 0.12, 1.13], [ARRIVAL_SECONDS, 1]];
+const ABERTO: Marca[] = [[4.3, 0], [4.42, 0.16], [4.54, 0.03], [4.62, 1.2], [4.95, 1], [URRO, 0.55], [URRO + 0.1, 1.55], [ARRIVAL_SECONDS, 1]];
 /** O olho procura o jogador de um lado e do outro antes de encarar. */
 const OLHAR: Marca[] = [[4.62, 0], [4.7, -1], [4.84, -1], [4.91, 1], [5.02, 1], [URRO, 0]];
-const BRILHO: Marca[] = [[4.5, 0.2], [4.64, 2.2], [4.9, 1], [URRO, 1], [URRO + 0.1, 4], [CHEGADA, 0.9]];
+const BRILHO: Marca[] = [[4.5, 0.2], [4.64, 2.2], [4.9, 1], [URRO, 1], [URRO + 0.1, 4], [ARRIVAL_SECONDS, 0.9]];
 
 /** A pose do Guardião no instante t da chegada. */
 export function posar(t: number) {

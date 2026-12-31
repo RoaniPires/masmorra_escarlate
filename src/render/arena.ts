@@ -1,12 +1,12 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PointLight } from "three";
-import { METADE } from "../calculo/arena";
+import { ARENA_HALF_SIZE } from "../calculo/arena";
 import { ALTURA } from "./paredes/plano";
 
 /** Chão, paredes e uma tocha no alto de cada canto: as únicas luzes de verdade da arena. */
 export function montarArena(chao: Mesh, paredes: Group): Group {
   const arena = new Group();
   arena.add(chao, paredes);
-  const borda = METADE + 0.5;
+  const borda = ARENA_HALF_SIZE + 0.5;
   for (const x of [-borda, borda]) for (const z of [-borda, borda]) arena.add(montarTocha(x, ALTURA, z));
   return arena;
 }

@@ -1,6 +1,6 @@
 import type { Scene } from "three";
 import { Vector3 } from "three";
-import { SEMEADOR } from "../../calculo/inimigos";
+import { SOWER } from "../../calculo/enemies";
 import type { ReadonlyWorld } from "../../mundo/world";
 import { sorte, type Particulas } from "../disparos/particulas";
 import { criarAviso, criarBolota, criarPoca } from "./chao";
@@ -20,13 +20,13 @@ export function criarBolotas(cena: Scene, brilho: Particulas, fumaca: Particulas
   const bolotas = Array.from({ length: BOLOTAS }, () => {
     const bolota = criarBolota();
     bolota.castShadow = true;
-    const aviso = criarAviso(SEMEADOR.poca.raio);
+    const aviso = criarAviso(SOWER.puddle.radius);
     bolota.visible = aviso.malha.visible = false;
     cena.add(bolota, aviso.malha);
     return { bolota, aviso };
   });
   const pocas = Array.from({ length: POCAS }, (_, i) => {
-    const poca = criarPoca(SEMEADOR.poca.raio * 1.05);
+    const poca = criarPoca(SOWER.puddle.radius * 1.05);
     poca.malha.visible = false;
     poca.malha.position.y = 0.02 + i * 0.0005;
     cena.add(poca.malha);
@@ -67,7 +67,7 @@ export function criarBolotas(cena: Scene, brilho: Particulas, fumaca: Particulas
       j += 1;
       desenho.malha.position.x = position.x;
       desenho.malha.position.z = position.z;
-      desenho.vida.value = Math.min(0.999, Math.max(0.0001, 1 - puddle.remaining / SEMEADOR.poca.dura));
+      desenho.vida.value = Math.min(0.999, Math.max(0.0001, 1 - puddle.remaining / SOWER.puddle.duration));
       desenho.tempo.value = t;
       desenho.malha.visible = true;
     }

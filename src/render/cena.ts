@@ -9,7 +9,7 @@ import { luzesDasTochas, planejarParedes } from "./paredes/plano";
 import { criarChao } from "./chao";
 import { criarLimpeza } from "./limpeza";
 import { criarRestos } from "./restos";
-import { METADE } from "../calculo/arena";
+import { ARENA_HALF_SIZE } from "../calculo/arena";
 import { criarCentelhas } from "./centelha/centelhas";
 import { criarCoracaoCaido } from "./coracao/caido";
 import { criarDisparos } from "./disparos/disparos";
@@ -59,8 +59,8 @@ export function criarCena(alvo: HTMLElement): (world: ReadonlyWorld, dt: number)
   sol.shadow.mapSize.set(SOMBRA, SOMBRA);
   const ceu = new HemisphereLight("#c9b0c9", "#3a2026", CEU);
   const ambiente = criarAmbiente(tela);
-  const plano = planejarParedes(METADE);
-  const { chao, limpeza } = criarChao(METADE * 2, ambiente, luzesDasTochas(plano), tela, TOQUE ? 1024 : 2048);
+  const plano = planejarParedes(ARENA_HALF_SIZE);
+  const { chao, limpeza } = criarChao(ARENA_HALF_SIZE * 2, ambiente, luzesDasTochas(plano), tela, TOQUE ? 1024 : 2048);
   const paredes = criarParedes(plano, limpeza, ambiente);
   const fundo = new Color();
   cena.background = fundo;
@@ -68,7 +68,7 @@ export function criarCena(alvo: HTMLElement): (world: ReadonlyWorld, dt: number)
   cena.fog.color = fundo;
   const limpar = criarLimpeza(limpeza, ceu, sol, fundo);
   // A arena é maior que a área da sombra: o sol acompanha a câmera (veja o fim de "desenhar").
-  cena.add(ceu, sol, sol.target, montarArena(chao, paredes.grupo), ...criarRestos(METADE * 2, limpeza, ambiente), criarAr(limpeza, paredes.foco));
+  cena.add(ceu, sol, sol.target, montarArena(chao, paredes.grupo), ...criarRestos(ARENA_HALF_SIZE * 2, limpeza, ambiente), criarAr(limpeza, paredes.foco));
 
   const desenharContato = criarContato(cena);
   const estilhacos = criarEstilhacos(cena);
