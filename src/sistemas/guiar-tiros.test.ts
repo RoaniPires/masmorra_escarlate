@@ -65,3 +65,11 @@ test("o tiro devolvido pela pá não é mais guiado", () => {
   sistemaGuiarTiros(mundo, quadro(0.05));
   expect(tiro.velocidade).toEqual({ x: 0, z: -16 });
 });
+
+test("persegue também o alvo parado, como o Coração da Tormenta", () => {
+  const { mundo, inimigo, tiro } = preparar();
+  inimigo.persegue = 0;
+  sistemaGuiarTiros(mundo, quadro(0.05));
+  expect(tiro.guiado).toBeDefined();
+  expect(tiro.velocidade.x).toBeGreaterThan(0);
+});
