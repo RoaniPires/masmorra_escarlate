@@ -22,6 +22,22 @@ Para cada comportamento em `sistemas/`, `entidades/` ou `calculo/`:
 `render/`, `hud/` e `entrada/` dependem do navegador: não precisam de teste, mas não podem ter regra
 de jogo. Confira essa parte rodando `npm run dev`.
 
+## Língua
+
+O código é em inglês: variáveis, funções, tipos, textos internos e comentários. Ficam em português a
+documentação, as mensagens de commit e tudo o que o jogador lê na tela. O código antigo ainda em
+português está sendo traduzido por pacotes; ao mexer num arquivo que falta, siga a língua dele.
+
+Comentário só fala do jogo ou do código. Nada de recado, opinião, nome de pessoa ou história de como se
+chegou ali.
+
+## Revisão
+
+Depois do último commit de uma mudança e antes do envio, delegue ao subagente `revisor`
+(`.claude/agents/revisor.md`), dizendo o que foi pedido e de qual commit a mudança saiu. Corrija todo
+BLOQUEANTE em commits novos e chame-o de novo até o veredito ser APROVADO. Aplique as sugestões simples
+e claramente certas; as outras vão no resumo ou na descrição do PR.
+
 ## Comandos
 
 | Para quê | Comando |
