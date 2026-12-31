@@ -1,6 +1,7 @@
 import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { CHEGADA, LORDE } from "../../calculo/chefe";
+import type { GameEvent } from "../../componentes/components";
 import type { ReadonlyWorld } from "../../mundo/world";
 import { sorte, type Particulas } from "../disparos/particulas";
 import { montarLorde } from "./escultura";
@@ -63,7 +64,7 @@ export function criarLorde(cena: Scene, ambiente: Texture, brilho: Particulas, f
   return (world, dt) => {
     relogio.value += dt;
     const eventos = [...world.with("event")];
-    const houve = (tipo: string, quem?: string) => eventos.some(({ event }) => event.kind === tipo && (quem === undefined || event.who === quem));
+    const houve = (tipo: GameEvent["kind"], quem?: GameEvent["who"]) => eventos.some(({ event }) => event.kind === tipo && (quem === undefined || event.who === quem));
     const [player] = world.with("player", "position");
 
     // Os cortes: acompanha cada um enquanto desce e solta o efeito quando ele some.

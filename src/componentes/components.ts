@@ -87,9 +87,10 @@ export interface Boss {
   total: number;
 }
 
-/** A spitter releases a wheel of bullets every so often. Both times are in seconds. */
+/** The bullet patterns a boss can release. */
 export type Attack = "wheel" | "whirlwind";
 
+/** A spitter attacks with bullets every so often. Both times are in seconds. */
 export interface Spit {
   timeLeft: number;
   interval: number;

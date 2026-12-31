@@ -1,6 +1,6 @@
 import type { ReadonlyWorld } from "../../mundo/world";
-import { createMixer, type Mixer, loadSounds } from "./mixer";
 import { createListener } from "./listener";
+import { createMixer, loadSounds, type Mixer } from "./mixer";
 import type { LoopName, SoundName } from "./recipes";
 
 export interface Sound {
@@ -13,8 +13,8 @@ export function createSound(): Sound {
   let context: AudioContext | null = null;
   let mixer: Mixer | null = null;
   let enabled = true;
-  const listen = createListener();
   let musicEnabled = true;
+  const listen = createListener();
 
   // Fetching the sounds needs no permission: it starts right away, and whatever arrives can already play.
   const sounds = new Map<SoundName | LoopName, AudioBuffer[]>();

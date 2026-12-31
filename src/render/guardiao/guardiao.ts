@@ -36,7 +36,7 @@ export interface Efeitos {
 
 type Chefe = Readonly<Pick<Components, "position" | "health" | "spit" | "boss">>;
 
-type Fase = "ausente" | "arriving" | "vivo" | "morrendo";
+type Fase = "ausente" | "chegando" | "vivo" | "morrendo";
 
 /** Duração da morte, em segundos. */
 const MORTE = 3.4;
@@ -84,7 +84,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     ondas.murcho.value = 0;
     ondas.erguido.value.fill(1);
     ondas.deitado.value.fill(1);
-    if (nova !== "arriving") return;
+    if (nova !== "chegando") return;
     nasceu = false;
     vida = 0;
     furia = 0;
@@ -268,13 +268,13 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     // Caiu agora? Então morre na tela; sumiu sem cair (partida nova), some de vez.
     const caiu = [...world.with("event")].some(({ event }) => event.kind === "death" && event.who === "boss");
     if (chefe && (fase === "ausente" || fase === "morrendo")) {
-      entrar(chefe.arriving ? "arriving" : "vivo");
+      entrar(chefe.arriving ? "chegando" : "vivo");
       // Sem chegada, ele voltou do Coração da Tormenta: já luta, com a cratera embaixo.
       if (!chefe.arriving) cratera.grupo.position.set(chefe.position.x, 0, chefe.position.z);
     }
-    else if (!chefe && caiu && (fase === "arriving" || fase === "vivo")) entrar("morrendo");
-    else if (!chefe && !caiu && (fase === "arriving" || fase === "vivo")) entrar("ausente");
-    else if (fase === "arriving" && t >= CHEGADA) {
+    else if (!chefe && caiu && (fase === "chegando" || fase === "vivo")) entrar("morrendo");
+    else if (!chefe && !caiu && (fase === "chegando" || fase === "vivo")) entrar("ausente");
+    else if (fase === "chegando" && t >= CHEGADA) {
       entrar("vivo");
       falta = chefe?.spit.timeLeft ?? 0;
     }
@@ -287,15 +287,15 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     // Na fúria e na agonia, os tentáculos se debatem.
     ondas.tempo.value += dt * (1 + furia * 1.3 + (fase === "morrendo" ? 2.5 * (1 - ondas.murcho.value) : 0));
     if (chefe) corpo.position.set(chefe.position.x, 0, chefe.position.z);
-    if (fase === "arriving" && !nasceu) {
+    if (fase === "chegando" && !nasceu) {
       nasceu = true;
       cratera.grupo.position.copy(corpo.position);
     }
     // Enquanto sai do chão, ele não flutua.
-    const flutua = fase === "arriving" ? passo(t, 4.4, CHEGADA) : 1;
+    const flutua = fase === "chegando" ? passo(t, 4.4, CHEGADA) : 1;
     corpo.position.y = ALTURA + Math.sin(relogio * (1.5 + furia * 2)) * 0.12 * flutua;
 
-    if (fase === "arriving") chegar(dt);
+    if (fase === "chegando") chegar(dt);
     else if (fase === "vivo" && chefe) viver(chefe, world, dt);
     else if (fase === "morrendo") morrer(dt);
   };

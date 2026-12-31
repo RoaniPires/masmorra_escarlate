@@ -32,7 +32,7 @@ export function sistemaEnvenenar(world: GameWorld, { dt }: Frame): void {
   }
 }
 
-/** Só as vivas envenenam: a que está se dividindo já perdeu o "persegue". */
+/** Só as vivas envenenam: a que está se dividindo já perdeu o "chase". */
 function pertoDeAlguma(world: GameWorld, lugar: Position): boolean {
   for (const { jellyfish, position } of world.with("jellyfish", "chase", "position")) {
     const alcance = AGUA_VIVA.alcance * tamanhoDaViva(jellyfish.size).escala;

@@ -32,7 +32,7 @@ export function ferirInimigo(world: GameWorld, inimigo: Partial<Components>, dan
   avisar(world, { kind: "death", who: inimigo.appearance }, posicao);
   // O chefe que cai deixa no lugar o Coração da Tormenta, que segura a luta até ser destruído.
   if (inimigo.boss && !inimigo.stormHeart) deixarCoracao(world, posicao, inimigo.boss.total, inimigo.lord?.lap ?? voltaAtual(world));
-  // A água-viva não some: para e se divide. Sem "persegue", ninguém mais a acerta.
+  // A água-viva não some: para e se divide. Sem "chase", ninguém mais a acerta.
   if (inimigo.jellyfish && inimigo.jellyfish.size < ULTIMO_TAMANHO) {
     world.removeComponent(inimigo, "chase");
     world.addComponent(inimigo, "mitosis", { remaining: AGUA_VIVA.mitose });

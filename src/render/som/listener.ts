@@ -46,7 +46,6 @@ export function createListener(): (world: ReadonlyWorld) => Heard {
     const weapon = player?.weapon;
     const [whirling] = world.with("burst", "spit");
     const [lordArriving] = world.with("lord", "arriving");
-    const fallen = [...world.with("event")].map(({ event }) => event.who);
 
     function translate({ kind, who }: GameEvent): SoundCue | undefined {
       switch (kind) {
@@ -61,7 +60,7 @@ export function createListener(): (world: ReadonlyWorld) => Heard {
         case "boss": return { name: lordArriving ? "lordArrival" : "guardianArrival" };
         case "spit": return { name: (whirling?.burst.remaining ?? 0) > 0 ? "whirlwind" : "wheel" };
         // The victory music waits for the boss's body to finish falling.
-        case "victory": return { name: "victory", delay: fallen.includes("boss") ? ESTOURO + 0.7 : 1.1 };
+        case "victory": return { name: "victory", delay: bossDied(world) ? ESTOURO + 0.7 : 1.1 };
         default: return { name: kind };
       }
     }
@@ -90,9 +89,15 @@ export function createListener(): (world: ReadonlyWorld) => Heard {
     return {
       cues: [...cues.values()],
       windy: playing && weapon?.pulse === true,
-      boss: any(world.with("boss")) || any(world.with("lord")) || any(world.with("stormHeart")),
+      boss: any(world.with("boss")),
     };
   };
+}
+
+/** Tells whether the Guardian died in this frame. */
+function bossDied(world: ReadonlyWorld): boolean {
+  for (const { event } of world.with("event")) if (event.who === "boss") return true;
+  return false;
 }
 
 /** Tells whether the query found anyone. */

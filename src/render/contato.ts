@@ -1,4 +1,5 @@
 import { InstancedMesh, Matrix4, PlaneGeometry, type Scene, ShaderMaterial } from "three";
+import { FICHAS } from "../calculo/inimigos";
 import type { Components } from "../componentes/components";
 import type { ReadonlyWorld } from "../mundo/world";
 
@@ -24,7 +25,7 @@ export function criarContato(cena: Scene): (world: ReadonlyWorld) => void {
     for (const { appearance, position, radius } of world.with("appearance", "position")) {
       const base = RAIO[appearance];
       if (!base || i >= MAXIMO) continue;
-      const r = appearance === "jellyfish" ? base * ((radius ?? 0.8) / 0.8) : base;
+      const r = appearance === "jellyfish" ? base * ((radius ?? FICHAS.jellyfish.raio) / FICHAS.jellyfish.raio) : base;
       malha.setMatrixAt(i++, m.makeScale(r, 1, r).setPosition(position.x, 0.02, position.z));
     }
     malha.count = i; malha.instanceMatrix.needsUpdate = true;

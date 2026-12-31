@@ -8,6 +8,9 @@ const MASTER_VOLUME = 0.85;
 /** How far minor sounds drop so an important one stands out, and in how many seconds they return. */
 const DUCKED_VOLUME = 0.4;
 const DUCK_RECOVERY = 0.5;
+/** In seconds: how fast they drop, and how long they stay down. */
+const DUCK_ATTACK = 0.015;
+const DUCK_HOLD = 0.25;
 
 /**
  * In a crowd, each repeated sound comes out quieter: how much per recent sound, the minimum, and in how
@@ -77,6 +80,18 @@ interface Turn {
   last: number;
 }
 
+/** How one sound comes out. */
+interface Voice {
+  /** Playback speed. */
+  pitch: number;
+  loudness: number;
+  pan: number;
+  echoAmount: number;
+  output: AudioNode;
+  /** When it starts, on the context's clock. */
+  at: number;
+}
+
 /**
  * Wires everything: minor and important sounds, the echo, the master volume and a limiter that prevents
  * clipping.
@@ -92,6 +107,7 @@ export function createMixer(ctx: BaseAudioContext, sounds: ReadonlyMap<SoundName
 
   const availableAt = new Map<SoundName, number>();
   const turns = new Map<GroupName, Turn>();
+  const loops = new Map<LoopName, { node: GainNode; volume: number }>();
   let playing = 0;
 
   /**
@@ -111,10 +127,32 @@ export function createMixer(ctx: BaseAudioContext, sounds: ReadonlyMap<SoundName
     turn.playing += 1;
     return volume;
   }
-  const loops = new Map<LoopName, { node: GainNode; volume: number }>();
+
+  /** Plays the buffer through its volume, its side and the echo, and takes everything apart at the end. */
+  function start(buffer: AudioBuffer, { pitch, loudness, pan, echoAmount, output, at }: Voice, onEnd: () => void): void {
+    const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: pitch });
+    const volume = new GainNode(ctx, { gain: loudness });
+    const panner = new StereoPannerNode(ctx, { pan });
+    source.connect(volume).connect(panner).connect(output);
+    // The echo ignores distance: what is far away arrives more through the hall than directly.
+    const echoSend = new GainNode(ctx, { gain: echoAmount * Math.sqrt(loudness) });
+    source.connect(echoSend).connect(echo);
+    source.onended = () => {
+      for (const node of [source, volume, panner, echoSend]) node.disconnect();
+      onEnd();
+    };
+    source.start(at);
+  }
+
+  /** Lowers the minor sounds while an important one starts. */
+  function duck(now: number, delay: number): void {
+    minor.gain.cancelScheduledValues(now);
+    minor.gain.setTargetAtTime(DUCKED_VOLUME, now + delay, DUCK_ATTACK);
+    minor.gain.setTargetAtTime(1, now + delay + DUCK_HOLD, DUCK_RECOVERY / 3);
+  }
 
   return {
-    play: ({ name, delay = 0, pitch = 1, loudness: distance = 1, pan = 0 }) => {
+    play: ({ name, delay = 0, pitch = 1, loudness: heard = 1, pan = 0 }) => {
       const { echo: echoAmount, gap, variation = 0, important = false, group } = recipeOf(name);
       const now = ctx.currentTime;
       const versions = sounds.get(name);
@@ -122,30 +160,23 @@ export function createMixer(ctx: BaseAudioContext, sounds: ReadonlyMap<SoundName
       if (!buffer || now < (availableAt.get(name) ?? 0) || (playing >= MAX_VOICES && !important)) return;
       const turnVolume = group ? requestTurn(group, now) : 1;
       if (turnVolume === 0) return;
-      const loudness = important ? 1 : distance * turnVolume; // what matters is heard from anywhere
       availableAt.set(name, now + gap);
 
-      const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: pitch * (1 + (Math.random() * 2 - 1) * variation) });
-      const volume = new GainNode(ctx, { gain: loudness });
-      const panner = new StereoPannerNode(ctx, { pan });
-      source.connect(volume).connect(panner).connect(important ? master : minor);
-      // The echo ignores distance: what is far away arrives more through the hall than directly.
-      const echoSend = new GainNode(ctx, { gain: echoAmount * Math.sqrt(loudness) });
-      source.connect(echoSend).connect(echo);
       playing += 1;
-      source.onended = () => {
+      const voice = {
+        pitch: pitch * (1 + (Math.random() * 2 - 1) * variation),
+        loudness: important ? 1 : heard * turnVolume, // what matters is heard from anywhere
+        pan,
+        echoAmount,
+        output: important ? master : minor,
+        at: now + delay,
+      };
+      start(buffer, voice, () => {
         playing -= 1;
         const turn = group && turns.get(group);
         if (turn) turn.playing -= 1;
-        for (const node of [source, volume, panner, echoSend]) node.disconnect();
-      };
-      source.start(now + delay);
-
-      if (important) {
-        minor.gain.cancelScheduledValues(now);
-        minor.gain.setTargetAtTime(DUCKED_VOLUME, now + delay, 0.015);
-        minor.gain.setTargetAtTime(1, now + delay + 0.25, DUCK_RECOVERY / 3);
-      }
+      });
+      if (important) duck(now, delay);
     },
     loop: (name, volume, fade) => {
       const existing = loops.get(name);
