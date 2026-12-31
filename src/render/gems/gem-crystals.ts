@@ -124,7 +124,7 @@ export function createGemCrystals(scene: T.Scene, environment: T.Texture | null,
       const hop = Math.sin(k * Math.PI) * 0.9 * (1 - k * 0.3);
       const appear = k < 1 ? 1 - (1 - k) ** 3 : 1;
       const float = Math.sin(t * 2.6 + s.phase) * 0.07;
-      pos.set(x, HEIGHT + float * (1 - s.pull) + hop + s.pull * 0.25, g.z);
+      pos.set(x, HEIGHT + float * (1 - s.pull) + hop + s.pull * 0.25, z);
 
       q.setFromAxisAngle(up, s.spin);
       if (s.pull > 0.01 && fast > 0.01) {
