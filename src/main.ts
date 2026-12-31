@@ -1,15 +1,15 @@
 import { schedule, pausedSchedule } from "./schedule";
-import { createRun } from "./entidades/run";
-import { listenToControls } from "./entrada/controls";
-import type { Upgrade } from "./componentes/components";
+import { createRun } from "./entities/run";
+import { listenToControls } from "./input/controls";
+import type { Upgrade } from "./components/components";
 import { createMusicButton, createSoundButton } from "./hud/sound-buttons";
 import { createBossBar } from "./hud/boss-bar";
 import { createChoiceScreen } from "./hud/choice-screen";
 import { createPanel } from "./hud/panel";
-import { asReadonly } from "./mundo/world";
-import { createCardArts } from "./render/cartas/card-arts";
+import { asReadonly } from "./world/world";
+import { createCardArts } from "./render/cards/card-arts";
 import { createScene } from "./render/scene";
-import { createSound } from "./render/som/sound";
+import { createSound } from "./render/sound/sound";
 
 const target = document.querySelector<HTMLElement>("#game");
 if (!target) throw new Error("The page has no #game element.");

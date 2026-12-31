@@ -1,6 +1,6 @@
 import { type BufferGeometry, InstancedBufferAttribute, InstancedMesh, type Material, Matrix4, Quaternion, type Scene, Vector3 } from "three";
-import type { GameEvent } from "../../componentes/components";
-import type { ReadonlyWorld } from "../../mundo/world";
+import type { GameEvent } from "../../components/components";
+import type { ReadonlyWorld } from "../../world/world";
 import { createTracker } from "../tracker";
 
 /** What every creature on the screen has. */

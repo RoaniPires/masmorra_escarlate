@@ -16,7 +16,7 @@ os arquivos inteiros em volta do que mudou.
 
 Confira, nesta ordem:
 
-1. **TDD.** Todo comportamento novo em `sistemas/`, `entidades/` ou `calculo/` tem um commit `teste:`
+1. **TDD.** Todo comportamento novo em `systems/`, `entities/` ou `formulas/` tem um commit `teste:`
    antes do `jogo:`. Teste escrito depois do código é bloqueante. `cobertura:` só para teste que já
    nasce verde.
 2. **Testes que sumiram.** Teste apagado, pulado ou afrouxado é bloqueante, a não ser que outro cubra o
@@ -25,7 +25,7 @@ Confira, nesta ordem:
    mesmos sorteios, mesmo desenho. Mudança escondida em refatoração é bloqueante. Em `jogo:`, o que o
    código faz bate com `docs/jogo.md`.
 4. **Boas práticas.** A arquitetura ECS de `docs/arquitetura.md`, inclusive o que a trava não pega:
-   movimento multiplicado por `frame.dt` e nenhuma regra de jogo em `render/`, `hud/` ou `entrada/`.
+   movimento multiplicado por `frame.dt` e nenhuma regra de jogo em `render/`, `hud/` ou `input/`.
    Tipos precisos, sem conversão forçada que esconda erro. O que é criado na placa de vídeo é
    reaproveitado ou liberado.
 5. **Código limpo.** Uma função faz uma coisa e cabe na cabeça. Nomes dizem o que a coisa é. Sem código
@@ -33,8 +33,8 @@ Confira, nesta ordem:
    abstração que ninguém usa.
 6. **Inglês no código.** Variáveis, funções, tipos, arquivos, textos internos e comentários em inglês.
    Ficam em português: a documentação (`docs/`, `README.md`, `CLAUDE.md`), as mensagens de commit, tudo o
-   que o jogador lê na tela e as mensagens da checagem. Nome novo em português é bloqueante, menos em arquivo
-   ainda não traduzido, que segue a língua dele, e nos nomes que a trava exige.
+   que o jogador lê na tela e as mensagens da checagem. Nome novo em português é bloqueante. O nome de
+   cada coisa do jogo no código está em `docs/glossario.md`.
 7. **Comentários.** Aponte para remover todo comentário que não fale do jogo ou do código: conversa,
    opinião, recado, nome de pessoa, história de como se chegou ali, número de tarefa. Aponte também o que
    só repete o código. Comentário pessoal é bloqueante, porque o repositório é público.

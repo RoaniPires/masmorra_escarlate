@@ -1,4 +1,4 @@
-import type { Upgrade } from "../componentes/components";
+import type { Upgrade } from "../components/components";
 
 /** Each upgrade's own symbol, drawn in SVG (stroke in currentColor, on a 100 by 100 square). */
 const OWN_ICONS: Record<Exclude<Upgrade, "bounce" | "power">, string> = {

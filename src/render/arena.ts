@@ -1,6 +1,6 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PointLight } from "three";
-import { ARENA_HALF_SIZE } from "../calculo/arena";
-import { WALL_HEIGHT } from "./paredes/plan";
+import { ARENA_HALF_SIZE } from "../formulas/arena";
+import { WALL_HEIGHT } from "./walls/plan";
 
 /** Floor, walls and a torch on top of each corner: the only real lights of the arena. */
 export function buildArena(floor: Mesh, walls: Group): Group {

@@ -1,5 +1,5 @@
-import type { Upgrade } from "../componentes/components";
-import type { ReadonlyWorld } from "../mundo/world";
+import type { Upgrade } from "../components/components";
+import type { ReadonlyWorld } from "../world/world";
 import { findElement } from "./element";
 import { ICONS } from "./icons";
 

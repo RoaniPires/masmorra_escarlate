@@ -1,5 +1,5 @@
 import { Color, type DirectionalLight, type HemisphereLight } from "three";
-import type { ReadonlyWorld } from "../mundo/world";
+import type { ReadonlyWorld } from "../world/world";
 import type { Cleansing } from "./cleansing-shader";
 
 /** How many defeated bosses until the arena is clean. */

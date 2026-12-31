@@ -10,7 +10,7 @@
       "Bash(git commit *)", "PowerShell(git commit *)"
     ],
     "ask": [
-      "Edit(/CLAUDE.md)", "Edit(/docs/arquitetura.md)", "Edit(/arquitetura/**)", "Edit(/scripts/**)",
+      "Edit(/CLAUDE.md)", "Edit(/docs/arquitetura.md)", "Edit(/architecture/**)", "Edit(/scripts/**)",
       "Edit(/.githooks/**)", "Edit(/.github/**)", "Edit(/.claude/**)", "Edit(/eslint.config.mjs)", "Edit(/tsconfig.json)"
     ],
     "deny": [

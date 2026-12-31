@@ -59,5 +59,5 @@ As regras do jogo estão em `docs/jogo.md`.
 37. [x] Voo da arcanista: com duas cartas de Pés ligeiros ou mais, ela voa sentada de lado no cajado em vez de andar, e pousa ao parar
 38. [x] Coroa Arcana para quando há tiros demais, tiro que fica ameaçador com o Golpe forte e Mira dividida saindo em roda (issue #4)
 39. [x] Coração da Tormenta depois de todo chefe, com uma horda mais rápida e resistente enquanto ele bate
-40. [x] Sons do zero: gravações de fantasia sombria, ambiente de caverna e música que muda com o chefe, com botão próprio (tecla N); os créditos exigidos pela licença estão em public/sons/creditos.txt
+40. [x] Sons do zero: gravações de fantasia sombria, ambiente de caverna e música que muda com o chefe, com botão próprio (tecla N); os créditos exigidos pela licença estão em public/sounds/creditos.txt
 41. [x] Som limpo na multidão: cada família de sons tem um limite de vozes e de ritmo, e o que se repete sai mais baixo
