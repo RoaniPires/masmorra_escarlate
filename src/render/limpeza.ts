@@ -1,6 +1,6 @@
 import type { Color as Cor, DirectionalLight, HemisphereLight } from "three";
 import { Color } from "three";
-import type { MundoLeitura } from "../mundo/mundo";
+import type { ReadonlyWorld } from "../mundo/world";
 import type { Limpeza } from "./chao";
 
 /** Quantos chefes derrotados até a arena ficar limpa. */
@@ -17,7 +17,7 @@ const LIMPA = { fundo: "#7aa6d8", ceu: "#dfefff", chao: "#5a5040", sol: "#fff4dc
  * A Tormenta recua a cada chefe derrotado: o chão, as paredes e a luz vão da Tormenta à ruína
  * limpa em quatro passos. Cada passo chega numa onda que sai de onde o chefe caiu.
  */
-export function criarLimpeza(limpeza: Limpeza, ceu: HemisphereLight, sol: DirectionalLight, fundo: Cor): (mundo: MundoLeitura, dt: number) => void {
+export function criarLimpeza(limpeza: Limpeza, ceu: HemisphereLight, sol: DirectionalLight, fundo: Cor): (world: ReadonlyWorld, dt: number) => void {
   let passo = 0;
   let onda = -1;
   const queda = { x: 0, z: 0 };
@@ -32,17 +32,17 @@ export function criarLimpeza(limpeza: Limpeza, ceu: HemisphereLight, sol: Direct
   }
   pintar(0);
 
-  return (mundo, dt) => {
+  return (world, dt) => {
     limpeza.uT.value += dt;
     // Onde o último chefe caiu: a onda sai dali.
-    for (const { evento, posicao } of mundo.with("evento", "posicao")) {
-      if (evento.tipo === "morte" && (evento.quem === "chefe" || evento.quem === "coracaoTormenta")) {
-        queda.x = posicao.x;
-        queda.z = posicao.z;
+    for (const { event, position } of world.with("event", "position")) {
+      if (event.kind === "death" && (event.who === "boss" || event.who === "stormHeart")) {
+        queda.x = position.x;
+        queda.z = position.z;
       }
     }
-    const [contagem] = mundo.with("relogio");
-    const derrotados = contagem?.relogio.derrotados ?? 0;
+    const [contagem] = world.with("clock");
+    const derrotados = contagem?.clock.defeated ?? 0;
     const alvo = Math.min(PASSOS, derrotados);
     if (alvo < passo) {
       // A partida recomeçou: a Tormenta volta de uma vez.

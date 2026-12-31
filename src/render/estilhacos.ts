@@ -1,5 +1,5 @@
 import { Color, Euler, InstancedMesh, Matrix4, MeshStandardMaterial, TetrahedronGeometry, type Scene, Vector3 } from "three";
-import type { MundoLeitura } from "../mundo/mundo";
+import type { ReadonlyWorld } from "../mundo/world";
 import { VISUAL } from "./corpos";
 
 const MAXIMO = 300;
@@ -19,7 +19,7 @@ export interface Estouro {
 }
 
 export interface Estilhacos {
-  desenhar: (mundo: MundoLeitura, dt: number) => void;
+  desenhar: (world: ReadonlyWorld, dt: number) => void;
   soltar: (estouro: Estouro) => void;
 }
 
@@ -51,12 +51,12 @@ export function criarEstilhacos(cena: Scene): Estilhacos {
     pedacos.push(...espalhar(estouro));
   };
 
-  const desenhar: Estilhacos["desenhar"] = (mundo, dt) => {
-    for (const { evento, posicao } of mundo.with("evento", "posicao")) {
-      const quem = evento.tipo === "morte" ? evento.quem : evento.tipo === "fim" ? "heroi" : undefined;
-      if (!quem || quem === "chefe") continue;
+  const desenhar: Estilhacos["desenhar"] = (world, dt) => {
+    for (const { event, position } of world.with("event", "position")) {
+      const quem = event.kind === "death" ? event.who : event.kind === "gameOver" ? "hero" : undefined;
+      if (!quem || quem === "boss") continue;
       const { tamanho, cor } = VISUAL[quem];
-      soltar({ ...posicao, y: tamanho / 2, cor, quantos: Math.round(6 + tamanho * 8), forca: 4, tamanho: 1 });
+      soltar({ ...position, y: tamanho / 2, cor, quantos: Math.round(6 + tamanho * 8), forca: 4, tamanho: 1 });
     }
 
     for (const p of pedacos) {

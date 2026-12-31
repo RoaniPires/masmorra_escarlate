@@ -1,14 +1,14 @@
 import { expect, test } from "vitest";
 import { CORACAO } from "../calculo/chefe";
-import { criarMundo } from "../mundo/mundo";
+import { createWorld } from "../mundo/world";
 import { sistemaPerseguirJogador } from "./perseguir-jogador";
 
-function velocidadeDoInimigo(posicao: { x: number; z: number }, jogador?: { x: number; z: number }) {
-  const mundo = criarMundo();
+function velocidadeDoInimigo(posicao: { x: number; z: number }, player?: { x: number; z: number }) {
+  const world = createWorld();
   const velocidade = { x: 9, z: 9 };
-  mundo.add({ posicao, velocidade, persegue: 2, raio: 0.4 });
-  if (jogador) mundo.add({ jogador: { rapidez: 6 }, posicao: jogador });
-  sistemaPerseguirJogador(mundo);
+  world.add({ position: posicao, velocity: velocidade, chase: 2, radius: 0.4 });
+  if (player) world.add({ player: { speed: 6 }, position: player });
+  sistemaPerseguirJogador(world);
   return velocidade;
 }
 
@@ -27,21 +27,21 @@ test("sem jogador, fica parado", () => {
 });
 
 test("todos ficam mais rápidos conforme a partida avança", () => {
-  const mundo = criarMundo();
+  const world = createWorld();
   const velocidade = { x: 0, z: 0 };
-  mundo.add({ posicao: { x: 0, z: 0 }, velocidade, persegue: 2, raio: 0.4 });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 5, z: 0 } });
-  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 500 } });
-  sistemaPerseguirJogador(mundo);
+  world.add({ position: { x: 0, z: 0 }, velocity: velocidade, chase: 2, radius: 0.4 });
+  world.add({ player: { speed: 6 }, position: { x: 5, z: 0 } });
+  world.add({ spawner: { timeLeft: 0, interval: 1, spawned: 500 } });
+  sistemaPerseguirJogador(world);
   expect(velocidade.x).toBeGreaterThan(2);
 });
 
 function velocidadeDoChefe(distancia: number) {
-  const mundo = criarMundo();
+  const world = createWorld();
   const velocidade = { x: 9, z: 9 };
-  mundo.add({ posicao: { x: distancia, z: 0 }, velocidade, persegue: 2, raio: 1.5, chefe: { total: 10 } });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  sistemaPerseguirJogador(mundo);
+  world.add({ position: { x: distancia, z: 0 }, velocity: velocidade, chase: 2, radius: 1.5, boss: { total: 10 } });
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  sistemaPerseguirJogador(world);
   return velocidade;
 }
 
@@ -50,21 +50,21 @@ test.each([20, 6, 3])("o chefe vem para cima sem parar (a %d casas)", (distancia
 });
 
 test("o chefe anda sempre no ritmo dele, por mais que a partida tenha avançado", () => {
-  const mundo = criarMundo();
+  const world = createWorld();
   const velocidade = { x: 0, z: 0 };
-  mundo.add({ ninho: { falta: 1, intervalo: 1, chamados: 2000 } });
-  mundo.add({ posicao: { x: 20, z: 0 }, velocidade, persegue: 1.6, raio: 1.5, chefe: { total: 10 } });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  sistemaPerseguirJogador(mundo);
+  world.add({ spawner: { timeLeft: 1, interval: 1, spawned: 2000 } });
+  world.add({ position: { x: 20, z: 0 }, velocity: velocidade, chase: 1.6, radius: 1.5, boss: { total: 10 } });
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  sistemaPerseguirJogador(world);
   expect(Math.hypot(velocidade.x, velocidade.z)).toBeCloseTo(1.6);
 });
 
 function velocidadeDeQuemGira(x: number, z: number) {
-  const mundo = criarMundo();
+  const world = createWorld();
   const velocidade = { x: 0, z: 0 };
-  mundo.add({ posicao: { x, z }, velocidade, persegue: 5, raio: 0.85, orbita: { distancia: 7 } });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  sistemaPerseguirJogador(mundo);
+  world.add({ position: { x, z }, velocity: velocidade, chase: 5, radius: 0.85, orbit: { distance: 7 } });
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  sistemaPerseguirJogador(world);
   return velocidade;
 }
 
@@ -83,22 +83,22 @@ test("quem gira, perto demais, se afasta", () => {
 });
 
 test("o paralisado não corre atrás do jogador", () => {
-  const mundo = criarMundo();
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  const inimigo = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 }, velocidade: { x: 0, z: 0 }, paralisado: { resta: 0.5 } });
-  sistemaPerseguirJogador(mundo);
-  expect(inimigo.velocidade).toEqual({ x: 0, z: 0 });
+  const world = createWorld();
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  const inimigo = world.add({ chase: 2, radius: 0.4, position: { x: 5, z: 0 }, velocity: { x: 0, z: 0 }, paralyzed: { remaining: 0.5 } });
+  sistemaPerseguirJogador(world);
+  expect(inimigo.velocity).toEqual({ x: 0, z: 0 });
 });
 
 test("enquanto o Coração da Tormenta bate, os monstros comuns correm mais", () => {
-  const mundo = criarMundo();
+  const world = createWorld();
   const velocidade = { x: 0, z: 0 };
-  mundo.add({ posicao: { x: 0, z: 0 }, velocidade, persegue: 2, raio: 0.4 });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 5, z: 0 } });
-  const coracao = mundo.add({ coracaoTormenta: { resta: 5, total: 100, volta: 0 } });
-  sistemaPerseguirJogador(mundo);
+  world.add({ position: { x: 0, z: 0 }, velocity: velocidade, chase: 2, radius: 0.4 });
+  world.add({ player: { speed: 6 }, position: { x: 5, z: 0 } });
+  const coracao = world.add({ stormHeart: { remaining: 5, total: 100, lap: 0 } });
+  sistemaPerseguirJogador(world);
   expect(velocidade.x).toBeCloseTo(2 * CORACAO.pressa);
-  mundo.remove(coracao);
-  sistemaPerseguirJogador(mundo);
+  world.remove(coracao);
+  sistemaPerseguirJogador(world);
   expect(velocidade.x).toBeCloseTo(2);
 });

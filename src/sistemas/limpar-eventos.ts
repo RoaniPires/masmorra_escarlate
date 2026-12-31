@@ -1,6 +1,6 @@
-import type { Mundo } from "../mundo/mundo";
+import type { GameWorld } from "../mundo/world";
 
 /** Apaga os avisos do quadro anterior. */
-export function sistemaLimparEventos(mundo: Mundo): void {
-  for (const aviso of mundo.with("evento")) mundo.remove(aviso);
+export function sistemaLimparEventos(world: GameWorld): void {
+  for (const aviso of world.with("event")) world.remove(aviso);
 }

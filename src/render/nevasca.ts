@@ -3,7 +3,7 @@ import {
   type Scene,
 } from "three";
 import { PULSO } from "../calculo/pulso";
-import type { MundoLeitura } from "../mundo/mundo";
+import type { ReadonlyWorld } from "../mundo/world";
 import type { Particulas } from "./disparos/particulas";
 import { haNevasca } from "./gelo-shader";
 
@@ -27,7 +27,7 @@ interface Solto { x: number; y: number; z: number; vx?: number; vy?: number; vz?
  * A nevasca do Pulso Glacial em volta da arcanista: uma nuvem transparente de neve que gira, flocos
  * levados pelo vento e geada no chão. Quem descongela sacode a neve.
  */
-export function criarNevasca(cena: Scene, fumaca: Particulas): (mundo: MundoLeitura, dt: number) => void {
+export function criarNevasca(cena: Scene, fumaca: Particulas): (world: ReadonlyWorld, dt: number) => void {
   const quadrado = new PlaneGeometry(1, 1);
   const instancias = (n: number, atributos: Record<string, InstancedBufferAttribute>): InstancedBufferGeometry => {
     const g = new InstancedBufferGeometry();
@@ -165,19 +165,19 @@ export function criarNevasca(cena: Scene, fumaca: Particulas): (mundo: MundoLeit
     }
   }
 
-  return (mundo, dt) => {
+  return (world, dt) => {
     moverFlocos(dt);
-    const ativa = haNevasca(mundo);
-    const [jogador] = mundo.with("jogador", "posicao");
-    tufos.visible = ativa && jogador !== undefined;
+    const ativa = haNevasca(world);
+    const [player] = world.with("player", "position");
+    tufos.visible = ativa && player !== undefined;
     chao.visible = tufos.visible;
-    if (!jogador || !ativa) {
+    if (!player || !ativa) {
       congelados.clear();
       return;
     }
-    const { x: px, z: pz } = jogador.posicao;
-    const [arcanista] = mundo.with("jogador", "arma");
-    const R = arcanista?.arma.raioDoPulso ?? PULSO.raio;
+    const { x: px, z: pz } = player.position;
+    const [arcanista] = world.with("player", "weapon");
+    const R = arcanista?.weapon.pulseRadius ?? PULSO.raio;
     // A geada cresce junto: o desenho dela é feito para o raio normal.
     chao.scale.setScalar(R / PULSO.raio);
 
@@ -205,9 +205,9 @@ export function criarNevasca(cena: Scene, fumaca: Particulas): (mundo: MundoLeit
     tInfo.needsUpdate = true;
 
     const agora = new Set<object>();
-    for (const entidade of mundo.with("paralisado", "posicao", "raio")) {
+    for (const entidade of world.with("paralyzed", "position", "radius")) {
       agora.add(entidade);
-      congelados.set(entidade, { x: entidade.posicao.x, z: entidade.posicao.z, raio: entidade.raio });
+      congelados.set(entidade, { x: entidade.position.x, z: entidade.position.z, raio: entidade.radius });
     }
     for (const [quem, { x, z, raio }] of congelados) {
       if (agora.has(quem)) continue;

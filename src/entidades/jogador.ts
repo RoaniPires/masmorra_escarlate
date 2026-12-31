@@ -1,20 +1,20 @@
 import { INTERVALO_INICIAL } from "../calculo/forca";
 import { metaDoNivel } from "../calculo/niveis";
-import type { Mundo } from "../mundo/mundo";
+import type { GameWorld } from "../mundo/world";
 
 const RAPIDEZ = 6;
 
-export function criarJogador(mundo: Mundo): void {
-  mundo.add({
-    posicao: { x: 0, z: 0 },
-    velocidade: { x: 0, z: 0 },
-    jogador: { rapidez: RAPIDEZ },
-    empurrao: { x: 0, z: 0 },
-    arma: { falta: 0, intervalo: INTERVALO_INICIAL, tiros: 1 },
-    vida: { resta: 5, protecao: 0, maximo: 5 },
-    veneno: { tempo: 0, fora: 0, estagio: 0 },
-    coleta: { alcance: 2.5 },
-    experiencia: { nivel: 1, pontos: 0, meta: metaDoNivel(1) },
-    aparencia: "heroi",
+export function criarJogador(world: GameWorld): void {
+  world.add({
+    position: { x: 0, z: 0 },
+    velocity: { x: 0, z: 0 },
+    player: { speed: RAPIDEZ },
+    knockback: { x: 0, z: 0 },
+    weapon: { timeLeft: 0, interval: INTERVALO_INICIAL, shots: 1 },
+    health: { remaining: 5, immunity: 0, max: 5 },
+    poison: { time: 0, away: 0, stage: 0 },
+    pickup: { range: 2.5 },
+    experience: { level: 1, points: 0, goal: metaDoNivel(1) },
+    appearance: "hero",
   });
 }

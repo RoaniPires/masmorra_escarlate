@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
-import { criarMundo } from "../mundo/mundo";
+import { createWorld } from "../mundo/world";
 import { sistemaSepararInimigos } from "./separar-inimigos";
 
 function separar(a: { x: number; z: number }, b: { x: number; z: number }) {
-  const mundo = criarMundo();
-  mundo.add({ persegue: 2, raio: 0.4, posicao: a });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: b });
-  sistemaSepararInimigos(mundo);
+  const world = createWorld();
+  world.add({ chase: 2, radius: 0.4, position: a });
+  world.add({ chase: 2, radius: 0.4, position: b });
+  sistemaSepararInimigos(world);
   return Math.hypot(a.x - b.x, a.z - b.z);
 }
 
@@ -23,10 +23,10 @@ test("não mexe em quem está longe", () => {
 });
 
 test("o corpo sólido não deixa o jogador passar por dentro", () => {
-  const mundo = criarMundo();
+  const world = createWorld();
   const solido = { x: 0.3, z: 0 };
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
-  mundo.add({ persegue: 5, raio: 0.85, posicao: solido, solido: true });
-  sistemaSepararInimigos(mundo);
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 } });
+  world.add({ chase: 5, radius: 0.85, position: solido, solid: true });
+  sistemaSepararInimigos(world);
   expect(Math.hypot(solido.x, solido.z)).toBeGreaterThanOrEqual(0.85 + 0.4);
 });

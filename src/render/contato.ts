@@ -1,13 +1,17 @@
 import { InstancedMesh, Matrix4, PlaneGeometry, type Scene, ShaderMaterial } from "three";
-import type { MundoLeitura } from "../mundo/mundo";
+import { FICHAS } from "../calculo/inimigos";
+import type { Components } from "../componentes/components";
+import type { ReadonlyWorld } from "../mundo/world";
 
 /** Raio da sombra de contato de cada personagem, em casas. */
-const RAIO: Partial<Record<string, number>> = { heroi: 0.62, comum: 0.75, corredor: 0.5, bruto: 1.15, semeador: 1.1, viva: 0.9, escaravelho: 1.7, chefe: 2.2, lorde: 1.8 };
+const RAIO: Partial<Record<Components["appearance"], number>> = {
+  hero: 0.62, common: 0.75, runner: 0.5, brute: 1.15, sower: 1.1, jellyfish: 0.9, scarab: 1.7, boss: 2.2, lord: 1.8,
+};
 
 const MAXIMO = 260;
 
 /** A mancha escura onde cada um pisa: é ela que assenta o personagem no chão. */
-export function criarContato(cena: Scene): (mundo: MundoLeitura) => void {
+export function criarContato(cena: Scene): (world: ReadonlyWorld) => void {
   const material = new ShaderMaterial({
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
     vertexShader: "varying vec2 vUv; void main() { vUv = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }",
@@ -16,13 +20,13 @@ export function criarContato(cena: Scene): (mundo: MundoLeitura) => void {
   const malha = new InstancedMesh(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), material, MAXIMO);
   malha.frustumCulled = false; malha.count = 0; malha.renderOrder = 1; cena.add(malha);
   const m = new Matrix4();
-  return (mundo) => {
+  return (world) => {
     let i = 0;
-    for (const { aparencia, posicao, raio } of mundo.with("aparencia", "posicao")) {
-      const base = RAIO[aparencia];
+    for (const { appearance, position, radius } of world.with("appearance", "position")) {
+      const base = RAIO[appearance];
       if (!base || i >= MAXIMO) continue;
-      const r = aparencia === "viva" ? base * ((raio ?? 0.8) / 0.8) : base;
-      malha.setMatrixAt(i++, m.makeScale(r, 1, r).setPosition(posicao.x, 0.02, posicao.z));
+      const r = appearance === "jellyfish" ? base * ((radius ?? FICHAS.jellyfish.raio) / FICHAS.jellyfish.raio) : base;
+      malha.setMatrixAt(i++, m.makeScale(r, 1, r).setPosition(position.x, 0.02, position.z));
     }
     malha.count = i; malha.instanceMatrix.needsUpdate = true;
   };

@@ -1,7 +1,7 @@
 import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { AGUA_VIVA, tamanhoDaViva } from "../../calculo/inimigos";
-import type { MundoLeitura } from "../../mundo/mundo";
+import type { ReadonlyWorld } from "../../mundo/world";
 import { sorte, type Particulas } from "../disparos/particulas";
 import { criarAguasVivas } from "./escultura";
 import { criarNuvens } from "./nuvem";
@@ -15,7 +15,7 @@ const VIRADA = 5;
 interface Viva { x: number; z: number; giro: number; sorte: number; tamanho: number; rasga: number; morte: number; anda: number }
 
 /** Desenha as águas-vivas e as nuvens delas. Devolve a função que as atualiza a cada quadro. */
-export function criarVivas(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (mundo: MundoLeitura, dt: number) => void {
+export function criarVivas(cena: Scene, ambiente: Texture, brilho: Particulas, fumaca: Particulas): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const { malhas, estado } = criarAguasVivas(MAXIMO, relogio, ambiente);
   for (const malha of malhas) {
@@ -65,40 +65,40 @@ export function criarVivas(cena: Scene, ambiente: Texture, brilho: Particulas, f
     if (forca > 0.5 && Math.random() < dt * 14 * e) garoa(v.x, v.z, e);
   }
 
-  return (mundo, dt) => {
+  return (world, dt) => {
     relogio.value += dt;
-    const [jogador] = mundo.with("jogador", "posicao");
+    const [player] = world.with("player", "position");
     const sumidos = new Set(vivas.keys());
     let i = 0;
     nuvens.comecar();
 
-    for (const entidade of mundo.with("aguaViva", "posicao")) {
+    for (const entidade of world.with("jellyfish", "position")) {
       if (i >= MAXIMO) break;
       sumidos.delete(entidade);
-      const { aguaViva, posicao, velocidade, mitose } = entidade;
+      const { jellyfish, position, velocity, mitosis } = entidade;
       let v = vivas.get(entidade);
       if (!v) {
-        v = { x: posicao.x, z: posicao.z, giro: 0, sorte: Math.random(), tamanho: aguaViva.tamanho, rasga: 0, morte: 0, anda: 0 };
+        v = { x: position.x, z: position.z, giro: 0, sorte: Math.random(), tamanho: jellyfish.size, rasga: 0, morte: 0, anda: 0 };
         vivas.set(entidade, v);
       }
-      v.x = posicao.x;
-      v.z = posicao.z;
-      const rasga = mitose ? 1 - Math.max(0, mitose.resta) / AGUA_VIVA.mitose : 0;
+      v.x = position.x;
+      v.z = position.z;
+      const rasga = mitosis ? 1 - Math.max(0, mitosis.remaining) / AGUA_VIVA.mitose : 0;
       if (rasga > 0 && v.rasga === 0) centelhas(v.x, v.z, tamanhoDaViva(v.tamanho).escala);
       v.rasga = rasga;
       // De frente para o jogador, menos quando está se dividindo.
-      if (jogador && !mitose) {
-        const alvo = Math.atan2(jogador.posicao.x - posicao.x, jogador.posicao.z - posicao.z);
+      if (player && !mitosis) {
+        const alvo = Math.atan2(player.position.x - position.x, player.position.z - position.z);
         v.giro += Math.atan2(Math.sin(alvo - v.giro), Math.cos(alvo - v.giro)) * Math.min(1, dt * VIRADA);
       }
-      const mexe = !mitose && velocidade !== undefined && Math.hypot(velocidade.x, velocidade.z) > 0.3 ? 1 : 0;
+      const mexe = !mitosis && velocity !== undefined && Math.hypot(velocity.x, velocity.z) > 0.3 ? 1 : 0;
       v.anda += (mexe - v.anda) * Math.min(1, dt * 4);
       pintar(i, v, dt);
       i += 1;
     }
 
     // Só se apaga quem morreu de fato; quem terminou a mitose já virou as filhas.
-    const houveMorte = [...mundo.with("evento")].some(({ evento }) => evento.tipo === "morte" && evento.quem === "viva");
+    const houveMorte = [...world.with("event")].some(({ event }) => event.kind === "death" && event.who === "jellyfish");
     for (const entidade of sumidos) {
       const v = vivas.get(entidade);
       vivas.delete(entidade);

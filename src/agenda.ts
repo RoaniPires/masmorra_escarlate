@@ -1,4 +1,4 @@
-import type { Sistema } from "./mundo/quadro";
+import type { System } from "./mundo/frame";
 import { sistemaAcertarInimigos } from "./sistemas/acertar-inimigos";
 import { sistemaAtirar } from "./sistemas/atirar";
 import { sistemaChamarChefe } from "./sistemas/chamar-chefe";
@@ -33,7 +33,7 @@ import { sistemaTerminarChegada } from "./sistemas/terminar-chegada";
 import { sistemaVencer } from "./sistemas/vencer";
 
 /** Os sistemas, na ordem em que rodam a cada quadro. */
-export const agenda: readonly Sistema[] = [
+export const agenda: readonly System[] = [
   sistemaPausar,
   sistemaLimparEventos,
   sistemaEscolherMelhoria,
@@ -69,7 +69,7 @@ export const agenda: readonly Sistema[] = [
 ];
 
 /** O que ainda roda com o jogo parado: na pausa, na escolha de melhoria, na chegada do chefe e depois do fim. */
-export const agendaDaPausa: readonly Sistema[] = [
+export const agendaDaPausa: readonly System[] = [
   sistemaPausar,
   sistemaLimparEventos,
   sistemaEscolherMelhoria,

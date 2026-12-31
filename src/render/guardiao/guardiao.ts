@@ -3,8 +3,8 @@ import {
   MeshPhysicalMaterial, RingGeometry, type Scene, type Texture,
 } from "three";
 import { CHEGADA } from "../../calculo/chefe";
-import type { Componentes } from "../../componentes/componentes";
-import type { MundoLeitura } from "../../mundo/mundo";
+import type { Components } from "../../componentes/components";
+import type { ReadonlyWorld } from "../../mundo/world";
 import type { Estouro } from "../estilhacos";
 import { criarPoeira } from "../poeira";
 import {
@@ -34,7 +34,7 @@ export interface Efeitos {
   escurecer: (quanto: number) => void;
 }
 
-type Chefe = Readonly<Pick<Componentes, "posicao" | "vida" | "cuspe" | "chefe">>;
+type Chefe = Readonly<Pick<Components, "position" | "health" | "spit" | "boss">>;
 
 type Fase = "ausente" | "chegando" | "vivo" | "morrendo";
 
@@ -50,7 +50,7 @@ const BRASA = new Color("#ff2410");
 const passo = (t: number, inicio: number, fim: number) => smoothstep(t, inicio, fim);
 
 /** Monta o Guardião e devolve a função que o desenha e anima, da chegada à morte. */
-export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos): (mundo: MundoLeitura, dt: number) => void {
+export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos): (world: ReadonlyWorld, dt: number) => void {
   const { corpo, cabeca, globo, cima, baixo, materiais, ondas } = montar(ambiente);
   const onda = criarOndaDeChoque();
   const cratera = criarCratera();
@@ -177,26 +177,26 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     }
   }
 
-  function viver(chefe: Chefe, mundo: MundoLeitura, dt: number): void {
+  function viver(chefe: Chefe, world: ReadonlyWorld, dt: number): void {
     cabeca.visible = true;
     cratera.brasa.value = 0.35 + Math.sin(relogio * 2) * 0.1;
-    furia = damp(furia, chefe.vida.resta < chefe.chefe.total * LIMITE_DA_FURIA ? 1 : 0, 3, dt);
+    furia = damp(furia, chefe.health.remaining < chefe.boss.total * LIMITE_DA_FURIA ? 1 : 0, 3, dt);
 
-    const [jogador] = mundo.with("jogador", "posicao");
-    if (jogador) {
-      const x = jogador.posicao.x - chefe.posicao.x;
-      const z = jogador.posicao.z - chefe.posicao.z;
+    const [player] = world.with("player", "position");
+    if (player) {
+      const x = player.position.x - chefe.position.x;
+      const z = player.position.z - chefe.position.z;
       const distancia = Math.hypot(x, z) || 1;
       olharPara(x / distancia, z / distancia, dt);
     }
 
     // A espera subiu: ele acabou de cuspir.
-    if (chefe.cuspe.falta > falta + 0.5) {
+    if (chefe.spit.timeLeft > falta + 0.5) {
       tranco = 1;
-      onda.soltar(chefe.posicao.x, chefe.posicao.z);
+      onda.soltar(chefe.position.x, chefe.position.z);
       efeitos.sacudir(0.16);
     }
-    falta = chefe.cuspe.falta;
+    falta = chefe.spit.timeLeft;
     tranco = Math.max(0, tranco - dt * 2.6);
 
     // Encolhe antes de cuspir; depois estica e volta balançando.
@@ -218,8 +218,8 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     const fechado = piscada < 0 && aviso === 0 ? Math.sin((-piscada / PISCADA) * Math.PI) : 0;
     abrir((1 + aviso * 0.35 + furia * 0.12) * (1 - fechado));
 
-    clarao = chefe.vida.resta < vida ? CLARAO : Math.max(0, clarao - dt);
-    vida = chefe.vida.resta;
+    clarao = chefe.health.remaining < vida ? CLARAO : Math.max(0, clarao - dt);
+    vida = chefe.health.remaining;
     acender(0.9 + aviso * 2.5 + furia * 0.7, clarao > 0 ? 0.13 : 0);
   }
 
@@ -263,20 +263,20 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     if (t > MORTE) entrar("ausente");
   }
 
-  return (mundo, dt) => {
-    const [chefe] = mundo.with("chefe", "posicao", "vida", "cuspe");
+  return (world, dt) => {
+    const [chefe] = world.with("boss", "position", "health", "spit");
     // Caiu agora? Então morre na tela; sumiu sem cair (partida nova), some de vez.
-    const caiu = [...mundo.with("evento")].some(({ evento }) => evento.tipo === "morte" && evento.quem === "chefe");
+    const caiu = [...world.with("event")].some(({ event }) => event.kind === "death" && event.who === "boss");
     if (chefe && (fase === "ausente" || fase === "morrendo")) {
-      entrar(chefe.chegando ? "chegando" : "vivo");
+      entrar(chefe.arriving ? "chegando" : "vivo");
       // Sem chegada, ele voltou do Coração da Tormenta: já luta, com a cratera embaixo.
-      if (!chefe.chegando) cratera.grupo.position.set(chefe.posicao.x, 0, chefe.posicao.z);
+      if (!chefe.arriving) cratera.grupo.position.set(chefe.position.x, 0, chefe.position.z);
     }
     else if (!chefe && caiu && (fase === "chegando" || fase === "vivo")) entrar("morrendo");
     else if (!chefe && !caiu && (fase === "chegando" || fase === "vivo")) entrar("ausente");
     else if (fase === "chegando" && t >= CHEGADA) {
       entrar("vivo");
-      falta = chefe?.cuspe.falta ?? 0;
+      falta = chefe?.spit.timeLeft ?? 0;
     }
 
     t += dt;
@@ -286,7 +286,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     cratera.atualizar();
     // Na fúria e na agonia, os tentáculos se debatem.
     ondas.tempo.value += dt * (1 + furia * 1.3 + (fase === "morrendo" ? 2.5 * (1 - ondas.murcho.value) : 0));
-    if (chefe) corpo.position.set(chefe.posicao.x, 0, chefe.posicao.z);
+    if (chefe) corpo.position.set(chefe.position.x, 0, chefe.position.z);
     if (fase === "chegando" && !nasceu) {
       nasceu = true;
       cratera.grupo.position.copy(corpo.position);
@@ -296,7 +296,7 @@ export function criarGuardiao(cena: Scene, ambiente: Texture, efeitos: Efeitos):
     corpo.position.y = ALTURA + Math.sin(relogio * (1.5 + furia * 2)) * 0.12 * flutua;
 
     if (fase === "chegando") chegar(dt);
-    else if (fase === "vivo" && chefe) viver(chefe, mundo, dt);
+    else if (fase === "vivo" && chefe) viver(chefe, world, dt);
     else if (fase === "morrendo") morrer(dt);
   };
 }

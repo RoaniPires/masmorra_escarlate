@@ -1,7 +1,7 @@
-import type { Entrada } from "../mundo/quadro";
+import type { PlayerInput } from "../mundo/frame";
 import { puxar, type Ponto } from "./alavanca";
 
-const TECLAS: Record<string, Entrada> = {
+const TECLAS: Record<string, PlayerInput> = {
   KeyW: { x: 0, z: -1 },
   KeyS: { x: 0, z: 1 },
   KeyA: { x: -1, z: 0 },
@@ -15,14 +15,14 @@ const TECLAS: Record<string, Entrada> = {
 const entre = (valor: number) => Math.min(1, Math.max(-1, valor));
 
 /** Escuta teclado e toque. Devolve a função que diz para onde o jogador quer ir agora. */
-export function escutarControles(alvo: HTMLElement): () => Entrada {
+export function escutarControles(alvo: HTMLElement): () => PlayerInput {
   const apertadas = new Set<string>();
   let dedo: { id: number; centro: Ponto } | null = null;
-  let arrasto: Entrada = { x: 0, z: 0 };
-  let pausa: Entrada["pausa"];
+  let arrasto: PlayerInput = { x: 0, z: 0 };
+  let pausa: PlayerInput["pause"];
 
   addEventListener("keydown", (e) => {
-    if (e.code === "Escape" && !e.repeat) pausa = "alternar";
+    if (e.code === "Escape" && !e.repeat) pausa = "toggle";
     if (!(e.code in TECLAS)) return;
     e.preventDefault();
     apertadas.add(e.code);
@@ -31,10 +31,10 @@ export function escutarControles(alvo: HTMLElement): () => Entrada {
   addEventListener("blur", () => {
     apertadas.clear();
     soltar();
-    pausa = "pausar";
+    pausa = "pause";
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) pausa = "pausar";
+    if (document.hidden) pausa = "pause";
   });
 
   function soltar(): void {
@@ -42,7 +42,7 @@ export function escutarControles(alvo: HTMLElement): () => Entrada {
     arrasto = { x: 0, z: 0 };
   }
   alvo.addEventListener("pointerdown", (e) => {
-    pausa = "retomar";
+    pausa = "resume";
     if (dedo) return;
     dedo = { id: e.pointerId, centro: { x: e.clientX, y: e.clientY } };
     alvo.setPointerCapture(e.pointerId);
@@ -67,6 +67,6 @@ export function escutarControles(alvo: HTMLElement): () => Entrada {
     }
     const pedido = pausa;
     pausa = undefined;
-    return { x: entre(soma.x), z: entre(soma.z), pausa: pedido };
+    return { x: entre(soma.x), z: entre(soma.z), pause: pedido };
   };
 }

@@ -1,6 +1,6 @@
 import { congelar, haNevasca } from "../gelo-shader";
 import { InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, type Scene, Vector3 } from "three";
-import type { MundoLeitura } from "../../mundo/mundo";
+import type { ReadonlyWorld } from "../../mundo/world";
 import { esculpirQuerubim } from "./escultura";
 import { criarMateriais } from "./movimento";
 
@@ -38,7 +38,7 @@ interface Ponto {
 }
 
 /** Desenha todos os corredores. Devolve a função que os atualiza a cada quadro. */
-export function criarQuerubins(cena: Scene): (mundo: MundoLeitura, dt: number) => void {
+export function criarQuerubins(cena: Scene): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const materiais = criarMateriais(relogio);
   const { corpo, asas } = esculpirQuerubim();
@@ -79,35 +79,35 @@ export function criarQuerubins(cena: Scene): (mundo: MundoLeitura, dt: number) =
     gelo.setXY(i, q.gelo ?? 0, q.pausa ?? 0);
   }
 
-  return (mundo, dt) => {
+  return (world, dt) => {
     relogio.value += dt;
-    const [jogador] = mundo.with("jogador", "posicao");
+    const [player] = world.with("player", "position");
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
-    const gela = haNevasca(mundo);
-    for (const entidade of mundo.with("posicao", "vida", "aparencia")) {
-      if (entidade.aparencia !== "corredor" || i >= MAXIMO) continue;
+    const gela = haNevasca(world);
+    for (const entidade of world.with("position", "health", "appearance")) {
+      if (entidade.appearance !== "runner" || i >= MAXIMO) continue;
       sumidos.delete(entidade);
-      const { posicao, vida } = entidade;
+      const { position, health } = entidade;
       let q = vivos.get(entidade);
       if (!q) {
-        q = { x: posicao.x, z: posicao.z, giro: 0, sorte: Math.random(), vida: vida.resta, clarao: 0, mergulho: 0, morte: 0 };
+        q = { x: position.x, z: position.z, giro: 0, sorte: Math.random(), vida: health.remaining, clarao: 0, mergulho: 0, morte: 0 };
         vivos.set(entidade, q);
       }
-      q.x = posicao.x;
-      q.z = posicao.z;
-      const longe = virar(q, posicao, jogador?.posicao, dt);
+      q.x = position.x;
+      q.z = position.z;
+      const longe = virar(q, position, player?.position, dt);
       mergulhar(q, longe < PERTO, dt);
-      q.clarao = vida.resta < q.vida ? CLARAO : Math.max(0, q.clarao - dt);
-      q.vida = vida.resta;
-      congelar(q, gela ? (entidade.frio?.nivel ?? 0) : 0, relogio.value, dt);
+      q.clarao = health.remaining < q.vida ? CLARAO : Math.max(0, q.clarao - dt);
+      q.vida = health.remaining;
+      congelar(q, gela ? (entidade.cold?.level ?? 0) : 0, relogio.value, dt);
       pintar(i, q);
       i += 1;
     }
 
     // Só cai quem morreu de fato: ao reiniciar a partida, todos somem de uma vez.
-    const houveMorte = [...mundo.with("evento")].some(({ evento }) => evento.tipo === "morte" && evento.quem === "corredor");
+    const houveMorte = [...world.with("event")].some(({ event }) => event.kind === "death" && event.who === "runner");
     for (const entidade of sumidos) {
       const q = vivos.get(entidade);
       vivos.delete(entidade);
@@ -133,10 +133,10 @@ export function criarQuerubins(cena: Scene): (mundo: MundoLeitura, dt: number) =
 }
 
 /** Vira o Querubim depressa para o jogador e devolve a distância entre os dois. */
-function virar(q: Querubim, daqui: Ponto, jogador: Ponto | undefined, dt: number): number {
-  if (!jogador) return Infinity;
-  const x = jogador.x - daqui.x;
-  const z = jogador.z - daqui.z;
+function virar(q: Querubim, daqui: Ponto, player: Ponto | undefined, dt: number): number {
+  if (!player) return Infinity;
+  const x = player.x - daqui.x;
+  const z = player.z - daqui.z;
   const alvo = Math.atan2(x, z);
   q.giro += Math.atan2(Math.sin(alvo - q.giro), Math.cos(alvo - q.giro)) * Math.min(1, dt * VIRADA);
   return Math.hypot(x, z);

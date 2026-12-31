@@ -5,11 +5,11 @@ ECS quer dizer *Entity Component System*. São três peças:
 | Peça | O que é | Exemplo |
 | --- | --- | --- |
 | Entidade | um objeto que só junta componentes | o jogador, um inimigo, um tiro |
-| Componente | só dado, sem função | `posicao: { x, z }` |
-| Sistema | só regra, sem dado guardado | mover tudo o que tem `posicao` e `velocidade` |
+| Componente | só dado, sem função | `position: { x, z }` |
+| Sistema | só regra, sem dado guardado | mover tudo o que tem `position` e `velocity` |
 
-Um inimigo não "é" uma classe `Inimigo`: ele é uma entidade que tem `posicao`, `vida` e
-`persegueJogador`. Para criar um inimigo que atira, some o componente de atirar.
+Um inimigo não "é" uma classe `Inimigo`: ele é uma entidade que tem `position`, `health` e
+`chase`. Para criar um inimigo que atira, some o componente de atirar.
 
 ## Um quadro do jogo
 
@@ -31,8 +31,8 @@ Reiniciar a partida é criar um mundo novo.
 | `entidades/` | funções que montam jogador, inimigo, tiro | `componentes`, `mundo`, `calculo` |
 | `sistemas/` | as regras do jogo | `componentes`, `mundo`, `calculo`, `entidades` |
 | `entrada/` | teclado | `mundo` |
-| `render/` | Three.js | `componentes`, `mundo` (só `MundoLeitura`), `calculo`, `three` |
-| `hud/` | vida e pontos em HTML | `componentes`, `mundo` (só `MundoLeitura`) |
+| `render/` | Three.js | `componentes`, `mundo` (só `ReadonlyWorld`), `calculo`, `three` |
+| `hud/` | vida e pontos em HTML | `componentes`, `mundo` (só `ReadonlyWorld`) |
 | `agenda.ts` | a ordem dos sistemas | tudo |
 | `main.ts` | liga as peças e roda o quadro, em até 80 linhas | tudo |
 
@@ -48,12 +48,12 @@ Essa tabela existe em código em `arquitetura/camadas.mjs`, que é o que a trava
 - componente com função ou código;
 - sistema com estado, com mais de uma exportação ou com nome diferente do arquivo
   (`perseguir-jogador.ts` exporta `sistemaPerseguirJogador`);
-- navegador, relógio ou `Math.random` nas camadas do jogo: use `quadro.dt` e `quadro.sortear()`;
+- navegador, relógio ou `Math.random` nas camadas do jogo: use `frame.dt` e `frame.random()`;
 - `any`, `@ts-ignore` e `eslint-disable`.
 
-**Nos tipos** (`src/mundo/mundo.ts`):
+**Nos tipos** (`src/mundo/world.ts`):
 
-- pôr ou trocar componente na mão: use `mundo.addComponent` e `mundo.removeComponent`;
+- pôr ou trocar componente na mão: use `world.addComponent` e `world.removeComponent`;
 - `render/` e `hud/` alterarem o mundo.
 
 **Na estrutura** (`arquitetura/estrutura.mjs`):
@@ -67,5 +67,5 @@ A trava tem os próprios testes: `arquitetura/trava.test.mjs` e `arquitetura/tip
 
 Fica por conta da atenção de quem escreve:
 
-- multiplicar todo movimento por `quadro.dt`;
+- multiplicar todo movimento por `frame.dt`;
 - pôr regra de jogo em `render/`, `hud/` ou `entrada/`.

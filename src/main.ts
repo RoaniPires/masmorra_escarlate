@@ -1,33 +1,33 @@
 import { agenda, agendaDaPausa } from "./agenda";
 import { criarPartida } from "./entidades/partida";
 import { escutarControles } from "./entrada/controles";
-import type { Melhoria } from "./componentes/componentes";
+import type { Upgrade } from "./componentes/components";
 import { criarBotaoDeMusica, criarBotaoDeSom } from "./hud/botao-som";
 import { criarBarraDoChefe } from "./hud/chefe";
 import { criarTelaDeEscolha } from "./hud/escolha";
 import { criarPainel } from "./hud/painel";
-import { soLeitura } from "./mundo/mundo";
+import { asReadonly } from "./mundo/world";
 import { criarArtesDasCartas } from "./render/cartas/artes";
 import { criarCena } from "./render/cena";
-import { criarSom } from "./render/som/som";
+import { createSound } from "./render/som/sound";
 
 const alvo = document.querySelector<HTMLElement>("#jogo");
 if (!alvo) throw new Error("A página não tem o elemento #jogo.");
 
-let mundo = criarPartida();
+let world = criarPartida();
 
 const lerEntrada = escutarControles(alvo);
 const desenharCena = criarCena(alvo);
 const desenharPainel = criarPainel(() => {
-  mundo = criarPartida();
+  world = criarPartida();
 });
 
-const som = criarSom();
-criarBotaoDeSom(som.ligar);
-criarBotaoDeMusica(som.ligarMusica);
+const som = createSound();
+criarBotaoDeSom(som.setEnabled);
+criarBotaoDeMusica(som.setMusicEnabled);
 
 const desenharChefe = criarBarraDoChefe();
-let escolha: Melhoria | undefined;
+let escolha: Upgrade | undefined;
 const desenharEscolha = criarTelaDeEscolha((melhoria) => {
   escolha = melhoria;
 }, criarArtesDasCartas());
@@ -45,21 +45,21 @@ function quadro(agora: number): void {
 
   // 2. Calcular (com o jogador morto, na pausa, na escolha de melhoria e na chegada do chefe, o jogo fica parado)
   const parado =
-    mundo.with("jogador").size === 0 ||
-    mundo.with("pausado").size > 0 ||
-    mundo.with("escolha").size > 0 ||
-    mundo.with("chegando").size > 0;
+    world.with("player").size === 0 ||
+    world.with("paused").size > 0 ||
+    world.with("choice").size > 0 ||
+    world.with("arriving").size > 0;
   for (const sistema of parado ? agendaDaPausa : agenda) {
-    sistema(mundo, { dt, entrada, escolha, sortear: Math.random });
+    sistema(world, { dt, input: entrada, choice: escolha, random: Math.random });
   }
   escolha = undefined;
 
   // 3. Desenhar
-  desenharCena(soLeitura(mundo), dt);
-  som.tocar(soLeitura(mundo));
-  desenharPainel(soLeitura(mundo));
-  desenharEscolha(soLeitura(mundo));
-  desenharChefe(soLeitura(mundo));
+  desenharCena(asReadonly(world), dt);
+  som.play(asReadonly(world));
+  desenharPainel(asReadonly(world));
+  desenharEscolha(asReadonly(world));
+  desenharChefe(asReadonly(world));
 
   requestAnimationFrame(quadro);
 }

@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
-import { criarMundo } from "../mundo/mundo";
+import { createWorld } from "../mundo/world";
 import { sistemaMover } from "./mover";
 
 function moverPor(quadros: number, dt: number) {
-  const mundo = criarMundo();
+  const world = createWorld();
   const posicao = { x: 0, z: 0 };
-  mundo.add({ posicao, velocidade: { x: 6, z: -3 } });
+  world.add({ position: posicao, velocity: { x: 6, z: -3 } });
   for (let i = 0; i < quadros; i++) {
-    sistemaMover(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+    sistemaMover(world, { dt, input: { x: 0, z: 0 }, random: () => 0 });
   }
   return posicao;
 }

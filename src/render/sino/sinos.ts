@@ -1,6 +1,6 @@
 import { congelar, haNevasca } from "../gelo-shader";
 import { InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, type Scene, type Texture, Vector3 } from "three";
-import type { MundoLeitura } from "../../mundo/mundo";
+import type { ReadonlyWorld } from "../../mundo/world";
 import { esculpirSinoVivo } from "./escultura";
 import { criarMateriais } from "./movimento";
 
@@ -37,7 +37,7 @@ interface Ponto {
 }
 
 /** Desenha todos os brutos. Devolve a função que os atualiza a cada quadro. */
-export function criarSinos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura, dt: number) => void {
+export function criarSinos(cena: Scene, ambiente: Texture): (world: ReadonlyWorld, dt: number) => void {
   const relogio = { value: 0 };
   const { corpo, sombra } = criarMateriais(relogio, ambiente);
   const forma = esculpirSinoVivo();
@@ -71,36 +71,36 @@ export function criarSinos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura
     gelo.setXY(i, s.gelo ?? 0, s.pausa ?? 0);
   }
 
-  return (mundo, dt) => {
+  return (world, dt) => {
     relogio.value += dt;
-    const [jogador] = mundo.with("jogador", "posicao");
+    const [player] = world.with("player", "position");
     const sumidos = new Set(vivos.keys());
     let i = 0;
 
-    const gela = haNevasca(mundo);
-    for (const entidade of mundo.with("posicao", "velocidade", "vida", "aparencia")) {
-      if (entidade.aparencia !== "bruto" || i >= MAXIMO) continue;
+    const gela = haNevasca(world);
+    for (const entidade of world.with("position", "velocity", "health", "appearance")) {
+      if (entidade.appearance !== "brute" || i >= MAXIMO) continue;
       sumidos.delete(entidade);
-      const { posicao, velocidade, vida } = entidade;
+      const { position, velocity, health } = entidade;
       let s = vivos.get(entidade);
       if (!s) {
-        s = { x: 0, z: 0, giro: 0, sorte: Math.random(), vida: vida.resta, clarao: 0, ataque: 0, morte: 0, andando: false };
+        s = { x: 0, z: 0, giro: 0, sorte: Math.random(), vida: health.remaining, clarao: 0, ataque: 0, morte: 0, andando: false };
         vivos.set(entidade, s);
       }
-      s.x = posicao.x;
-      s.z = posicao.z;
-      s.andando = Math.hypot(velocidade.x, velocidade.z) > 0.1;
-      const longe = virar(s, posicao, jogador?.posicao, dt);
+      s.x = position.x;
+      s.z = position.z;
+      s.andando = Math.hypot(velocity.x, velocity.z) > 0.1;
+      const longe = virar(s, position, player?.position, dt);
       atacar(s, longe < PERTO, dt);
-      s.clarao = vida.resta < s.vida ? CLARAO : Math.max(0, s.clarao - dt);
-      s.vida = vida.resta;
-      congelar(s, gela ? (entidade.frio?.nivel ?? 0) : 0, relogio.value, dt);
+      s.clarao = health.remaining < s.vida ? CLARAO : Math.max(0, s.clarao - dt);
+      s.vida = health.remaining;
+      congelar(s, gela ? (entidade.cold?.level ?? 0) : 0, relogio.value, dt);
       pintar(i, s);
       i += 1;
     }
 
     // Só cai quem morreu de fato: ao reiniciar a partida, todos somem de uma vez.
-    const houveMorte = [...mundo.with("evento")].some(({ evento }) => evento.tipo === "morte" && evento.quem === "bruto");
+    const houveMorte = [...world.with("event")].some(({ event }) => event.kind === "death" && event.who === "brute");
     for (const entidade of sumidos) {
       const s = vivos.get(entidade);
       vivos.delete(entidade);
@@ -124,10 +124,10 @@ export function criarSinos(cena: Scene, ambiente: Texture): (mundo: MundoLeitura
 }
 
 /** Vira o Sino devagar para o jogador e devolve a distância entre os dois. */
-function virar(s: Sino, daqui: Ponto, jogador: Ponto | undefined, dt: number): number {
-  if (!jogador) return Infinity;
-  const x = jogador.x - daqui.x;
-  const z = jogador.z - daqui.z;
+function virar(s: Sino, daqui: Ponto, player: Ponto | undefined, dt: number): number {
+  if (!player) return Infinity;
+  const x = player.x - daqui.x;
+  const z = player.z - daqui.z;
   const alvo = Math.atan2(x, z);
   s.giro += Math.atan2(Math.sin(alvo - s.giro), Math.cos(alvo - s.giro)) * Math.min(1, dt * VIRADA);
   return Math.hypot(x, z);

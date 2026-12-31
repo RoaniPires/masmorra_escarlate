@@ -1,10 +1,10 @@
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 /** Conta o tempo da paralisia da Adaga Mental e solta quem já cumpriu. */
-export function sistemaSoltarParalisados(mundo: Mundo, { dt }: Quadro): void {
-  for (const entidade of [...mundo.with("paralisado")]) {
-    entidade.paralisado.resta -= dt;
-    if (entidade.paralisado.resta <= 0) mundo.removeComponent(entidade, "paralisado");
+export function sistemaSoltarParalisados(world: GameWorld, { dt }: Frame): void {
+  for (const entidade of [...world.with("paralyzed")]) {
+    entidade.paralyzed.remaining -= dt;
+    if (entidade.paralyzed.remaining <= 0) world.removeComponent(entidade, "paralyzed");
   }
 }

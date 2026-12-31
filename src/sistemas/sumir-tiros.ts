@@ -1,10 +1,10 @@
 import { LIMITE } from "../calculo/arena";
-import type { Mundo } from "../mundo/mundo";
+import type { GameWorld } from "../mundo/world";
 
 /** Tira do jogo os tiros e as balas que bateram na parede. */
-export function sistemaSumirTiros(mundo: Mundo): void {
-  for (const tiro of [...mundo.with("tiro", "posicao"), ...mundo.with("bala", "posicao")]) {
-    const { x, z } = tiro.posicao;
-    if (Math.max(Math.abs(x), Math.abs(z)) > LIMITE) mundo.remove(tiro);
+export function sistemaSumirTiros(world: GameWorld): void {
+  for (const tiro of [...world.with("shot", "position"), ...world.with("bullet", "position")]) {
+    const { x, z } = tiro.position;
+    if (Math.max(Math.abs(x), Math.abs(z)) > LIMITE) world.remove(tiro);
   }
 }

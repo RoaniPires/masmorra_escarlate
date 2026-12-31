@@ -1,4 +1,4 @@
-import type { Entrada } from "../mundo/quadro";
+import type { PlayerInput } from "../mundo/frame";
 
 /** Ponto da tela, em pixels. */
 export interface Ponto {
@@ -13,7 +13,7 @@ const TREMOR = 6;
 const CORDA = 24;
 
 /** A direção do centro até o dedo, e o centro novo, puxado pelo dedo como se houvesse uma corda. */
-export function puxar(centro: Ponto, dedo: Ponto): { centro: Ponto; direcao: Entrada } {
+export function puxar(centro: Ponto, dedo: Ponto): { centro: Ponto; direcao: PlayerInput } {
   const x = dedo.x - centro.x;
   const y = dedo.y - centro.y;
   const distancia = Math.hypot(x, y);

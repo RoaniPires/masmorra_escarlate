@@ -1,20 +1,20 @@
-// Prova, na checagem de tipos, o que o compilador já impede. Se uma dessas linhas passar a
-// compilar, o tsc acusa o @ts-expect-error sobrando. Este arquivo nunca roda.
-import { criarMundo, soLeitura } from "../src/mundo/mundo";
+// Proves, during type checking, what the compiler already prevents. If one of these lines starts
+// to compile, tsc reports the unused @ts-expect-error. This file never runs.
+import { createWorld, asReadonly } from "../src/mundo/world";
 
-export function provas(): void {
-  const mundo = criarMundo();
-  const leitura = soLeitura(mundo);
+export function proofs(): void {
+  const world = createWorld();
+  const readonlyWorld = asReadonly(world);
 
-  for (const e of mundo.with("posicao")) {
-    e.posicao.x = 1; // mudar o valor de um componente pode
-    // @ts-expect-error trocar o componente inteiro na mão não pode
-    e.posicao = { x: 0, z: 0 };
+  for (const e of world.with("position")) {
+    e.position.x = 1; // changing a component's value is allowed
+    // @ts-expect-error replacing the whole component by hand is not allowed
+    e.position = { x: 0, z: 0 };
   }
-  for (const e of leitura.with("posicao")) {
-    // @ts-expect-error render e hud não mudam valor
-    e.posicao.x = 1;
+  for (const e of readonlyWorld.with("position")) {
+    // @ts-expect-error the renderer and the HUD do not change values
+    e.position.x = 1;
   }
-  // @ts-expect-error render e hud não criam entidade
-  leitura.add({});
+  // @ts-expect-error the renderer and the HUD do not create entities
+  readonlyWorld.add({});
 }

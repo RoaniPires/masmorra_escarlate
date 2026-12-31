@@ -156,23 +156,23 @@ export function esculpirCilios(lado: 1 | -1): BufferGeometry {
 
 /** Dez tentáculos que descem e se abrem pelo chão, com ventosas. */
 export function esculpirTentaculos(): BufferGeometry {
-  const sortear = criarSorteio(7);
+  const random = criarSorteio(7);
   const pecas: BufferGeometry[] = [];
   for (let i = 0; i < QUANTOS; i++) {
     const volta = (i / QUANTOS) * Math.PI * 2 + 0.2;
     const x = Math.cos(volta);
     const z = Math.sin(volta);
-    const aberto = 1.3 + sortear() * 0.8;
+    const aberto = 1.3 + random() * 0.8;
     const saida = i % 2 ? 0.6 : 0.4;
     const caminho: [longe: number, altura: number][] = [
       [saida, -0.7],
       [saida + 0.35, -1],
       [saida + 0.4, -1.4],
       [saida + 0.4 + aberto * 0.5, -1.6],
-      [saida + 0.4 + aberto, -1.5 + sortear() * 0.4],
+      [saida + 0.4 + aberto, -1.5 + random() * 0.4],
     ];
     const curva = new CatmullRomCurve3(caminho.map(([longe, altura]) => new Vector3(x * longe, altura, z * longe)));
-    const raio = 0.17 + sortear() * 0.05;
+    const raio = 0.17 + random() * 0.05;
     const grossura = (t: number) => (1 - t) ** 0.8 + 0.03;
     const partes = 36;
     const lados = 9;

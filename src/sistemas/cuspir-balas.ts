@@ -1,52 +1,52 @@
 import { REDEMOINHO } from "../calculo/chefe";
 import { criarBala, criarBalaEmEspiral } from "../entidades/chefe";
 import { avisar } from "../entidades/evento";
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 const BALAS = 10;
 
 /** Faz o chefe atacar de tempos em tempos, revezando os ataques que ele tem. */
-export function sistemaCuspirBalas(mundo: Mundo, { dt, sortear }: Quadro): void {
-  for (const atirador of mundo.with("cuspe", "posicao").without("paralisado")) {
-    const { cuspe, posicao } = atirador;
+export function sistemaCuspirBalas(world: GameWorld, { dt, random }: Frame): void {
+  for (const atirador of world.with("spit", "position").without("paralyzed")) {
+    const { spit, position } = atirador;
 
-    cuspe.falta -= dt;
+    spit.timeLeft -= dt;
     // Quando o redemoinho começa neste quadro, a primeira leva sai já, sem descontar o tempo dele.
     let comecou = false;
-    if (cuspe.falta <= 0) {
-      cuspe.falta = cuspe.intervalo;
-      const ataques = cuspe.ataques ?? ["roda"];
-      const vez = cuspe.vez ?? 0;
-      cuspe.vez = vez + 1;
-      avisar(mundo, { tipo: "cuspe" }, posicao);
+    if (spit.timeLeft <= 0) {
+      spit.timeLeft = spit.interval;
+      const ataques = spit.attacks ?? ["wheel"];
+      const vez = spit.turn ?? 0;
+      spit.turn = vez + 1;
+      avisar(world, { kind: "spit" }, position);
       // Cada ataque sai girado um pouco diferente, para não haver um lugar sempre seguro.
-      const giro = sortear() * Math.PI * 2;
+      const giro = random() * Math.PI * 2;
 
-      if ((ataques[vez % ataques.length] ?? "roda") === "roda") {
-        for (let i = 0; i < BALAS; i++) criarBala(mundo, posicao, giro + (i / BALAS) * Math.PI * 2);
-      } else if (atirador.rajada) {
+      if ((ataques[vez % ataques.length] ?? "wheel") === "wheel") {
+        for (let i = 0; i < BALAS; i++) criarBala(world, position, giro + (i / BALAS) * Math.PI * 2);
+      } else if (atirador.burst) {
         comecou = true;
-        atirador.rajada.resta = REDEMOINHO.levas;
-        atirador.rajada.falta = 0;
-        atirador.rajada.angulo = giro;
+        atirador.burst.remaining = REDEMOINHO.levas;
+        atirador.burst.timeLeft = 0;
+        atirador.burst.angle = giro;
       } else {
         comecou = true;
-        mundo.addComponent(atirador, "rajada", { resta: REDEMOINHO.levas, falta: 0, angulo: giro });
+        world.addComponent(atirador, "burst", { remaining: REDEMOINHO.levas, timeLeft: 0, angle: giro });
       }
     }
 
     // O redemoinho em andamento solta mais uma leva de braços, girando a boca.
-    const { rajada } = atirador;
-    if (!rajada || rajada.resta <= 0) continue;
-    if (!comecou) rajada.falta -= dt;
-    while (rajada.falta <= 0 && rajada.resta > 0) {
+    const { burst } = atirador;
+    if (!burst || burst.remaining <= 0) continue;
+    if (!comecou) burst.timeLeft -= dt;
+    while (burst.timeLeft <= 0 && burst.remaining > 0) {
       for (let b = 0; b < REDEMOINHO.bracos; b++) {
-        criarBalaEmEspiral(mundo, posicao, rajada.angulo + (b / REDEMOINHO.bracos) * Math.PI * 2);
+        criarBalaEmEspiral(world, position, burst.angle + (b / REDEMOINHO.bracos) * Math.PI * 2);
       }
-      rajada.angulo += REDEMOINHO.passo;
-      rajada.resta -= 1;
-      rajada.falta += REDEMOINHO.intervalo;
+      burst.angle += REDEMOINHO.passo;
+      burst.remaining -= 1;
+      burst.timeLeft += REDEMOINHO.intervalo;
     }
   }
 }

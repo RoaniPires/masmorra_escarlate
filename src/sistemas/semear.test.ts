@@ -1,15 +1,15 @@
 import { expect, test } from "vitest";
 import { SEMEADOR } from "../calculo/inimigos";
-import { criarMundo } from "../mundo/mundo";
+import { createWorld } from "../mundo/world";
 import { sistemaSemear } from "./semear";
 
 function preparar(falta: number) {
-  const mundo = criarMundo();
-  const semeia = { falta, intervalo: SEMEADOR.intervalo };
-  mundo.add({ semeia, posicao: { x: 7, z: 0 } });
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, velocidade: { x: 5, z: 0 } });
-  const passar = (dt: number) => sistemaSemear(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  return { semeia, passar, bolotas: mundo.with("bolota", "posicao"), mundo };
+  const world = createWorld();
+  const semeia = { timeLeft: falta, interval: SEMEADOR.intervalo };
+  world.add({ seeding: semeia, position: { x: 7, z: 0 } });
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 }, velocity: { x: 5, z: 0 } });
+  const passar = (dt: number) => sistemaSemear(world, { dt, input: { x: 0, z: 0 }, random: () => 0 });
+  return { seeding: semeia, passar, bolotas: world.with("blob", "position"), world };
 }
 
 test("antes da hora não cospe", () => {
@@ -19,13 +19,13 @@ test("antes da hora não cospe", () => {
 });
 
 test("na hora cospe uma bolota que cai onde o jogador vai estar", () => {
-  const { passar, bolotas, mundo } = preparar(0.05);
+  const { passar, bolotas, world } = preparar(0.05);
   passar(0.1);
   expect(bolotas.size).toBe(1);
-  expect(bolotas.first?.posicao.x).toBeCloseTo(5 * SEMEADOR.voo);
-  expect(bolotas.first?.posicao.z).toBeCloseTo(0);
-  expect(bolotas.first?.bolota).toMatchObject({ x: 7, z: 0, total: SEMEADOR.voo });
-  expect([...mundo.with("evento")].map((e) => e.evento.tipo)).toEqual(["semear"]);
+  expect(bolotas.first?.position.x).toBeCloseTo(5 * SEMEADOR.voo);
+  expect(bolotas.first?.position.z).toBeCloseTo(0);
+  expect(bolotas.first?.blob).toMatchObject({ x: 7, z: 0, total: SEMEADOR.voo });
+  expect([...world.with("event")].map((e) => e.event.kind)).toEqual(["seed"]);
 });
 
 test("cospe uma vez por intervalo", () => {
@@ -35,10 +35,10 @@ test("cospe uma vez por intervalo", () => {
 });
 
 test("o semeador paralisado não cospe bolotas, e o tempo espera", () => {
-  const mundo = criarMundo();
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 5, z: 0 } });
-  const semeador = mundo.add({ semeia: { falta: 0.05, intervalo: 2 }, posicao: { x: 0, z: 0 }, paralisado: { resta: 0.5 } });
-  sistemaSemear(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  expect(mundo.with("bolota").size).toBe(0);
-  expect(semeador.semeia.falta).toBe(0.05);
+  const world = createWorld();
+  world.add({ player: { speed: 6 }, position: { x: 5, z: 0 } });
+  const semeador = world.add({ seeding: { timeLeft: 0.05, interval: 2 }, position: { x: 0, z: 0 }, paralyzed: { remaining: 0.5 } });
+  sistemaSemear(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  expect(world.with("blob").size).toBe(0);
+  expect(semeador.seeding.timeLeft).toBe(0.05);
 });

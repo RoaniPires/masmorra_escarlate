@@ -1,59 +1,59 @@
 import { expect, test } from "vitest";
-import type { Arma } from "../componentes/componentes";
-import { criarMundo } from "../mundo/mundo";
+import type { Weapon } from "../componentes/components";
+import { createWorld } from "../mundo/world";
 import { sistemaAtirar } from "./atirar";
 
 function preparar(...inimigos: { x: number; z: number }[]) {
-  const mundo = criarMundo();
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1 } });
-  for (const posicao of inimigos) mundo.add({ persegue: 2, raio: 0.4, posicao });
+  const world = createWorld();
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 1 } });
+  for (const posicao of inimigos) world.add({ chase: 2, radius: 0.4, position: posicao });
   const passar = (dt: number) =>
-    sistemaAtirar(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  return { passar, tiros: mundo.with("tiro", "posicao", "velocidade") };
+    sistemaAtirar(world, { dt, input: { x: 0, z: 0 }, random: () => 0 });
+  return { passar, shots: world.with("shot", "position", "velocity") };
 }
 
 test("atira no inimigo mais próximo", () => {
-  const { passar, tiros } = preparar({ x: 6, z: 0 }, { x: 0, z: -3 });
+  const { passar, shots } = preparar({ x: 6, z: 0 }, { x: 0, z: -3 });
   passar(0.1);
-  expect(tiros.size).toBe(1);
-  expect(tiros.first?.velocidade.x).toBeCloseTo(0);
-  expect(tiros.first?.velocidade.z).toBeLessThan(0);
+  expect(shots.size).toBe(1);
+  expect(shots.first?.velocity.x).toBeCloseTo(0);
+  expect(shots.first?.velocity.z).toBeLessThan(0);
 });
 
 test("o tiro sai de onde o atirador está", () => {
-  const { passar, tiros } = preparar({ x: 3, z: 0 });
+  const { passar, shots } = preparar({ x: 3, z: 0 });
   passar(0.1);
-  expect(tiros.first?.posicao).toEqual({ x: 0, z: 0 });
+  expect(shots.first?.position).toEqual({ x: 0, z: 0 });
 });
 
 test("espera entre um tiro e outro", () => {
-  const { passar, tiros } = preparar({ x: 3, z: 0 });
+  const { passar, shots } = preparar({ x: 3, z: 0 });
   passar(0.1);
   passar(0.5);
-  expect(tiros.size).toBe(1);
+  expect(shots.size).toBe(1);
   passar(0.5);
-  expect(tiros.size).toBe(2);
+  expect(shots.size).toBe(2);
 });
 
 test("não atira em quem está longe", () => {
-  const { passar, tiros } = preparar({ x: 11, z: 0 });
+  const { passar, shots } = preparar({ x: 11, z: 0 });
   passar(0.1);
-  expect(tiros.size).toBe(0);
+  expect(shots.size).toBe(0);
 });
 
 test("sem inimigo, guarda o tiro para quando aparecer um", () => {
-  const { passar, tiros } = preparar();
+  const { passar, shots } = preparar();
   passar(5);
-  expect(tiros.size).toBe(0);
+  expect(shots.size).toBe(0);
 });
 
 test("com três tiros, sai um leque simétrico com o do meio no alvo", () => {
-  const mundo = criarMundo();
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  const world = createWorld();
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 3 } });
+  world.add({ chase: 2, radius: 0.4, position: { x: 5, z: 0 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
 
-  const [a, b, c] = [...mundo.with("tiro", "velocidade")].map((t) => t.velocidade).sort((m, n) => m.z - n.z);
+  const [a, b, c] = [...world.with("shot", "velocity")].map((t) => t.velocity).sort((m, n) => m.z - n.z);
   expect(b?.z).toBeCloseTo(0);
   expect(b?.x).toBeGreaterThan(0);
   expect(a?.z).toBeLessThan(0);
@@ -61,111 +61,111 @@ test("com três tiros, sai um leque simétrico com o do meio no alvo", () => {
 });
 
 test("cada disparo avisa uma vez só, mesmo em leque", () => {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  expect([...mundo.with("evento")].map((e) => e.evento.tipo)).toEqual(["tiro"]);
+  const world = createWorld();
+  world.add({ position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 3 } });
+  world.add({ chase: 2, radius: 0.4, position: { x: 5, z: 0 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  expect([...world.with("event")].map((e) => e.event.kind)).toEqual(["shot"]);
 });
 
 test("com a Adaga Mental, sai uma adaga a 10 casas por segundo no lugar da estrela", () => {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1, adaga: true } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  const adaga = mundo.with("tiro", "velocidade").first;
-  expect(adaga?.adaga).toBe(true);
-  expect(adaga?.aparencia).toBe("adaga");
-  expect(adaga?.velocidade.x).toBeCloseTo(10);
-  expect(adaga?.velocidade.z).toBeCloseTo(0);
+  const world = createWorld();
+  world.add({ position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 1, dagger: true } });
+  world.add({ chase: 2, radius: 0.4, position: { x: 5, z: 0 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  const adaga = world.with("shot", "velocity").first;
+  expect(adaga?.dagger).toBe(true);
+  expect(adaga?.appearance).toBe("dagger");
+  expect(adaga?.velocity.x).toBeCloseTo(10);
+  expect(adaga?.velocity.z).toBeCloseTo(0);
 });
 
-function direcoes(mundo: ReturnType<typeof criarMundo>) {
-  return [...mundo.with("tiro", "velocidade")].map((t) => Math.atan2(t.velocidade.z, t.velocidade.x));
+function direcoes(world: ReturnType<typeof createWorld>) {
+  return [...world.with("shot", "velocity")].map((t) => Math.atan2(t.velocity.z, t.velocity.x));
 }
 
 test("com mais tiros, cada um vai num inimigo diferente, dos mais próximos para os mais longe", () => {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 2 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 8 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -5 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  const angulos = direcoes(mundo).sort((a, b) => a - b);
+  const world = createWorld();
+  world.add({ position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 2 } });
+  world.add({ chase: 2, radius: 0.4, position: { x: 0, z: 8 } });
+  world.add({ chase: 2, radius: 0.4, position: { x: 3, z: 0 } });
+  world.add({ chase: 2, radius: 0.4, position: { x: 0, z: -5 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  const angulos = direcoes(world).sort((a, b) => a - b);
   expect(angulos[0]).toBeCloseTo(-Math.PI / 2);
   expect(angulos[1]).toBeCloseTo(0);
 });
 
 test("com mais tiros que inimigos, todos levam um e os que sobram recomeçam pelo mais próximo", () => {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
-  const perto = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
-  const longe = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -5 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  const alvos = [...mundo.with("tiro", "guiado")].map((t) => t.guiado.alvo);
+  const world = createWorld();
+  world.add({ position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 3 } });
+  const perto = world.add({ chase: 2, radius: 0.4, position: { x: 3, z: 0 } });
+  const longe = world.add({ chase: 2, radius: 0.4, position: { x: 0, z: -5 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  const alvos = [...world.with("shot", "homing")].map((t) => t.homing.target);
   expect(alvos.filter((a) => a === longe)).toHaveLength(1);
   expect(alvos.filter((a) => a === perto)).toHaveLength(2);
 });
 
 test("os tiros extras ignoram quem está fora do alcance", () => {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 2 } });
-  const perto = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -12 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  expect([...mundo.with("tiro", "guiado")].map((t) => t.guiado.alvo)).toEqual([perto, perto]);
+  const world = createWorld();
+  world.add({ position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 2 } });
+  const perto = world.add({ chase: 2, radius: 0.4, position: { x: 3, z: 0 } });
+  world.add({ chase: 2, radius: 0.4, position: { x: 0, z: -12 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  expect([...world.with("shot", "homing")].map((t) => t.homing.target)).toEqual([perto, perto]);
 });
 
 test("cada tiro sai guiado para o seu inimigo", () => {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 2 } });
-  const perto = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 3, z: 0 } });
-  const longe = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: -5 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  expect([...mundo.with("tiro", "guiado")].map((t) => t.guiado.alvo)).toEqual([perto, longe]);
+  const world = createWorld();
+  world.add({ position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 2 } });
+  const perto = world.add({ chase: 2, radius: 0.4, position: { x: 3, z: 0 } });
+  const longe = world.add({ chase: 2, radius: 0.4, position: { x: 0, z: -5 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  expect([...world.with("shot", "homing")].map((t) => t.homing.target)).toEqual([perto, longe]);
 });
 
 test("os tiros no mesmo inimigo saem bem abertos, para fazer a curva até ele", () => {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 3 } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  const angulos = [...mundo.with("tiro", "velocidade")].map((t) => Math.atan2(t.velocidade.z, t.velocidade.x)).sort((a, b) => a - b);
+  const world = createWorld();
+  world.add({ position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 3 } });
+  world.add({ chase: 2, radius: 0.4, position: { x: 5, z: 0 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  const angulos = [...world.with("shot", "velocity")].map((t) => Math.atan2(t.velocity.z, t.velocity.x)).sort((a, b) => a - b);
   expect(angulos[2] ?? 0).toBeGreaterThan(0.6);
   expect(angulos[0] ?? 0).toBeLessThan(-0.6);
 });
 
 test("com o Pulso Glacial, a arcanista não atira", () => {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1, pulso: true } });
-  mundo.add({ persegue: 2, posicao: { x: 3, z: 0 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  expect(mundo.with("tiro").size).toBe(0);
+  const world = createWorld();
+  world.add({ position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 1, pulse: true } });
+  world.add({ chase: 2, position: { x: 3, z: 0 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  expect(world.with("shot").size).toBe(0);
 });
 
-function atirarCom(arma: Partial<Arma>) {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: 1, ...arma } });
-  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  return mundo.with("tiro").first;
+function atirarCom(arma: Partial<Weapon>) {
+  const world = createWorld();
+  world.add({ position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: 1, ...arma } });
+  world.add({ chase: 2, radius: 0.4, position: { x: 5, z: 0 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  return world.with("shot").first;
 }
 
-test("a estrela comum não ricocheteia", () => expect(atirarCom({})?.salto).toBeUndefined());
-test("com Ricochete, o tiro leva os saltos da arma", () => expect(atirarCom({ saltos: 2 })?.salto?.resta).toBe(2));
+test("a estrela comum não ricocheteia", () => expect(atirarCom({})?.bounce).toBeUndefined());
+test("com Ricochete, o tiro leva os saltos da arma", () => expect(atirarCom({ bounces: 2 })?.bounce?.remaining).toBe(2));
 test("a adaga já ricocheteia uma vez, e o Ricochete soma", () => {
-  expect(atirarCom({ adaga: true })?.salto?.resta).toBe(1);
-  expect(atirarCom({ adaga: true, saltos: 2 })?.salto?.resta).toBe(3);
+  expect(atirarCom({ dagger: true })?.bounce?.remaining).toBe(1);
+  expect(atirarCom({ dagger: true, bounces: 2 })?.bounce?.remaining).toBe(3);
 });
-test("com Golpe forte, o tiro leva o dano da arma", () => expect(atirarCom({ dano: 1.5 })?.dano).toBe(1.5));
+test("com Golpe forte, o tiro leva o dano da arma", () => expect(atirarCom({ damage: 1.5 })?.damage).toBe(1.5));
 
 /** Os ângulos entre os lugares vizinhos de onde os tiros nascem, em volta da arcanista, do menor para o maior. */
 function vaosDaSaida(tiros: number, inimigos: { x: number; z: number }[]) {
-  const mundo = criarMundo();
-  mundo.add({ posicao: { x: 2, z: 1 }, arma: { falta: 0, intervalo: 1, tiros } });
-  for (const { x, z } of inimigos) mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 2 + x, z: 1 + z } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  const saidas = [...mundo.with("tiro", "posicao")].map(({ posicao }) => ({ x: posicao.x - 2, z: posicao.z - 1 }));
+  const world = createWorld();
+  world.add({ position: { x: 2, z: 1 }, weapon: { timeLeft: 0, interval: 1, shots: tiros } });
+  for (const { x, z } of inimigos) world.add({ chase: 2, radius: 0.4, position: { x: 2 + x, z: 1 + z } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  const saidas = [...world.with("shot", "position")].map(({ position }) => ({ x: position.x - 2, z: position.z - 1 }));
   const angulos = saidas.map(({ x, z }) => Math.atan2(z, x)).sort((a, b) => a - b);
   const vaos = angulos.map((a, i) => (angulos[i + 1] ?? (angulos[0] ?? 0) + Math.PI * 2) - a).sort((a, b) => a - b);
   return { saidas, vaos };
@@ -197,12 +197,12 @@ test("com o inimigo colado, os tiros nascem antes dele", () => {
 });
 
 test.each([[1, 1], [2, 1], [5, 3]])("com o Coração da Tormenta ao alcance, metade dos tiros vai nele, mesmo com a horda mais perto (%d tiros)", (quantos, nele) => {
-  const mundo = criarMundo();
-  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: quantos } });
-  for (let i = 0; i < 6; i++) mundo.add({ persegue: 2, raio: 0.4, posicao: { x: -2, z: i - 3 } });
-  const coracao = mundo.add({ persegue: 0, raio: 1, posicao: { x: 7, z: 0 }, chefe: { total: 40 }, coracaoTormenta: { resta: 5, total: 100, volta: 0 } });
-  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
-  const alvos = [...mundo.with("guiado")].map((t) => t.guiado.alvo);
+  const world = createWorld();
+  world.add({ player: { speed: 6 }, position: { x: 0, z: 0 }, weapon: { timeLeft: 0, interval: 1, shots: quantos } });
+  for (let i = 0; i < 6; i++) world.add({ chase: 2, radius: 0.4, position: { x: -2, z: i - 3 } });
+  const coracao = world.add({ chase: 0, radius: 1, position: { x: 7, z: 0 }, boss: { total: 40 }, stormHeart: { remaining: 5, total: 100, lap: 0 } });
+  sistemaAtirar(world, { dt: 0.1, input: { x: 0, z: 0 }, random: () => 0 });
+  const alvos = [...world.with("homing")].map((t) => t.homing.target);
   expect(alvos).toHaveLength(quantos);
   expect(alvos.filter((a) => a === coracao)).toHaveLength(nele);
 });

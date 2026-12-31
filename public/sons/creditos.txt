@@ -10,9 +10,9 @@ CRÉDITOS DOS SONS E DA MÚSICA DA MASMORRA ESCARLATE
    https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br
    Mudanças feitas aqui: cortes, altura, filtro e volume, e emenda nos que se repetem.
    As versões mudadas, nesta pasta, seguem a mesma licença.
-   Sons: estrela-1, estrela-2, estrela-3, estrela-4, adaga-1, adaga-2, adaga-3, congelar-1, mortePenitente-1, mortePenitente-2, mortePenitente-3, mortePenitente-4, morteSemeador-1, morteSemeador-2, morteEscaravelho-1, morteEscaravelho-2, morteCoracao-1, dor-1, dor-2, fim-1, gema-1, gema-2, gema-3, nivel-1, carta-1, cura-1, chegaGuardiao-1, chegaLorde-1, roda-1, vitoria-1, repulsa-1, reflexo-1, corte-1, renascer-1, caverna-1, gotas-1, vento-1, explorar-1, chefao-1
+   Sons: star-1, star-2, star-3, star-4, dagger-1, dagger-2, dagger-3, freeze-1, penitentDeath-1, penitentDeath-2, penitentDeath-3, penitentDeath-4, sowerDeath-1, sowerDeath-2, scarabDeath-1, scarabDeath-2, heartDeath-1, hurt-1, hurt-2, gameOver-1, gem-1, gem-2, gem-3, levelUp-1, card-1, heal-1, guardianArrival-1, lordArrival-1, wheel-1, victory-1, knockback-1, reflection-1, slash-1, revive-1, cave-1, drips-1, wind-1, explore-1, bossFight-1
 
 2. Kenney, OpenGameArt e Freesound, reunidos no pacote game-sound-effects 0.2.6
    Licença: CC0 1.0 (domínio público)
    https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br
-   Sons: acerto-1, acerto-2, acerto-3, acerto-4, cravar-1, cravar-2, friagem-1, friagem-2, mortePenitente-5, morteQuerubim-1, morteQuerubim-2, morteQuerubim-3, morteSino-1, morteSino-2, morteViva-1, morteViva-2, morteGuardiao-1, morteLorde-1, redemoinho-1, semear-1, respingo-1, mitose-1, mitose-2
+   Sons: hit-1, hit-2, hit-3, hit-4, stab-1, stab-2, chill-1, chill-2, penitentDeath-5, cherubDeath-1, cherubDeath-2, cherubDeath-3, bellDeath-1, bellDeath-2, jellyfishDeath-1, jellyfishDeath-2, guardianDeath-1, lordDeath-1, whirlwind-1, seed-1, splash-1, mitosis-1, mitosis-2

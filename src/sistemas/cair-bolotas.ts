@@ -1,21 +1,21 @@
 import { SEMEADOR } from "../calculo/inimigos";
 import { avisar } from "../entidades/evento";
-import type { Mundo } from "../mundo/mundo";
-import type { Quadro } from "../mundo/quadro";
+import type { GameWorld } from "../mundo/world";
+import type { Frame } from "../mundo/frame";
 
 /** Faz as poças secarem e as bolotas caírem, virando poças onde caem. */
-export function sistemaCairBolotas(mundo: Mundo, { dt }: Quadro): void {
-  for (const poca of mundo.with("poca")) {
-    poca.poca.resta -= dt;
-    if (poca.poca.resta <= 0) mundo.remove(poca);
+export function sistemaCairBolotas(world: GameWorld, { dt }: Frame): void {
+  for (const poca of world.with("puddle")) {
+    poca.puddle.remaining -= dt;
+    if (poca.puddle.remaining <= 0) world.remove(poca);
   }
 
-  for (const bolota of mundo.with("bolota", "posicao")) {
-    bolota.bolota.falta -= dt;
-    if (bolota.bolota.falta > 0) continue;
-    mundo.remove(bolota);
-    const { x, z } = bolota.posicao;
-    mundo.add({ poca: { raio: SEMEADOR.poca.raio, resta: SEMEADOR.poca.dura }, posicao: { x, z } });
-    avisar(mundo, { tipo: "respingo" }, { x, z });
+  for (const bolota of world.with("blob", "position")) {
+    bolota.blob.timeLeft -= dt;
+    if (bolota.blob.timeLeft > 0) continue;
+    world.remove(bolota);
+    const { x, z } = bolota.position;
+    world.add({ puddle: { radius: SEMEADOR.poca.raio, remaining: SEMEADOR.poca.dura }, position: { x, z } });
+    avisar(world, { kind: "splash" }, { x, z });
   }
 }
