@@ -14,7 +14,7 @@ export function sistemaGuiarTiros(mundo: Mundo, { dt }: Quadro): void {
   for (const tiro of [...mundo.with("guiado", "posicao", "velocidade")]) {
     const { guiado, posicao, velocidade } = tiro;
     const { alvo } = guiado;
-    if (tiro.refletido || !alvo.persegue || !alvo.posicao || !mundo.has(alvo)) {
+    if (tiro.refletido || alvo.persegue === undefined || !alvo.posicao || !mundo.has(alvo)) {
       mundo.removeComponent(tiro, "guiado");
       continue;
     }
