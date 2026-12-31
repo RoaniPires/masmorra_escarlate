@@ -4,6 +4,7 @@ import {
 } from "three";
 import { GLACIAL_PULSE } from "../calculo/glacial-pulse";
 import type { ReadonlyWorld } from "../mundo/world";
+import { createSheet, withStops } from "./canvas";
 import type { Particles } from "./disparos/particles";
 import { hasBlizzard } from "./ice-shader";
 
@@ -235,18 +236,11 @@ export function createBlizzard(scene: Scene, smoke: Particles): (world: Readonly
 
 /** A soft blot of snow, drawn once, that becomes each puff of the cloud. */
 function createCloudTexture(): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const g = canvas.getContext("2d");
-  if (g) {
-    for (let i = 0; i < 26; i++) {
-      const x = 64 + randomBetween(-26, 26), y = 64 + randomBetween(-26, 26), r = randomBetween(16, 38);
-      const gradient = g.createRadialGradient(x, y, 0, x, y, r);
-      gradient.addColorStop(0, "rgba(255,255,255,.35)");
-      gradient.addColorStop(1, "rgba(255,255,255,0)");
-      g.fillStyle = gradient;
-      g.fillRect(0, 0, 128, 128);
-    }
+  const { canvas, g } = createSheet(128);
+  for (let i = 0; i < 26; i++) {
+    const x = 64 + randomBetween(-26, 26), y = 64 + randomBetween(-26, 26), r = randomBetween(16, 38);
+    g.fillStyle = withStops(g.createRadialGradient(x, y, 0, x, y, r), [[0, "rgba(255,255,255,.35)"], [1, "rgba(255,255,255,0)"]]);
+    g.fillRect(0, 0, 128, 128);
   }
   return new CanvasTexture(canvas);
 }

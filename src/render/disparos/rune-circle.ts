@@ -1,5 +1,5 @@
-import { BoxGeometry, Color, ConeGeometry, DoubleSide, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, OctahedronGeometry, PlaneGeometry, ShaderMaterial, Vector3, type BufferGeometry, type Scene } from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { Color, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, Vector3, type Scene } from "three";
+import { createBatch, jewelGeometry, smallDaggerGeometry } from "./jewels";
 import { randomBetween, type Particles } from "./particles";
 
 /*
@@ -22,84 +22,42 @@ const DAGGER_SCALE = 1.7;
 /** How much the jewels rise when the arcanist flies; the drawing stays on the floor. */
 const RISE = 0.4;
 
-/** Cut jewel: a long upright diamond, with its waist above the middle. */
-function jewel(): BufferGeometry {
-  const g = new OctahedronGeometry(1, 0);
-  g.deleteAttribute("uv");
-  g.scale(0.42, 1, 0.42);
-  g.computeVertexNormals();
-  return g;
-}
-/** Small upright dagger: four-sided blade, guard and grip. */
-function smallDagger(): BufferGeometry {
-  const blade = new ConeGeometry(0.2, 1.25, 4).scale(1, 1, 0.45).translate(0, 0.45, 0);
-  const guard = new BoxGeometry(0.62, 0.1, 0.14).translate(0, -0.2, 0);
-  const grip = new BoxGeometry(0.11, 0.42, 0.11).translate(0, -0.44, 0);
-  const g = mergeGeometries([blade, guard, grip].map((p) => { const n = p.toNonIndexed(); n.deleteAttribute("uv"); return n; }));
-  g.computeVertexNormals();
-  return g;
-}
-
-/** A batch of cut pieces: each face catches the light its own way, and the edge lights up. */
-function batch(scene: Scene, geometry: BufferGeometry) {
-  const colors = [0, 1, 2].map(() => new InstancedBufferAttribute(new Float32Array(JEWELS * 3), 3));
-  ["aShade", "aColor", "aLight"].forEach((n, i) => geometry.setAttribute(n, colors[i] as InstancedBufferAttribute));
-  const material = new ShaderMaterial({
-    vertexShader: `attribute vec3 aShade, aColor, aLight; varying vec3 vShade, vColor, vLight, vNormal, vView;
-      void main() { vShade = aShade; vColor = aColor; vLight = aLight;
-        vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.);
-        vNormal = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal); vView = normalize(-mv.xyz);
-        gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying vec3 vShade, vColor, vLight, vNormal, vView;
-      void main() {
-        vec3 n = normalize(vNormal); if (dot(n, vView) < 0.) n = -n;
-        float l = dot(n, normalize(vec3(-.55, .75, .35))) * .5 + .5;
-        float glint = pow(max(dot(reflect(-normalize(vec3(-.3, .8, .5)), n), vView), 0.), 10.);
-        vec3 c = mix(vShade, vColor, smoothstep(.12, .5, l));
-        c = mix(c, vLight, clamp(smoothstep(.55, .9, l) * .85 + glint, 0., 1.));
-        gl_FragColor = vec4(c, 1.);
-        #include <colorspace_fragment>
-      }`,
-    side: DoubleSide,
-  });
-  const mesh = new InstancedMesh(geometry, material, JEWELS);
-  mesh.frustumCulled = false; mesh.count = 0; scene.add(mesh);
-  return { mesh, colors };
-}
+const CIRCLE_VERTEX = `varying vec2 vPoint; void main() { vPoint = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
+const CIRCLE_FRAGMENT = `varying vec2 vPoint; uniform float uTime, uSides; uniform vec3 uColor, uShade, uLight;
+  float ring(float r, float radius, float g) { return 1. - smoothstep(g, g + .018, abs(r - radius)); }
+  vec2 rotate(vec2 p, float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c) * p; }
+  float segment(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0., 1.)); }
+  float polygon(vec2 p, float n, float radius) { float a = 6.28318 / n, f = mod(atan(p.y, p.x), a) - a * .5; return abs(length(p) * cos(f) - radius * cos(a * .5)); }
+  float random(float n) { return fract(sin(n * 91.7) * 4375.5); }
+  void main() {
+    float r = length(vPoint), t = 0.;
+    t = max(ring(r, 1.5, .012), ring(r, 1.2, .008));
+    // Runes: random dashes in twenty-four cells, between the two rims.
+    vec2 g = rotate(vPoint, uTime * .45); float cell = (atan(g.y, g.x) + 3.14159) / 6.28318 * 24., k = floor(cell);
+    vec2 c = vec2((fract(cell) - .5) * .36, r - 1.35);
+    float d = segment(c, vec2(-.06 * random(k), -.08), vec2(.06, .08 * (random(k + 3.) * 2. - 1.)));
+    d = min(d, segment(c, vec2(.0, -.08), vec2(0., .08)));
+    d = min(d, segment(c, vec2(-.06, .08 * (random(k + 7.) * 2. - 1.)), vec2(.05, .07)));
+    t = max(t, (1. - smoothstep(.008, .026, d)) * .9);
+    // The inner star spins the other way; it gains points with strength.
+    vec2 e = rotate(vPoint, -uTime * .6);
+    float p = min(polygon(e, uSides, 1.2), polygon(rotate(e, 3.14159 / uSides), uSides, 1.2));
+    t = max(t, (1. - smoothstep(.006, .026, p)) * step(r, 1.21) * .75);
+    float band = smoothstep(1.16, 1.22, r) * (1. - smoothstep(1.48, 1.54, r));
+    float a = max(t, band * .5);
+    if (a < .01) discard;
+    gl_FragColor = vec4(mix(uShade, mix(uColor, uLight, t * .45), t), a);
+    #include <colorspace_fragment>
+  }`;
 
 export function createRuneCircle(scene: Scene, glow: Particles) {
-  const jewels = batch(scene, jewel()), daggers = batch(scene, smallDagger());
+  const jewels = createBatch(scene, jewelGeometry(), JEWELS), daggers = createBatch(scene, smallDaggerGeometry(), JEWELS);
   const u = { uTime: { value: 0 }, uColor: { value: new Color() }, uShade: { value: new Color() }, uLight: { value: new Color() }, uSides: { value: 3 } };
   const circle = new Mesh(new PlaneGeometry(3.6, 3.6).rotateX(-Math.PI / 2), new ShaderMaterial({
     transparent: true, depthWrite: false,
     uniforms: u,
-    vertexShader: `varying vec2 vPoint; void main() { vPoint = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `varying vec2 vPoint; uniform float uTime, uSides; uniform vec3 uColor, uShade, uLight;
-      float ring(float r, float radius, float g) { return 1. - smoothstep(g, g + .018, abs(r - radius)); }
-      vec2 rotate(vec2 p, float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c) * p; }
-      float segment(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0., 1.)); }
-      float polygon(vec2 p, float n, float radius) { float a = 6.28318 / n, f = mod(atan(p.y, p.x), a) - a * .5; return abs(length(p) * cos(f) - radius * cos(a * .5)); }
-      float random(float n) { return fract(sin(n * 91.7) * 4375.5); }
-      void main() {
-        float r = length(vPoint), t = 0.;
-        t = max(ring(r, 1.5, .012), ring(r, 1.2, .008));
-        // Runes: random dashes in twenty-four cells, between the two rims.
-        vec2 g = rotate(vPoint, uTime * .45); float cell = (atan(g.y, g.x) + 3.14159) / 6.28318 * 24., k = floor(cell);
-        vec2 c = vec2((fract(cell) - .5) * .36, r - 1.35);
-        float d = segment(c, vec2(-.06 * random(k), -.08), vec2(.06, .08 * (random(k + 3.) * 2. - 1.)));
-        d = min(d, segment(c, vec2(.0, -.08), vec2(0., .08)));
-        d = min(d, segment(c, vec2(-.06, .08 * (random(k + 7.) * 2. - 1.)), vec2(.05, .07)));
-        t = max(t, (1. - smoothstep(.008, .026, d)) * .9);
-        // The inner star spins the other way; it gains points with strength.
-        vec2 e = rotate(vPoint, -uTime * .6);
-        float p = min(polygon(e, uSides, 1.2), polygon(rotate(e, 3.14159 / uSides), uSides, 1.2));
-        t = max(t, (1. - smoothstep(.006, .026, p)) * step(r, 1.21) * .75);
-        float band = smoothstep(1.16, 1.22, r) * (1. - smoothstep(1.48, 1.54, r));
-        float a = max(t, band * .5);
-        if (a < .01) discard;
-        gl_FragColor = vec4(mix(uShade, mix(uColor, uLight, t * .45), t), a);
-        #include <colorspace_fragment>
-      }`,
+    vertexShader: CIRCLE_VERTEX,
+    fragmentShader: CIRCLE_FRAGMENT,
   }));
   circle.visible = false;
   circle.renderOrder = 1;
