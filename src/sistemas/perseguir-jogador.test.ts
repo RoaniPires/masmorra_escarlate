@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { CORACAO } from "../calculo/chefe";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaPerseguirJogador } from "./perseguir-jogador";
 
@@ -87,4 +88,17 @@ test("o paralisado não corre atrás do jogador", () => {
   const inimigo = mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 5, z: 0 }, velocidade: { x: 0, z: 0 }, paralisado: { resta: 0.5 } });
   sistemaPerseguirJogador(mundo);
   expect(inimigo.velocidade).toEqual({ x: 0, z: 0 });
+});
+
+test("enquanto o Coração da Tormenta bate, os monstros comuns correm mais", () => {
+  const mundo = criarMundo();
+  const velocidade = { x: 0, z: 0 };
+  mundo.add({ posicao: { x: 0, z: 0 }, velocidade, persegue: 2, raio: 0.4 });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 5, z: 0 } });
+  const coracao = mundo.add({ coracaoTormenta: { resta: 5, total: 100, volta: 0 } });
+  sistemaPerseguirJogador(mundo);
+  expect(velocidade.x).toBeCloseTo(2 * CORACAO.pressa);
+  mundo.remove(coracao);
+  sistemaPerseguirJogador(mundo);
+  expect(velocidade.x).toBeCloseTo(2);
 });

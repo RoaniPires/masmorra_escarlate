@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { LIMITE, NASCE_LONGE, NASCE_PERTO } from "../calculo/arena";
+import { CORACAO } from "../calculo/chefe";
 import { AGUA_VIVA, CORREDOR_NO_DUELO, ESCARAVELHO, SEMEADOR } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
 import { sistemaNascerInimigos } from "./nascer-inimigos";
@@ -177,4 +178,24 @@ test("depois que o chefe cai, nasce escaravelho", () => {
 
 test("nunca há mais escaravelhos que o máximo", () => {
   expect(escaravelhosDepoisDoChefe(ESCARAVELHO.maximo)).toBe(ESCARAVELHO.maximo);
+});
+
+function horda(sorteio: number, dt = 0.05) {
+  const mundo = criarMundo();
+  mundo.add({ ninho: { falta: 0, intervalo: 1, chamados: 500 } });
+  mundo.add({ relogio: { segundos: 300, chefes: 2, derrotados: 1, proximoChefe: Infinity } });
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 } });
+  mundo.add({ chefe: { total: 40 }, coracaoTormenta: { resta: 20, total: 100, volta: 1 } });
+  for (let t = 0; t < 5; t += dt) sistemaNascerInimigos(mundo, { dt, entrada: { x: 0, z: 0 }, sortear: () => sorteio });
+  return [...mundo.with("persegue", "aparencia")].map((i) => i.aparencia);
+}
+
+test.each([0.02, 0.05, 0.5])("enquanto o Coração da Tormenta bate, nasce uma horda, mesmo com quadros lentos (%d s)", (dt) => {
+  expect(horda(0.5, dt).length).toBeGreaterThanOrEqual(5 / CORACAO.horda.fraco - 2);
+  expect(horda(0.5, dt).length).toBeGreaterThan(4 * (5 / CORREDOR_NO_DUELO));
+});
+
+test("a horda não traz semeador nem escaravelho", () => {
+  expect(new Set(horda(1 - SEMEADOR.chance / 2))).toEqual(new Set(["comum"]));
+  expect(new Set(horda(1 - SEMEADOR.chance - AGUA_VIVA.chance - ESCARAVELHO.chance / 2))).toEqual(new Set(["comum"]));
 });

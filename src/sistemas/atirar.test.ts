@@ -195,3 +195,14 @@ test("com o inimigo colado, os tiros nascem antes dele", () => {
   const { saidas } = vaosDaSaida(3, [{ x: 1, z: 0 }]);
   for (const { x, z } of saidas) expect(Math.hypot(x, z)).toBeLessThanOrEqual(0.5 + 1e-9);
 });
+
+test.each([[1, 1], [2, 1], [5, 3]])("com o Coração da Tormenta ao alcance, metade dos tiros vai nele, mesmo com a horda mais perto (%d tiros)", (quantos, nele) => {
+  const mundo = criarMundo();
+  mundo.add({ jogador: { rapidez: 6 }, posicao: { x: 0, z: 0 }, arma: { falta: 0, intervalo: 1, tiros: quantos } });
+  for (let i = 0; i < 6; i++) mundo.add({ persegue: 2, raio: 0.4, posicao: { x: -2, z: i - 3 } });
+  const coracao = mundo.add({ persegue: 0, raio: 1, posicao: { x: 7, z: 0 }, chefe: { total: 40 }, coracaoTormenta: { resta: 5, total: 100, volta: 0 } });
+  sistemaAtirar(mundo, { dt: 0.1, entrada: { x: 0, z: 0 }, sortear: () => 0 });
+  const alvos = [...mundo.with("guiado")].map((t) => t.guiado.alvo);
+  expect(alvos).toHaveLength(quantos);
+  expect(alvos.filter((a) => a === coracao)).toHaveLength(nele);
+});

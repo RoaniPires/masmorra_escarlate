@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { ADAGA } from "../calculo/adaga";
-import { LORDE } from "../calculo/chefe";
+import { CORACAO } from "../calculo/chefe";
 import type { Componentes } from "../componentes/componentes";
 import { CHANCE_DE_CORACAO, ESCARAVELHO, ESPERA_DO_CORACAO } from "../calculo/inimigos";
 import { criarMundo } from "../mundo/mundo";
@@ -199,8 +199,8 @@ test("o Lorde que cai deixa o Coração da Tormenta no lugar, que também é che
   sistemaAcertarInimigos(mundo, quadro());
   expect(mundo.with("lorde").size).toBe(0);
   const coracao = mundo.with("coracaoTormenta", "chefe", "vida", "posicao").first;
-  expect(coracao?.coracaoTormenta).toEqual({ resta: LORDE.coracao.dura, total: 300, volta: 1 });
-  expect(coracao?.vida.resta).toBe(Math.round(300 * LORDE.coracao.fracao));
+  expect(coracao?.coracaoTormenta).toEqual({ resta: CORACAO.dura, total: 300, volta: 1 });
+  expect(coracao?.vida.resta).toBe(Math.round(300 * CORACAO.fracao));
   expect(coracao?.posicao).toEqual({ x: 2, z: 2 });
 });
 
@@ -212,7 +212,36 @@ test("o Coração da Tormenta não passa do que a arma do jogador destrói a tem
   sistemaAcertarInimigos(mundo, quadro());
   const resta = mundo.with("coracaoTormenta", "vida").first?.vida.resta ?? 0;
   expect(resta).toBeGreaterThan(0);
-  expect(resta / 1.5).toBeLessThan(LORDE.coracao.dura);
+  expect(resta / 1.5).toBeLessThan(CORACAO.dura);
+});
+
+test("o Guardião que cai também deixa o Coração da Tormenta, na volta em que veio", () => {
+  const mundo = criarMundo();
+  mundo.add({ relogio: { segundos: 500, chefes: 3, derrotados: 2, proximoChefe: Infinity } });
+  mundo.add({ tiro: true, posicao: { x: 2, z: 2 } });
+  mundo.add({ persegue: 1.6, raio: 1.5, posicao: { x: 2, z: 2 }, vida: { resta: 1, protecao: 0 }, chefe: { total: 300 }, aparencia: "chefe" });
+  sistemaAcertarInimigos(mundo, quadro());
+  expect(mundo.with("coracaoTormenta").first?.coracaoTormenta).toEqual({ resta: CORACAO.dura, total: 300, volta: 2 });
+});
+
+test("o Coração da Tormenta destruído não deixa outro", () => {
+  const mundo = criarMundo();
+  mundo.add({ tiro: true, posicao: { x: 2, z: 2 } });
+  mundo.add({ persegue: 0, raio: 1, posicao: { x: 2, z: 2 }, vida: { resta: 1, protecao: 0 }, chefe: { total: 40 }, coracaoTormenta: { resta: 5, total: 100, volta: 0 } });
+  sistemaAcertarInimigos(mundo, quadro());
+  expect(mundo.with("chefe").size).toBe(0);
+});
+
+test("enquanto o Coração bate, o monstro comum aguenta mais; o próprio Coração, não", () => {
+  const mundo = criarMundo();
+  const comum = { resta: 10, protecao: 0 };
+  const coracao = { resta: 10, protecao: 0 };
+  mundo.add({ persegue: 2, raio: 0.4, posicao: { x: 0, z: 0 }, vida: comum });
+  mundo.add({ persegue: 0, raio: 1, posicao: { x: 9, z: 0 }, vida: coracao, chefe: { total: 40 }, coracaoTormenta: { resta: 5, total: 100, volta: 0 } });
+  for (const x of [0, 9]) mundo.add({ tiro: true, posicao: { x, z: 0 } });
+  sistemaAcertarInimigos(mundo, quadro());
+  expect(comum.resta).toBeCloseTo(10 - 1 / CORACAO.couraca);
+  expect(coracao.resta).toBe(9);
 });
 
 function matarComRelogio(ultimoCoracao?: number) {

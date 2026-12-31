@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Arma } from "../componentes/componentes";
-import { LORDE } from "./chefe";
-import { danoPorSegundo, forcaDe, INTERVALO_INICIAL, ritmoDoChefe, vidaDoChefe, vidaDoCoracao } from "./forca";
+import { CORACAO } from "./chefe";
+import { danoPorSegundo, forcaDe, INTERVALO_INICIAL, intervaloDaHorda, ritmoDoChefe, vidaDoChefe, vidaDoCoracao } from "./forca";
 
 const inicial: Arma = { falta: 0, intervalo: INTERVALO_INICIAL, tiros: 1 };
 const forte: Arma = { ...inicial, tiros: 4, dano: 3, intervalo: INTERVALO_INICIAL / 2 };
@@ -42,8 +42,8 @@ test("a cada volta o chefe dura mais, até um limite", () => {
 
 test.each([inicial, forte, monstruosa, nevasca])("o Coração da Tormenta sempre dá tempo de destruir (%o)", (arma) => {
   const segundos = vidaDoCoracao(arma) / danoPorSegundo(arma);
-  expect(segundos).toBeGreaterThan(LORDE.coracao.dura / 4);
-  expect(segundos).toBeLessThanOrEqual(LORDE.coracao.dura / 2);
+  expect(segundos).toBeGreaterThan(CORACAO.dura / 4);
+  expect(segundos).toBeLessThanOrEqual(CORACAO.dura / 2);
 });
 
 test("contra o jogador forte o chefe ataca mais vezes, até um limite; contra o fraco, no ritmo normal", () => {
@@ -51,4 +51,11 @@ test("contra o jogador forte o chefe ataca mais vezes, até um limite; contra o 
   expect(ritmoDoChefe(nevasca)).toBe(1);
   expect(ritmoDoChefe(forte)).toBeLessThan(0.8);
   expect(ritmoDoChefe(monstruosa)).toBeGreaterThanOrEqual(0.6);
+});
+
+test("quanto mais forte o jogador, mais monstros traz a horda, até um limite", () => {
+  expect(intervaloDaHorda(inicial)).toBeCloseTo(CORACAO.horda.fraco);
+  expect(intervaloDaHorda(nevasca)).toBeCloseTo(CORACAO.horda.fraco);
+  expect(intervaloDaHorda(forte)).toBeLessThan(CORACAO.horda.fraco);
+  expect(intervaloDaHorda(monstruosa)).toBe(CORACAO.horda.forte);
 });
