@@ -42,7 +42,7 @@ const NITIDEZ = TOQUE ? 1.5 : 2;
 const SOMBRA = TOQUE ? 1024 : 2048;
 
 /** Monta a tela. Devolve a função que desenha o mundo do jeito que ele está agora. */
-export function criarCena(alvo: HTMLElement): (world: ReadonlyWorld, dt: number) => void {
+export function createScene(alvo: HTMLElement): (world: ReadonlyWorld, dt: number) => void {
   const tela = new WebGLRenderer({ antialias: true });
   tela.shadowMap.enabled = true;
   tela.toneMapping = ACESFilmicToneMapping;
