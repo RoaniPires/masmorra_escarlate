@@ -1,20 +1,14 @@
-import { makeFreezable } from "../ice-shader";
-import { MeshDepthMaterial, MeshStandardMaterial, DoubleSide, type Material, RGBADepthPacking, type Texture } from "three";
+import type { CreatureShader } from "../creatures/material";
 import { STRETCH } from "./sculpture";
 
 /*
- * All the motion happens on the graphics card, so that many Penitents fit on the screen. aPart: part
- * number and own glow. The numbers are in the sculpture file. aState, one per Penitent: seed (0 to 1),
- * open mask (0 to 1), attack (0 to 1) and death (0 to 1). aFlash, one per Penitent: 1 right after being
- * shot.
+ * aState, one per Penitent: seed (0 to 1), open mask (0 to 1), attack (0 to 1) and death (0 to 1).
+ * aFlash, one per Penitent: 1 right after being shot.
  */
 const BEND = `
-attribute vec2 aPart; attribute vec4 aState; attribute float aFlash; uniform float uTime;
-varying float vGlow, vDeath, vPart, vFlash; varying vec3 vLocal;
-float pulse(float x, float a, float b, float c, float d) { return smoothstep(a, b, x) - smoothstep(c, d, x); }
+attribute float aFlash;
 float random(float n) { return fract(sin(n * 127.1) * 43758.5); }
 float jolt(float t) { float i = floor(t); return mix(random(i), random(i + 1.), smoothstep(0., .18, fract(t))) - .5; }
-void turn(inout vec2 a, inout vec2 b, vec2 pivot, float g) { mat2 m = mat2(cos(g), sin(g), -sin(g), cos(g)); a = m * (a - pivot) + pivot; b = m * b; }
 void bend(inout vec3 p, inout vec3 n) {
   p.y /= ${STRETCH};
   float id = floor(aPart.x + .5), t = uTime + aState.x * 20., open = aState.y, attack = aState.z, m = aState.w;
@@ -70,64 +64,35 @@ void bend(inout vec3 p, inout vec3 n) {
 }
 `;
 
-/** Colors and glows computed pixel by pixel. */
-const FINISH = `
-varying float vGlow, vDeath, vPart, vFlash; varying vec3 vLocal;
-float hash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+const HELPERS = `
 bool isCloth() { return vPart < 1.5 || abs(vPart - 8.) < .5; }
 bool isPorcelain() { return vPart > 1.5 && vPart < 3.5; }
 bool isStole() { return abs(vPart - 9.) < .5; }
 `;
 
-/** Whoever is dying crumbles into grains; the claw trails, into wisps. */
-const CRUMBLE = `
-  float fade_ = clamp((vDeath - .68) / .3, 0., 1.), grain = 1.;
-  if (fade_ > 0.) {
-    grain = vPart > 10.5 ? noise(vec3(length(vLocal.xz) * 34., vLocal.y * 3., atan(vLocal.x, vLocal.z) * 5.)) : noise(vLocal * 17.);
-    if (grain < fade_) discard;
-  }
-`;
-
-export interface Clock {
-  value: number;
-}
-
-function animate(material: Material, clock: Clock, shadow: boolean): void {
-  material.customProgramCacheKey = () => `penitent-${shadow}`;
-  material.onBeforeCompile = (program) => {
-    program.uniforms["uTime"] = clock;
-    const header = `#define SHADOW ${shadow ? "1." : "0."}\n${BEND}`;
-    program.vertexShader =
-      header +
-      program.vertexShader
-        .replace("#include <beginnormal_vertex>", shadow ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; bend(pD, objectNormal);")
-        .replace("#include <begin_vertex>", `#include <begin_vertex>\n${shadow ? "vec3 nD = vec3(0., 1., 0.); bend(transformed, nD);" : "transformed = pD;"}`);
-    program.fragmentShader =
-      FINISH +
-      program.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${CRUMBLE}`);
-    if (shadow) return;
-
-    program.fragmentShader = program.fragmentShader
-      .replace("#include <color_fragment>", "#include <color_fragment>\nif (!gl_FrontFacing && isCloth()) diffuseColor.rgb *= .25;")
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = isPorcelain() ? .28 : isStole() ? .55 : isCloth() ? .92 : vPart > 4.5 && vPart < 5.5 ? .15 : .34;")
-      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nif (isCloth()) { reflectedLight.indirectSpecular *= .15; reflectedLight.directSpecular *= .4; }")
-      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-        float outline = pow(1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.), 2.6);
-        totalEmissiveRadiance += vec3(1., .1, .05) * vGlow * 1.5;
-        totalEmissiveRadiance += vec3(1., .25, .05) * 2. * fade_ * step(grain, fade_ + .1) * step(vPart, 10.5);
-        totalEmissiveRadiance += vec3(.6, .06, .07) * outline * (isCloth() ? .3 : .22) + vec3(.7) * vFlash;`);
-  };
-}
-
-export function createMaterials(clock: Clock, environment: Texture): { body: MeshStandardMaterial; shadow: MeshDepthMaterial } {
-  const body = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, envMap: environment, envMapIntensity: 0.3 });
-  const shadow = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
-  animate(body, clock, false);
-  makeFreezable(body, true);
-  animate(shadow, clock, true);
-  makeFreezable(shadow, true);
-  return { body, shadow };
-}
+export const PENITENT_SHADER: CreatureShader = {
+  key: "penitent",
+  header: "varying float vFlash;",
+  bend: BEND,
+  helpers: HELPERS,
+  // Whoever is dying crumbles into grains; the claw trails, into wisps.
+  crumble: `
+    float fade_ = clamp((vDeath - .68) / .3, 0., 1.), grain = 1.;
+    if (fade_ > 0.) {
+      grain = vPart > 10.5 ? noise(vec3(length(vLocal.xz) * 34., vLocal.y * 3., atan(vLocal.x, vLocal.z) * 5.)) : noise(vLocal * 17.);
+      if (grain < fade_) discard;
+    }`,
+  surface: {
+    color_fragment: `
+      if (!gl_FrontFacing && isCloth()) diffuseColor.rgb *= .25;`,
+    roughnessmap_fragment: `
+      roughnessFactor = isPorcelain() ? .28 : isStole() ? .55 : isCloth() ? .92 : vPart > 4.5 && vPart < 5.5 ? .15 : .34;`,
+    lights_fragment_end: `
+      if (isCloth()) { reflectedLight.indirectSpecular *= .15; reflectedLight.directSpecular *= .4; }`,
+    emissivemap_fragment: `
+      float outline = pow(1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.), 2.6);
+      totalEmissiveRadiance += vec3(1., .1, .05) * vGlow * 1.5;
+      totalEmissiveRadiance += vec3(1., .25, .05) * 2. * fade_ * step(grain, fade_ + .1) * step(vPart, 10.5);
+      totalEmissiveRadiance += vec3(.6, .06, .07) * outline * (isCloth() ? .3 : .22) + vec3(.7) * vFlash;`,
+  },
+};

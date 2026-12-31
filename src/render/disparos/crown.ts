@@ -3,7 +3,7 @@ import type { Weapon } from "../../componentes/components";
 import { MIND_DAGGER } from "../../calculo/mind-dagger";
 import type { Spot } from "./rune-circle";
 import { type Shot, type Particles } from "./particles";
-import { createTracker } from "./tracker";
+import { createTracker } from "../tracker";
 import { randomBetween } from "../math";
 
 /*

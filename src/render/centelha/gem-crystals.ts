@@ -1,7 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { softSpot } from "../canvas";
-import { createTracker } from "../disparos/tracker";
+import { createTracker } from "../tracker";
 import { type Particles, type Point } from "../disparos/particles";
 import { randomBetween } from "../math";
 

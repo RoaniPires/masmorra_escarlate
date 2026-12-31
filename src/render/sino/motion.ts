@@ -1,17 +1,12 @@
-import { makeFreezable } from "../ice-shader";
-import { DoubleSide, type Material, MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking, type Texture } from "three";
-import { BASE } from "./sculpture";
+import type { CreatureShader } from "../creatures/material";
+import { BASE } from "./parts";
 
 /*
- * All the motion happens on the graphics card. aPart: part number and own glow. The numbers are in the
- * sculpture file. aState, one per Bell: seed (0 to 1), attack (0 to 1), death (0 to 1) and whether it is
- * walking (0 or 1). aFlash, one per Bell: 1 right after being shot.
+ * aState, one per Bell: seed (0 to 1), attack (0 to 1), death (0 to 1) and whether it is walking (0 or 1).
+ * aFlash, one per Bell: 1 right after being shot.
  */
 const BEND = `
-attribute vec2 aPart; attribute vec4 aState; attribute float aFlash; uniform float uTime;
-varying float vGlow, vDeath, vPart, vFlash; varying vec3 vLocal;
-void turn(inout vec2 a, inout vec2 b, vec2 pivot, float g) { mat2 m = mat2(cos(g), sin(g), -sin(g), cos(g)); a = m * (a - pivot) + pivot; b = m * b; }
-float pulse(float x, float a, float b, float c, float d) { return smoothstep(a, b, x) - smoothstep(c, d, x); }
+attribute float aFlash;
 void bend(inout vec3 p, inout vec3 n) {
   float id = floor(aPart.x + .5), t = uTime + aState.x * 20., attack = aState.y, m = aState.z, walking = aState.w;
   vPart = id; vLocal = p; vDeath = m; vFlash = aFlash; vGlow = aPart.y * (1. + .3 * sin(t * 4. + p.x * 3.));
@@ -44,13 +39,7 @@ void bend(inout vec3 p, inout vec3 n) {
 }
 `;
 
-/** The inscription around the bell and the glowing crack in front, drawn pixel by pixel. */
-const FINISH = `
-varying float vGlow, vDeath, vPart, vFlash; varying vec3 vLocal;
-float hash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+const HELPERS = `
 // Inscription around the bell and a glowing crack in front.
 vec3 marks(vec3 q) {
   float a = atan(q.x, q.z), y = q.y - ${BASE.toFixed(2)};
@@ -62,48 +51,30 @@ vec3 marks(vec3 q) {
 }
 `;
 
-export interface Clock {
-  value: number;
-}
-
-function animate(material: Material, clock: Clock, shadow: boolean, key: string): void {
-  material.customProgramCacheKey = () => key;
-  material.onBeforeCompile = (program) => {
-    program.uniforms["uTime"] = clock;
-    program.vertexShader = BEND + program.vertexShader
-      .replace("#include <beginnormal_vertex>", shadow ? "#include <beginnormal_vertex>" : "#include <beginnormal_vertex>\nvec3 pD = position; bend(pD, objectNormal);")
-      .replace("#include <begin_vertex>", `#include <begin_vertex>\n${shadow ? "vec3 nD = vec3(0., 1., 0.); bend(transformed, nD);" : "transformed = pD;"}`);
-    program.fragmentShader = FINISH + program.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
-      float fade_ = clamp((vDeath - (vPart < 1.5 || vPart == 5. ? .7 : .4)) / .28, 0., 1.), grain_ = noise(vLocal * 14.);
-      if (grain_ < fade_) discard;`);
-    if (shadow) return;
-    program.fragmentShader = program.fragmentShader
-      .replace("#include <color_fragment>", `#include <color_fragment>
-        vec3 marks_ = vPart < .5 ? marks(vLocal) : vec3(0.);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.08, .03, .02), marks_.x * .85) * (vPart < .5 ? .85 + .25 * noise(vLocal * 30.) : 1.);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5, .03, .05), marks_.y);`)
-      .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
-        metalnessFactor = vPart < 1.5 || vPart == 5. ? .75 * (1. - rust_) : 0.;`)
-      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-        float rust_ = 1. - smoothstep(.0, .05, length(diffuseColor.rgb - vec3(.016, .002, .004)));
-        roughnessFactor = vPart < 1.5 || vPart == 5. ? .5 + .4 * rust_ + .2 * noise(vLocal * 22.) : vPart == 3. ? .15 : .35;`)
-      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-        if (vPart < .5 && gl_FrontFacing) {
-          float bump_ = .003 * noise(vLocal * 45.) + .0035 * marks_.x - .004 * marks_.y + .002 * noise(vLocal * 12.);
-          vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), row1 = cross(sy, normal), row2 = cross(normal, sx);
-          float det = dot(sx, row1); normal = normalize(abs(det) * normal - sign(det) * (dFdx(bump_) * row1 + dFdy(bump_) * row2));
-        }`)
-      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(1., .14, .05) * ((vPart < .5 ? vGlow * .5 : vGlow * 1.3) + marks_.y * 2.4) + vec3(1., .3, .06) * 2. * fade_ * step(grain_, fade_ + .1) + vec3(.7) * vFlash;`);
-  };
-}
-
-export function createMaterials(clock: Clock, environment: Texture): { body: MeshStandardMaterial; shadow: MeshDepthMaterial } {
-  const body = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, envMap: environment, envMapIntensity: 0.45 });
-  const shadow = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
-  animate(body, clock, false, "bell");
-  makeFreezable(body);
-  animate(shadow, clock, true, "bell-shadow");
-  makeFreezable(shadow);
-  return { body, shadow };
-}
+export const BELL_SHADER: CreatureShader = {
+  key: "bell",
+  header: "varying float vFlash;",
+  bend: BEND,
+  helpers: HELPERS,
+  crumble: `
+    float fade_ = clamp((vDeath - (vPart < 1.5 || vPart == 5. ? .7 : .4)) / .28, 0., 1.), grain_ = noise(vLocal * 14.);
+    if (grain_ < fade_) discard;`,
+  surface: {
+    color_fragment: `
+      vec3 marks_ = vPart < .5 ? marks(vLocal) : vec3(0.);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.08, .03, .02), marks_.x * .85) * (vPart < .5 ? .85 + .25 * noise(vLocal * 30.) : 1.);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5, .03, .05), marks_.y);`,
+    roughnessmap_fragment: `
+      float rust_ = 1. - smoothstep(.0, .05, length(diffuseColor.rgb - vec3(.016, .002, .004)));
+      roughnessFactor = vPart < 1.5 || vPart == 5. ? .5 + .4 * rust_ + .2 * noise(vLocal * 22.) : vPart == 3. ? .15 : .35;`,
+    metalnessmap_fragment: `
+      metalnessFactor = vPart < 1.5 || vPart == 5. ? .75 * (1. - rust_) : 0.;`,
+    normal_fragment_maps: `
+      if (vPart < .5 && gl_FrontFacing) {
+        float bump_ = .003 * noise(vLocal * 45.) + .0035 * marks_.x - .004 * marks_.y + .002 * noise(vLocal * 12.);
+        normal = bumpNormal(normal, -vViewPosition, bump_);
+      }`,
+    emissivemap_fragment: `
+      totalEmissiveRadiance += vec3(1., .14, .05) * ((vPart < .5 ? vGlow * .5 : vGlow * 1.3) + marks_.y * 2.4) + vec3(1., .3, .06) * 2. * fade_ * step(grain_, fade_ + .1) + vec3(.7) * vFlash;`,
+  },
+};

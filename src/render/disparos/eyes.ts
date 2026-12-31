@@ -1,7 +1,7 @@
 import * as T from "three";
 import { createFleshMaterial, eyeTexture, fleshGeometry } from "./eye-model";
 import { type Shot, type Particles, type Point } from "./particles";
-import { createTracker } from "./tracker";
+import { createTracker } from "../tracker";
 import { randomBetween } from "../math";
 
 /*

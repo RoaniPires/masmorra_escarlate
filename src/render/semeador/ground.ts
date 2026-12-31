@@ -1,31 +1,37 @@
 import * as T from "three";
-import { relief, noise } from "../noise";
+import { hex, reshape } from "../creatures/sculpt";
+import { FLAT_NOISE } from "../glsl";
+import { noise, relief } from "../noise";
 
 /* The blob in the air, the warning on the floor where it will fall and the puddle it leaves. */
 
-const hex = (h: string) => new T.Color(h);
+const VERTEX_SHADER = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
 
 export function createBlob() {
-  const g = new T.IcosahedronGeometry(0.2, 3);
-  const pos = g.getAttribute("position"), p = new T.Vector3(), colors = new Float32Array(pos.count * 3), c = new T.Color();
-  for (let i = 0; i < pos.count; i++) {
-    p.fromBufferAttribute(pos, i);
-    const k = 1 + relief(p.x * 9, p.y * 9, p.z * 9, 3) * 0.35;
-    pos.setXYZ(i, p.x * k, p.y * k, p.z * k);
+  const colors: number[] = [];
+  const c = new T.Color();
+  const g = reshape(new T.IcosahedronGeometry(0.2, 3), (p) => {
     const crack = (1 - Math.abs(noise(p.x * 14, p.y * 14, p.z * 14))) ** 10;
-    c.lerpColors(hex("#1a0306"), hex("#ff4a1e"), crack).toArray(colors, i * 3);
-  }
-  g.setAttribute("color", new T.BufferAttribute(colors, 3));
-  g.computeVertexNormals();
+    colors.push(...c.lerpColors(hex("#1a0306"), hex("#ff4a1e"), crack).toArray());
+    p.multiplyScalar(1 + relief(p.x * 9, p.y * 9, p.z * 9, 3) * 0.35);
+  });
+  g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   return new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, emissive: "#ff2a10", emissiveIntensity: 0.6 }));
+}
+
+/** A square lying on the floor, for the shader to draw on. */
+function createDecal(radius: number, material: T.ShaderMaterial, order: number) {
+  const mesh = new T.Mesh(new T.PlaneGeometry(radius * 2, radius * 2).rotateX(-Math.PI / 2), material);
+  mesh.renderOrder = order;
+  return mesh;
 }
 
 /** The circle that warns where the blob will fall: a closing ring. */
 export function createWarning(radius: number) {
-  const progress = { value: 0 };
+  const progress = { value: 0 }, clock = { value: 0 };
   const m = new T.ShaderMaterial({
-    uniforms: { uProgress: progress, uTime: { value: 0 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    uniforms: { uProgress: progress, uTime: clock }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: VERTEX_SHADER,
     fragmentShader: `uniform float uProgress, uTime; varying vec2 vUv;
       void main(){
         float d = length(vUv - .5) * 2.;
@@ -37,20 +43,17 @@ export function createWarning(radius: number) {
         #include <colorspace_fragment>
       }`,
   });
-  const g = new T.PlaneGeometry(radius * 2, radius * 2); g.rotateX(-Math.PI / 2);
-  const mesh = new T.Mesh(g, m); mesh.renderOrder = 2;
-  return { mesh, progress, clock: m.uniforms["uTime"] as { value: number } };
+  return { mesh: createDecal(radius, m, 2), progress, clock };
 }
 
 /** The puddle of red matter: uneven edge, bubbles, glowing veins, and it fades little by little. */
 export function createPuddle(radius: number) {
-  const life = { value: 0 }, time = { value: 0 };
+  const life = { value: 0 }, clock = { value: 0 };
   const m = new T.ShaderMaterial({
-    uniforms: { uLife: life, uTime: time }, transparent: true, depthWrite: false,
-    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    uniforms: { uLife: life, uTime: clock }, transparent: true, depthWrite: false,
+    vertexShader: VERTEX_SHADER,
     fragmentShader: `uniform float uLife, uTime; varying vec2 vUv;
-      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+      ${FLAT_NOISE}
       void main(){
         vec2 q = (vUv - .5) * 2.; float d = length(q), a = atan(q.y, q.x);
         // Spreads fast when it falls and shrinks at the end.
@@ -66,7 +69,5 @@ export function createPuddle(radius: number) {
         #include <colorspace_fragment>
       }`,
   });
-  const g = new T.PlaneGeometry(radius * 2, radius * 2); g.rotateX(-Math.PI / 2);
-  const mesh = new T.Mesh(g, m); mesh.renderOrder = 1; mesh.position.y = 0.02;
-  return { mesh, life, time };
+  return { mesh: createDecal(radius, m, 1), life, clock };
 }
