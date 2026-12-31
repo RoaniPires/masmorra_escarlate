@@ -1,7 +1,7 @@
 import * as T from "three";
-import { createGrid, hex } from "../creatures/sculpt";
+import { createGrid, createLump, hex } from "../creatures/sculpt";
 import { relief } from "../noise";
-import { chitin, createLimb, createLump, createPiece, flesh, PART, shell } from "./parts";
+import { chitin, createLimb, createPiece, flesh, PART, shell } from "./parts";
 
 const { clamp } = T.MathUtils;
 

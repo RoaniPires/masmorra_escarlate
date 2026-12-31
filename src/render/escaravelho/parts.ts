@@ -1,5 +1,5 @@
-import { type BufferGeometry, CatmullRomCurve3, MathUtils, SphereGeometry, Vector3 } from "three";
-import { hex, mark, type Paint, reshape, tint, weld } from "../creatures/sculpt";
+import { type BufferGeometry, CatmullRomCurve3, MathUtils, Vector3 } from "three";
+import { hex, type Paint, rig, tint } from "../creatures/sculpt";
 import { relief } from "../noise";
 import { createTube } from "../tube";
 
@@ -15,39 +15,8 @@ const REGION = { body: 0, leg: 1, head: 2, elytron: 3, antenna: 4 };
 /** The top of the back, where the two hard wings meet. */
 export const SEAM = new Vector3(0, 1.18, -0.25);
 
-/**
- * Paints a piece and says how it moves: "side" is which elytron or antenna it is, or the phase of the leg, and
- * "followAt" says how much each point follows the move.
- */
-export function createPiece(geometry: BufferGeometry, part: number, region: keyof typeof REGION, paint: Paint, side = 0, followAt: (point: Vector3) => number = () => 0): BufferGeometry {
-  tint(geometry, part, paint);
-  mark(geometry, "aRegion", () => REGION[region]);
-  mark(geometry, "aSide", () => side);
-  return mark(geometry, "aFollow", followAt);
-}
-
-/** A round lump: "radius" gives its relief in each direction, and only what passes the filter stays. */
-export function createLump(center: Vector3, size: Vector3, detail: number, radius: (direction: Vector3) => number = () => 1, filter?: (direction: Vector3) => boolean): BufferGeometry {
-  const lump = weld(new SphereGeometry(1, detail * 2, detail));
-  if (filter) keepTriangles(lump, filter);
-  return reshape(lump, (p) => {
-    const r = radius(p.normalize());
-    p.set(center.x + p.x * r * size.x, center.y + p.y * r * size.y, center.z + p.z * r * size.z);
-  });
-}
-
-/** Keeps only the triangles whose three corners pass the filter. */
-function keepTriangles(sphere: BufferGeometry, filter: (direction: Vector3) => boolean): void {
-  const positions = sphere.getAttribute("position");
-  const direction = new Vector3();
-  const passes = Array.from({ length: positions.count }, (_, i) => filter(direction.fromBufferAttribute(positions, i).normalize()));
-  const corners = Array.from(sphere.index?.array ?? []);
-  const kept = corners.filter((_, i) => {
-    const first = i - (i % 3);
-    return corners.slice(first, first + 3).every((corner) => passes[corner]);
-  });
-  sphere.setIndex(kept);
-}
+/** Paints a piece and says how it moves: "side" is which elytron or antenna it is, or the phase of the leg. */
+export const createPiece = (geometry: BufferGeometry, part: number, region: keyof typeof REGION, paint: Paint, side = 0, followAt?: (point: Vector3) => number): BufferGeometry => rig(tint(geometry, part, paint), REGION[region], side, followAt);
 
 export const createLimb = (path: Vector3[], width: (t: number) => number, sides = 8, segments = 12): BufferGeometry => createTube(new CatmullRomCurve3(path, false, "catmullrom", 0.2), width, segments, sides);
 

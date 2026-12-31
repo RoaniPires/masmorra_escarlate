@@ -12,7 +12,7 @@ export interface Clock {
 }
 
 /** The steps of the three.js shader that a creature can add to. */
-type Step = "color_fragment" | "roughnessmap_fragment" | "metalnessmap_fragment" | "normal_fragment_maps" | "lights_fragment_end" | "emissivemap_fragment";
+type Step = "color_fragment" | "roughnessmap_fragment" | "metalnessmap_fragment" | "normal_fragment_maps" | "lights_fragment_end" | "emissivemap_fragment" | "dithering_fragment";
 
 export interface CreatureShader {
   /** Shaders with the same key are compiled only once. */

@@ -21,7 +21,8 @@ import { createCherubs } from "./querubim/cherubs";
 import { createBlobs } from "./semeador/blobs";
 import { createSowers } from "./semeador/sowers";
 import { createScarabs } from "./escaravelho/scarabs";
-import { criarLorde } from "./lorde/lorde";
+import { createLord } from "./lorde/lord";
+import { createStormHeart } from "./lorde/storm-heart";
 import { createBells } from "./sino/bells";
 import { createJellyfish } from "./viva/jellyfish";
 import { createCameraShake } from "./camera-shake";
@@ -140,7 +141,8 @@ export function createScene(target: HTMLElement): Draw {
     createBlobs(scene, glow, smoke),
     createJellyfish(scene, environment, glow, smoke),
     createScarabs(scene, environment, glow),
-    criarLorde(scene, environment, glow, smoke),
+    createLord(scene, environment, glow, smoke),
+    createStormHeart(scene, environment, glow),
     createBlizzard(scene, smoke),
     (_, dt) => { glow.draw(dt); },
     (_, dt) => { smoke.draw(dt); },
