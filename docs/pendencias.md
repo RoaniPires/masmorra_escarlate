@@ -41,7 +41,7 @@ As regras do jogo estão em `docs/jogo.md`.
 19. [x] Ar da Tormenta: cinzas finas, brasas e névoa rasteira com clareira em volta do herói, que somem com a limpeza (issue #3)
 20. [x] Arena limpa no estilo ruína ao ar livre (o estilo masmorra saiu do código) (issue #3)
 21. [x] Adaga Mental: card que troca o tiro por adagas que paralisam e saltam para outro inimigo (issue #4)
-22. [ ] Sinal visual do monstro paralisado pela Adaga Mental: hoje ele só para (issue #5)
+22. [x] Sinal visual do monstro paralisado pela Adaga Mental: um círculo no chão que se esvazia até ele se soltar (issue #5)
 23. [ ] Desafios obrigatórios da masmorra, escolhidos em lápides; o visual está em `docs/visuais/lapides.html` (issue #6)
 24. [x] Cartas de melhoria de grimório: moldura dourada única, reaproveitada, e a Adaga Mental com arte própria (adaga fantasma em 3D)
 25. [ ] Arte própria para as outras cartas (Dedo leve, Pés ligeiros, Coração extra, Mira dividida, Ímã, Ricochete, Golpe forte), uma por vez; hoje usam o símbolo padrão

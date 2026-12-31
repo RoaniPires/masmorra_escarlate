@@ -27,6 +27,7 @@ import { createBells } from "./bell/bells";
 import { createJellyfish } from "./jellyfish/jellyfish";
 import { createCameraShake } from "./camera-shake";
 import { createContactShadows } from "./contact-shadows";
+import { createParalysisCircle } from "./paralysis-circle";
 import { createBlizzard } from "./blizzard";
 import { warmUp } from "./warm-up";
 
@@ -129,6 +130,7 @@ export function createScene(target: HTMLElement): Draw {
   const draws: Draw[] = [
     createCleansing(cleansing, sky, sun, background),
     createContactShadows(scene),
+    createParalysisCircle(scene),
     shards.draw,
     createPenitents(scene, environment),
     createCherubs(scene),
