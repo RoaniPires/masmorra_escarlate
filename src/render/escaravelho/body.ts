@@ -1,7 +1,7 @@
 import * as T from "three";
-import { hex, solid } from "../creatures/sculpt";
+import { createLump, hex, solid } from "../creatures/sculpt";
 import { relief } from "../noise";
-import { chitin, createLimb, createLump, createPiece, flesh, PART, shell } from "./parts";
+import { chitin, createLimb, createPiece, flesh, PART, shell } from "./parts";
 
 /** The carapace is crooked: one side larger than the other, full of lumps. */
 const CENTER = new T.Vector3(0, 0.62, -0.25);

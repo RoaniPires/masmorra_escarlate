@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, Float32BufferAttribute, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Color, Float32BufferAttribute, SphereGeometry, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 /*
@@ -78,6 +78,16 @@ export function mark(geometry: BufferGeometry, name: string, valueAt: (point: Ve
   return geometry;
 }
 
+/**
+ * Says how a piece moves: "region" is the number of the move, "side" tells apart the pieces of one region, and
+ * "followAt" is how much each point follows the move.
+ */
+export function rig(geometry: BufferGeometry, region: number, side: number, followAt: (point: Vector3) => number = () => 0): BufferGeometry {
+  mark(geometry, "aRegion", () => region);
+  mark(geometry, "aSide", () => side);
+  return mark(geometry, "aFollow", followAt);
+}
+
 /** A sheet of points: "place" says where each one goes, with u and v from 0 to 1. */
 export function createGrid(columns: number, rows: number, place: (u: number, v: number, point: Vector3) => void, facingBack = false): BufferGeometry {
   const positions: number[] = [];
@@ -99,4 +109,27 @@ export function createGrid(columns: number, rows: number, place: (u: number, v: 
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/** A round lump: "radius" gives its relief in each direction, and only what passes the filter stays. */
+export function createLump(center: Vector3, size: Vector3, detail: number, radius: (direction: Vector3) => number = () => 1, filter?: (direction: Vector3) => boolean): BufferGeometry {
+  const lump = weld(new SphereGeometry(1, detail * 2, detail));
+  if (filter) keepTriangles(lump, filter);
+  return reshape(lump, (p) => {
+    const r = radius(p.normalize());
+    p.set(center.x + p.x * r * size.x, center.y + p.y * r * size.y, center.z + p.z * r * size.z);
+  });
+}
+
+/** Keeps only the triangles whose three corners pass the filter. */
+function keepTriangles(sphere: BufferGeometry, filter: (direction: Vector3) => boolean): void {
+  const positions = sphere.getAttribute("position");
+  const direction = new Vector3();
+  const passes = Array.from({ length: positions.count }, (_, i) => filter(direction.fromBufferAttribute(positions, i).normalize()));
+  const corners = Array.from(sphere.index?.array ?? []);
+  const kept = corners.filter((_, i) => {
+    const first = i - (i % 3);
+    return corners.slice(first, first + 3).every((corner) => passes[corner]);
+  });
+  sphere.setIndex(kept);
 }

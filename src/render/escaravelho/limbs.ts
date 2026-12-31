@@ -1,5 +1,6 @@
 import * as T from "three";
-import { chitin, createLimb, createLump, createPiece, PART } from "./parts";
+import { createLump } from "../creatures/sculpt";
+import { chitin, createLimb, createPiece, PART } from "./parts";
 
 const { clamp } = T.MathUtils;
 

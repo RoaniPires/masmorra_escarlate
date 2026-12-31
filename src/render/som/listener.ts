@@ -1,6 +1,6 @@
 import type { GameEvent } from "../../componentes/components";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { ESTOURO } from "../guardiao/chegada";
+import { BURST_AT } from "../guardiao/death";
 import type { SoundCue } from "./mixer";
 import type { SoundName } from "./recipes";
 
@@ -60,7 +60,7 @@ export function createListener(): (world: ReadonlyWorld) => Heard {
         case "boss": return { name: lordArriving ? "lordArrival" : "guardianArrival" };
         case "spit": return { name: (whirling?.burst.remaining ?? 0) > 0 ? "whirlwind" : "wheel" };
         // The victory music waits for the boss's body to finish falling.
-        case "victory": return { name: "victory", delay: bossDied(world) ? ESTOURO + 0.7 : 1.1 };
+        case "victory": return { name: "victory", delay: bossDied(world) ? BURST_AT + 0.7 : 1.1 };
         default: return { name: kind };
       }
     }

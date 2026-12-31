@@ -11,17 +11,18 @@ import { createCleansing } from "./cleansing";
 import { createDebris } from "./debris";
 import { ARENA_HALF_SIZE } from "../calculo/arena";
 import { createGems } from "./centelha/gems";
-import { criarCoracaoCaido } from "./coracao/caido";
+import { createDroppedHeart } from "./coracao/dropped-heart";
 import { createShots } from "./disparos/shots";
 import { createParticles } from "./disparos/particles";
 import { createShards } from "./shards";
-import { criarGuardiao } from "./guardiao/guardiao";
+import { createGuardian } from "./guardiao/guardian";
 import { createPenitents } from "./penitente/penitents";
 import { createCherubs } from "./querubim/cherubs";
 import { createBlobs } from "./semeador/blobs";
 import { createSowers } from "./semeador/sowers";
 import { createScarabs } from "./escaravelho/scarabs";
-import { criarLorde } from "./lorde/lorde";
+import { createLord } from "./lorde/lord";
+import { createStormHeart } from "./lorde/storm-heart";
 import { createBells } from "./sino/bells";
 import { createJellyfish } from "./viva/jellyfish";
 import { createCameraShake } from "./camera-shake";
@@ -136,15 +137,16 @@ export function createScene(target: HTMLElement): Draw {
     createArcanist(scene, renderer, environment),
     createShots(scene, environment, glow, smoke),
     createGems(scene, environment, glow),
-    criarCoracaoCaido(scene, environment, glow),
+    createDroppedHeart(scene, environment, glow),
     createBlobs(scene, glow, smoke),
     createJellyfish(scene, environment, glow, smoke),
     createScarabs(scene, environment, glow),
-    criarLorde(scene, environment, glow, smoke),
+    createLord(scene, environment, glow, smoke),
+    createStormHeart(scene, environment, glow),
     createBlizzard(scene, smoke),
     (_, dt) => { glow.draw(dt); },
     (_, dt) => { smoke.draw(dt); },
-    criarGuardiao(scene, environment, { soltar: shards.release, sacudir: cameraShake.shake, escurecer: darken }),
+    createGuardian(scene, environment, { release: shards.release, shake: cameraShake.shake, darken }),
   ];
   const followAction = createCameraFollow(camera, sun, walls.focus);
 
