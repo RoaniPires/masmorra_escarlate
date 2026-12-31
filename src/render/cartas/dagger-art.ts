@@ -112,16 +112,15 @@ function createGhostMaterial(time: { value: number }, strength = 1): T.ShaderMat
   });
 }
 
-
 /**
  * Paints the Mind Dagger in the card's window. The renderer, the scene and the canvas are created the
  * first time and then only move from card to card. The animation only runs while the card is showing.
  */
-export function createDaggerArt(): (window: HTMLElement) => void {
-  let paint: ((window: HTMLElement) => void) | null = null;
-  return (window) => {
+export function createDaggerArt(): (artWindow: HTMLElement) => void {
+  let paint: ((artWindow: HTMLElement) => void) | null = null;
+  return (artWindow) => {
     paint ??= buildStage();
-    paint(window);
+    paint(artWindow);
   };
 }
 
@@ -183,7 +182,7 @@ function daggerAngle(seconds: number): number {
   return Math.sin(seconds * 0.9) * 0.45 + turn;
 }
 
-function buildStage(): (window: HTMLElement) => void {
+function buildStage(): (artWindow: HTMLElement) => void {
   const canvas = document.createElement("canvas");
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
   renderer.setClearColor(0x000000, 1); // black background: the canvas enters the card with mix-blend-mode: screen
@@ -220,10 +219,10 @@ function buildStage(): (window: HTMLElement) => void {
     requestAnimationFrame(frame);
   };
 
-  return (window) => {
-    window.insertAdjacentHTML("beforeend", BACKDROP);
-    window.append(canvas);
-    window.insertAdjacentHTML("beforeend", VIGNETTE);
+  return (artWindow) => {
+    artWindow.insertAdjacentHTML("beforeend", BACKDROP);
+    artWindow.append(canvas);
+    artWindow.insertAdjacentHTML("beforeend", VIGNETTE);
     renderer.setSize(WIDTH, HEIGHT, false);
     start = -1;
     if (running) return;

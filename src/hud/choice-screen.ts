@@ -24,12 +24,12 @@ const CHOSEN_DELAY = 450;
  * Paints an upgrade's own art inside the card's window and tells whether it did. Those without art of
  * their own keep the default symbol.
  */
-export type PaintArt = (upgrade: Upgrade, window: HTMLElement) => boolean;
+export type PaintArt = (upgrade: Upgrade, artWindow: HTMLElement) => boolean;
 
 /** A card built only once: on each choice, just the text and the art change. */
 interface Card {
   button: HTMLButtonElement;
-  window: HTMLElement;
+  artWindow: HTMLElement;
   name: HTMLElement;
   effect: HTMLElement;
   value: HTMLElement;
@@ -64,7 +64,7 @@ function createCard(index: number, onClick: (index: number) => void): Card {
     if (!element) throw new Error(`The card has no ${selector}.`);
     return element;
   };
-  return { button, window: part(".art"), name: part(".name"), effect: part(".effect"), value: part(".value span") };
+  return { button, artWindow: part(".art"), name: part(".name"), effect: part(".effect"), value: part(".value span") };
 }
 
 function fillCard(card: Card, upgrade: Upgrade, paintArt: PaintArt): void {
@@ -72,8 +72,8 @@ function fillCard(card: Card, upgrade: Upgrade, paintArt: PaintArt): void {
   card.name.textContent = title;
   card.effect.textContent = effect;
   card.value.textContent = value;
-  card.window.replaceChildren();
-  if (!paintArt(upgrade, card.window)) card.window.innerHTML = symbolArt(upgrade);
+  card.artWindow.replaceChildren();
+  if (!paintArt(upgrade, card.artWindow)) card.artWindow.innerHTML = symbolArt(upgrade);
   // restarts the entrance: the cards arrive face down and turn over
   card.button.classList.remove("enter", "chosen", "rejected");
   void card.button.offsetWidth;

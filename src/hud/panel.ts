@@ -73,7 +73,7 @@ function createHearts(remaining: number, max: number, poisonClass: string): HTML
   const poisoned = poisonClass && remaining > 0 ? 1 : 0;
   return [
     createHeartGroup("", "♥".repeat(remaining - poisoned)),
-    createHeartGroup(`poison ${poisonClass}`, "♥".repeat(poisoned)),
+    createHeartGroup(poisonClass, "♥".repeat(poisoned)),
     createHeartGroup("lost", "♡".repeat(max - remaining)),
   ];
 }
