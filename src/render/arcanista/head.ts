@@ -1,4 +1,5 @@
 import * as T from "three";
+import { smooth } from "../math";
 
 /*
  * The head of the Arcanist, in 3D anime style: sculpted from profiles (forehead, eye socket, nose, chin),
@@ -6,7 +7,6 @@ import * as T from "three";
  * Measured in head heights: 0 is the chin and 1 is the top of the skull.
  */
 export const HEIGHT = 0.5;
-const smooth = (a: number, b: number, x: number) => T.MathUtils.smoothstep(x, a, b);
 /** The lower face is short: from the eyes to the chin everything shrinks a little. */
 export const shorten = (v: number) => (v < 0.44 ? 0.44 + (v - 0.44) * 0.83 : v);
 const bump = (x: number, s: number) => Math.exp(-((x / s) ** 2));

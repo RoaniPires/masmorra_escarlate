@@ -1,7 +1,8 @@
 import * as T from "three";
-import { dimming, randomBetween, type Shot, type Particles } from "./particles";
+import { dimming, type Shot, type Particles } from "./particles";
 import { LEVELS, outlineMaterial, starGeometry, type Level } from "./star-model";
 import { createTracker } from "./tracker";
+import { randomBetween } from "../math";
 
 /*
  * The Arcane Star: the shot of the arcanist. A small crystal star that spins, with a comet tail and

@@ -2,9 +2,10 @@ import type { Scene } from "three";
 import { Vector3 } from "three";
 import { SOWER } from "../../calculo/enemies";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { randomBetween, type Particles } from "../disparos/particles";
+import { type Particles } from "../disparos/particles";
 import { criarAviso, criarBolota, criarPoca } from "./chao";
 import { BOCA } from "./escultura";
+import { randomBetween } from "../math";
 
 /** Quantas de cada coisa podem estar na tela ao mesmo tempo. */
 const BOLOTAS = 8;

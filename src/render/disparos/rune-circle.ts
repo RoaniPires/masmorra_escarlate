@@ -1,6 +1,7 @@
 import { Color, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, Vector3, type Scene } from "three";
 import { createBatch, jewelGeometry, smallDaggerGeometry } from "./jewels";
-import { randomBetween, type Particles } from "./particles";
+import { type Particles } from "./particles";
+import { randomBetween } from "../math";
 
 /*
  * The rune circle of the Arcane Crown: a drawing of light that spins on the floor around the arcanist,

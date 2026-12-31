@@ -1,8 +1,9 @@
 import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { randomBetween, type Particles } from "../disparos/particles";
+import { type Particles } from "../disparos/particles";
 import { criarEscaravelhos as montar } from "./escultura";
+import { randomBetween } from "../math";
 
 /** Quantos cabem na tela ao mesmo tempo. */
 const MAXIMO = 4;

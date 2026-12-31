@@ -2,9 +2,10 @@ import type { Scene, Texture } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { JELLYFISH, jellyfishShape } from "../../calculo/enemies";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { randomBetween, type Particles } from "../disparos/particles";
+import { type Particles } from "../disparos/particles";
 import { criarAguasVivas } from "./escultura";
 import { criarNuvens } from "./nuvem";
+import { randomBetween } from "../math";
 
 /** Vivas, se dividindo e morrendo, ao mesmo tempo na tela. */
 const MAXIMO = 16;

@@ -1,7 +1,8 @@
 import * as T from "three";
 import { paintBrim, paintHatTip } from "./cloth-art";
-import { at, createCloth, createPart, smooth, V, type Kit } from "./kit";
+import { at, createCloth, createPart, V, type Kit } from "./kit";
 import type { Motion } from "./motion";
+import { smooth } from "../math";
 
 const BRIM_RADIUS = 0.47;
 

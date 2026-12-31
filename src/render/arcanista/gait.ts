@@ -1,7 +1,7 @@
 import { SHIN, SOLE, THIGH } from "./body";
-import { smooth } from "./kit";
 import { createSpring, type Motion } from "./motion";
 import type { Parts } from "./parts";
+import { smooth } from "../math";
 
 /** Bends the legs for this moment of the stride. Returns how high the hips are, resting on the feet. */
 function bendLegs({ legs }: Parts, { stride, walk, tread }: Motion): number {

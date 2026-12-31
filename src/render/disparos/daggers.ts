@@ -1,7 +1,8 @@
 import * as T from "three";
 import { daggerGeometry, outlineMaterial, rippleMaterial, spectralMaterial } from "./dagger-model";
-import { dimming, STRENGTH_LEVELS, randomBetween, type Shot, type Particles } from "./particles";
+import { dimming, STRENGTH_LEVELS, type Shot, type Particles } from "./particles";
 import { createTracker } from "./tracker";
+import { randomBetween } from "../math";
 
 /*
  * The Mind Dagger: the shot of the arcanist who took the card. An immaterial dagger, of violet glass, that

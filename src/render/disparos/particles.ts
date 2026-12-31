@@ -147,4 +147,3 @@ export const STRENGTH_LEVELS = 4;
 /** With many shots in the air, each one gives off less glow, so they do not hide each other. */
 export const dimming = (count: number) => Math.min(1, Math.max(0.35, 6 / Math.max(1, count)));
 export interface Point { x: number; z: number }
-export const randomBetween = (a: number, b: number) => a + Math.random() * (b - a);

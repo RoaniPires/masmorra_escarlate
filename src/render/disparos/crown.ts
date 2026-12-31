@@ -2,8 +2,9 @@ import { DoubleSide, InstancedBufferAttribute, InstancedMesh, Matrix4, PlaneGeom
 import type { Weapon } from "../../componentes/components";
 import { MIND_DAGGER } from "../../calculo/mind-dagger";
 import type { Spot } from "./rune-circle";
-import { randomBetween, type Shot, type Particles } from "./particles";
+import { type Shot, type Particles } from "./particles";
 import { createTracker } from "./tracker";
+import { randomBetween } from "../math";
 
 /*
  * The Arcane Crown: the attack when there are too many shots to draw one by one. A rune circle spins

@@ -3,8 +3,9 @@ import { Matrix4, Quaternion, Vector3 } from "three";
 import { ARRIVAL_SECONDS, LORD } from "../../calculo/boss";
 import type { GameEvent } from "../../componentes/components";
 import type { ReadonlyWorld } from "../../mundo/world";
-import { randomBetween, type Particles } from "../disparos/particles";
+import { type Particles } from "../disparos/particles";
 import { montarLorde } from "./escultura";
+import { randomBetween } from "../math";
 
 /** Segundos que o corte leva da descida até o fim do movimento, e o Lorde para desabar. */
 const DEPOIS_DO_CORTE = 0.45;

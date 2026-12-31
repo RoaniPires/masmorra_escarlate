@@ -6,7 +6,6 @@ export type Expression = "open" | "blinking" | "pain" | "dizzy";
 const FACE_SIZE = 1024, PIXELS = FACE_SIZE / 0.84;
 const px = (x: number) => FACE_SIZE / 2 + x * PIXELS, py = (v: number) => FACE_SIZE - (shorten(v) + 0.02) * PIXELS;
 
-
 type Paint = string | CanvasGradient;
 /** The sheet and the three strokes every feature is made of: a line, a filled shape and an oval. */
 function createBrush() {

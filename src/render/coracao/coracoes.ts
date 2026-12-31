@@ -3,7 +3,8 @@ import {
   PlaneGeometry, type Scene, Shape, type Texture,
 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { randomBetween, type Particles } from "../disparos/particles";
+import { type Particles } from "../disparos/particles";
+import { randomBetween } from "../math";
 
 /*
  * O coração que cai de um monstro: um coração de rubi, gordinho e brilhante, que bate (tum-tum)

@@ -1,7 +1,8 @@
 import * as T from "three";
 import type { paintCape } from "./cloth-art";
-import { createCloth, createPart, LINING, smooth, type Kit } from "./kit";
+import { createCloth, createPart, LINING, type Kit } from "./kit";
 import type { Motion } from "./motion";
+import { smooth } from "../math";
 
 type CapeArt = ReturnType<typeof paintCape>;
 
@@ -27,7 +28,6 @@ export function createSkirt({ createMaterial }: Kit, motion: Motion, body: T.Gro
   const mesh = createPart(skirt.g, material);
   mesh.frustumCulled = false;
   body.add(mesh);
-
   return skirt;
 }
 
@@ -48,6 +48,5 @@ export function createCape({ createMaterial }: Kit, motion: Motion, body: T.Grou
   const mesh = createPart(cape.g, material);
   mesh.frustumCulled = false;
   torso.add(mesh);
-
   return cape;
 }

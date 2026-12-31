@@ -2,7 +2,8 @@ import * as T from "three";
 import { createTube } from "../tube";
 import { animeHair } from "./anime-materials";
 import { FRINGE, fringePath, fringeWidth } from "./head";
-import { createPart, direction, smooth, V, type Kit } from "./kit";
+import { createPart, direction, V, type Kit } from "./kit";
+import { smooth } from "../math";
 
 /** Center and radius of the skull, where the locks start. */
 const C = V(0, 0.235, 0), R = 0.265;

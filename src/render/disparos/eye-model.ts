@@ -2,7 +2,7 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { colorTexture, createSheet, fillOval, withStops } from "../canvas";
 import { createTube } from "../tube";
-import { randomBetween } from "./particles";
+import { randomBetween } from "../math";
 
 /** A vein that wanders and splits into thinner ones; "n" is how many times it still splits. */
 function drawVein(g: CanvasRenderingContext2D, x: number, y: number, a: number, width: number, n: number): void {

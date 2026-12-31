@@ -1,7 +1,8 @@
 import * as T from "three";
 import { createFleshMaterial, eyeTexture, fleshGeometry } from "./eye-model";
-import { randomBetween, type Shot, type Particles, type Point } from "./particles";
+import { type Shot, type Particles, type Point } from "./particles";
 import { createTracker } from "./tracker";
+import { randomBetween } from "../math";
 
 /*
  * The Torn Eye: the bullet of the Guardian. An eye of the boss itself, in a piece of flesh with tentacles,

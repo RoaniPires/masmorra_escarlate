@@ -2,7 +2,8 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { softSpot } from "../canvas";
 import { createTracker } from "../disparos/tracker";
-import { randomBetween, type Particles, type Point } from "../disparos/particles";
+import { type Particles, type Point } from "../disparos/particles";
+import { randomBetween } from "../math";
 
 /*
  * The gem: what remains pure in a Storm monster when it dies. A faceted cyan crystal, with a lit core,

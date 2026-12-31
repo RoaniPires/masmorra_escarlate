@@ -7,7 +7,6 @@ import { animeSkin } from "./anime-materials";
 
 export const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z);
 export const direction = (az: number, el: number) => V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-export const smooth = (a: number, b: number, x: number) => T.MathUtils.smoothstep(x, a, b);
 
 export const BLUE = "#2445ad", DEEP_BLUE = "#131f5a", GOLD = "#e0a640", LINING = "#2a93ad", CRYSTAL = "#5ff2ff";
 const IVORY = "#e9dcc3", LEATHER = "#54331f";
