@@ -25,6 +25,7 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
     const alvos = maisProximos(mundo, posicao).slice(0, arma.tiros);
     if (alvos.length === 0) continue;
 
+    const saltos = (arma.saltos ?? 0) + (arma.adaga ? ADAGA.saltos : 0);
     const rapidez = arma.adaga ? ADAGA.rapidez : RAPIDEZ_DO_TIRO;
     for (let i = 0; i < arma.tiros; i++) {
       const alvo = alvos[i % alvos.length];
@@ -38,8 +39,7 @@ export function sistemaAtirar(mundo: Mundo, { dt }: Quadro): void {
         mundo,
         { x: posicao.x, z: posicao.z },
         { x: Math.cos(angulo) * rapidez, z: Math.sin(angulo) * rapidez },
-        arma.adaga,
-        alvo,
+        { adaga: arma.adaga, alvo, dano: arma.dano, saltos },
       );
     }
     avisar(mundo, { tipo: "tiro" }, posicao);

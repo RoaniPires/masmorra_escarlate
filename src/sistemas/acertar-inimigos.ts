@@ -1,13 +1,16 @@
 import { ADAGA } from "../calculo/adaga";
 import { ESCARAVELHO } from "../calculo/inimigos";
-import type { Componentes } from "../componentes/componentes";
+import type { Componentes, Posicao } from "../componentes/componentes";
 import { avisar } from "../entidades/evento";
 import { ferirInimigo } from "../entidades/ferida";
+import { criarTiro } from "../entidades/tiro";
 import type { Mundo } from "../mundo/mundo";
 import type { Quadro } from "../mundo/quadro";
 
 /** Do centro do tiro até a borda, em casas. */
 const RAIO_DO_TIRO = 0.25;
+/** Até quantas casas do inimigo acertado o tiro ricocheteia. */
+const ALCANCE_DO_SALTO = 6;
 
 /**
  * Gasta o tiro que encostou e fere o inimigo; a morte e o que ela deixa ficam em ferirInimigo.
@@ -15,6 +18,7 @@ const RAIO_DO_TIRO = 0.25;
 export function sistemaAcertarInimigos(mundo: Mundo, { sortear }: Quadro): void {
   for (const tiro of mundo.with("tiro", "posicao")) {
     for (const inimigo of mundo.with("persegue", "posicao", "raio")) {
+      if (tiro.salto?.feridos.includes(inimigo)) continue;
       const x = inimigo.posicao.x - tiro.posicao.x;
       const z = inimigo.posicao.z - tiro.posicao.z;
       if (Math.hypot(x, z) > RAIO_DO_TIRO + inimigo.raio) continue;
@@ -27,11 +31,39 @@ export function sistemaAcertarInimigos(mundo: Mundo, { sortear }: Quadro): void 
       }
 
       mundo.remove(tiro);
-      // A estrela tira 1; a adaga, um terço, e paralisa quem aguenta.
-      if (ferirInimigo(mundo, inimigo, tiro.adaga ? ADAGA.dano : 1, sortear) && tiro.adaga) paralisar(mundo, inimigo, sortear);
+      // De onde ele salta: a morte pode tirar o inimigo do mundo.
+      const { x: deX, z: deZ } = inimigo.posicao;
+      if (ferirInimigo(mundo, inimigo, tiro.dano ?? 1, sortear) && tiro.adaga) paralisar(mundo, inimigo, sortear);
+      ricochetear(mundo, tiro, inimigo, { x: deX, z: deZ });
       break;
     }
   }
+}
+
+/** Manda o tiro para o inimigo mais próximo de quem ele acertou, sem repetir ninguém. */
+function ricochetear(mundo: Mundo, tiro: Partial<Componentes>, acertado: Partial<Componentes>, de: Posicao): void {
+  const { salto, posicao, velocidade, adaga, dano } = tiro;
+  if (!salto || salto.resta <= 0 || !posicao || !velocidade || tiro.refletido) return;
+  const feridos = [...salto.feridos, acertado];
+  let alvo: Partial<Componentes> | undefined;
+  let destino = posicao;
+  let perto = ALCANCE_DO_SALTO;
+  for (const inimigo of mundo.with("persegue", "posicao")) {
+    const distancia = Math.hypot(inimigo.posicao.x - de.x, inimigo.posicao.z - de.z);
+    if (distancia > perto || feridos.includes(inimigo)) continue;
+    perto = distancia;
+    alvo = inimigo;
+    destino = inimigo.posicao;
+  }
+  if (!alvo) return;
+  const rapidez = Math.hypot(velocidade.x, velocidade.z);
+  const angulo = Math.atan2(destino.z - posicao.z, destino.x - posicao.x);
+  criarTiro(
+    mundo,
+    { x: posicao.x, z: posicao.z },
+    { x: Math.cos(angulo) * rapidez, z: Math.sin(angulo) * rapidez },
+    { adaga, alvo, dano, saltos: salto.resta - 1, feridos },
+  );
 }
 
 /**

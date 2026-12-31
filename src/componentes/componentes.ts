@@ -35,6 +35,10 @@ export interface Arma {
   tiros: number;
   /** Atira adagas mentais em vez de estrelas. */
   adaga?: boolean;
+  /** Quantas vezes cada tiro ricocheteia para outro inimigo, com o Ricochete. */
+  saltos?: number;
+  /** Quantas vezes o dano normal o ataque tira, com o Golpe forte. */
+  dano?: number;
   /** Não atira: a nevasca do Pulso Glacial ataca. A espera conta o tique do dano dela. */
   pulso?: boolean;
   /** Raio da nevasca, em casas, quando cresceu com a Nevasca maior. */
@@ -205,8 +209,12 @@ export interface Componentes {
   tiro: true;
   /** O tiro teleguiado: o inimigo que ele persegue e há quantos segundos voa. */
   guiado: { alvo: Partial<Componentes>; idade: number };
-  /** O tiro é uma Adaga Mental: fere menos e paralisa. */
+  /** O tiro é uma Adaga Mental: paralisa quem aguenta. */
   adaga: true;
+  /** Quanto de vida o tiro tira, quando não é 1. */
+  dano: number;
+  /** O tiro que ricocheteia: quantos saltos faltam e quem ele já feriu, para não voltar neles. */
+  salto: { resta: number; feridos: Partial<Componentes>[] };
   /** Paralisado pela Adaga Mental ou congelado pelo Pulso Glacial: não anda nem ataca. Segundos que faltam. */
   paralisado: { resta: number };
   /** Quanto a nevasca do Pulso Glacial esfriou o monstro: de 0 (normal) a 1 (congelado). */

@@ -1,14 +1,14 @@
 /**
- * A Adaga Mental, card que troca a estrela da arcanista por adagas: mais lentas, que ferem um terço,
- * mas paralisam quem acertam. Nos chefes, a paralisia só pega num 20 no d20.
+ * A Adaga Mental, card que troca a estrela da arcanista por adagas: mais lentas, mas que saltam
+ * para outro inimigo e paralisam quem aguenta. Nos chefes, a paralisia só pega num 20 no d20.
  */
 export const ADAGA = {
   /** Casas por segundo. */
-  rapidez: 7,
-  /** Quanto de vida tira; a estrela tira 1. */
-  dano: 1 / 3,
+  rapidez: 10,
+  /** Quantas vezes ela ricocheteia, sem contar as cartas de Ricochete. */
+  saltos: 1,
   /** Segundos de paralisia. */
-  paralisia: 0.5,
+  paralisia: 0.8,
   /** Chance de paralisar um chefe a cada acerto: só o 20 no d20. */
   chanceNoChefe: 1 / 20,
 };
