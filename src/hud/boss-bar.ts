@@ -1,4 +1,4 @@
-import type { ReadonlyWorld } from "../mundo/world";
+import type { ReadonlyWorld } from "../world/world";
 import { findElement } from "./element";
 
 /** Shows the boss's health while it is in the arena. */

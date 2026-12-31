@@ -1,7 +1,7 @@
 import { InstancedMesh, Matrix4, PlaneGeometry, type Scene, ShaderMaterial } from "three";
-import { ENEMY_STATS } from "../calculo/enemies";
-import type { Components } from "../componentes/components";
-import type { ReadonlyWorld } from "../mundo/world";
+import { ENEMY_STATS } from "../formulas/enemies";
+import type { Components } from "../components/components";
+import type { ReadonlyWorld } from "../world/world";
 
 /** Contact shadow radius of each character. */
 const RADIUS: Partial<Record<Components["appearance"], number>> = {

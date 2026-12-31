@@ -1,5 +1,5 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Group, Mesh, NormalBlending, PlaneGeometry, Points, ShaderMaterial, type Vector3 } from "three";
-import { ARENA_HALF_SIZE } from "../calculo/arena";
+import { ARENA_HALF_SIZE } from "../formulas/arena";
 import { type Cleansing, CLEANSING_GLSL, NOISE_GLSL } from "./cleansing-shader";
 import { createRandom } from "./noise";
 

@@ -1,5 +1,5 @@
 import { Color, Euler, InstancedMesh, Matrix4, MeshStandardMaterial, TetrahedronGeometry, type Scene, Vector3 } from "three";
-import type { ReadonlyWorld } from "../mundo/world";
+import type { ReadonlyWorld } from "../world/world";
 import { LOOKS } from "./looks";
 
 const MAX = 300;

@@ -1,5 +1,5 @@
 import type { Material } from "three";
-import type { ReadonlyWorld } from "../mundo/world";
+import type { ReadonlyWorld } from "../world/world";
 
 /** From this much ice on, the pose stops. */
 const FROZEN = 0.97;

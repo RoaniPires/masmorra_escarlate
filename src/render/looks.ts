@@ -1,4 +1,4 @@
-import type { Components } from "../componentes/components";
+import type { Components } from "../components/components";
 
 /** Size and color of the shards of each appearance. */
 export const LOOKS: Record<Components["appearance"], { size: number; color: string }> = {

@@ -1,5 +1,5 @@
 import type { Camera } from "three";
-import type { ReadonlyWorld } from "../mundo/world";
+import type { ReadonlyWorld } from "../world/world";
 
 const DURATION = 0.35;
 const STRENGTH = 0.5;

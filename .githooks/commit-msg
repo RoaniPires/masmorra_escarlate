@@ -1,2 +1,2 @@
 #!/bin/sh
-exec node "$(dirname "$0")/../scripts/hook-commit.mjs" "$@"
+exec node "$(dirname "$0")/../scripts/commit-hook.mjs" "$@"

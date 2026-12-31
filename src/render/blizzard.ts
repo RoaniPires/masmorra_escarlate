@@ -2,10 +2,10 @@ import {
   CanvasTexture, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, NormalBlending, PlaneGeometry, ShaderMaterial,
   type Scene,
 } from "three";
-import { GLACIAL_PULSE } from "../calculo/glacial-pulse";
-import type { ReadonlyWorld } from "../mundo/world";
+import { GLACIAL_PULSE } from "../formulas/glacial-pulse";
+import type { ReadonlyWorld } from "../world/world";
 import { createSheet, withStops } from "./canvas";
-import type { Particles } from "./disparos/particles";
+import type { Particles } from "./shots/particles";
 import { hasBlizzard } from "./ice-shader";
 import { randomBetween } from "./math";
 

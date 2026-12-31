@@ -16,5 +16,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "arquitetura/tipos.ts"]
+  "include": ["src", "architecture/types.ts"]
 }

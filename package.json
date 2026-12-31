@@ -10,8 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
-    "checar": "node scripts/checar.mjs",
-    "prepare": "node scripts/preparar.mjs"
+    "checar": "node scripts/check.mjs",
+    "prepare": "node scripts/prepare.mjs"
   },
   "dependencies": {
     "miniplex": "2.0.0",

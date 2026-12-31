@@ -1,4 +1,4 @@
-import type { ReadonlyWorld } from "../mundo/world";
+import type { ReadonlyWorld } from "../world/world";
 import { findElement } from "./element";
 
 /** Milliseconds the fallen boss notice stays on screen. */

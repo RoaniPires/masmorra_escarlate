@@ -1,9 +1,9 @@
 import tseslint from "typescript-eslint";
-import ecs from "./arquitetura/regras.mjs";
+import ecs from "./architecture/rules.mjs";
 
 export default [
   { ignores: ["dist/**", "node_modules/**"] },
-  // Comentário eslint-disable não vale neste projeto.
+  // An eslint-disable comment has no effect in this project.
   { linterOptions: { noInlineConfig: true } },
   ...tseslint.configs.strict.map((c) => ({ ...c, files: ["src/**/*.ts"] })),
   {

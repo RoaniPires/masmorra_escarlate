@@ -13,21 +13,22 @@ modelos até a versão jogável ficar pronta.
 
 ## Ciclo
 
-Para cada comportamento em `sistemas/`, `entidades/` ou `calculo/`:
+Para cada comportamento em `systems/`, `entities/` ou `formulas/`:
 
 1. Escreva o teste, veja falhar e faça o commit `teste: <comportamento>`.
 2. Escreva o mínimo que o faz passar e faça o commit `jogo: <comportamento>`.
 3. Se melhorar a clareza, `refatora: <o que melhorou>`.
 
-`render/`, `hud/` e `entrada/` dependem do navegador: não precisam de teste, mas não podem ter regra
+`render/`, `hud/` e `input/` dependem do navegador: não precisam de teste, mas não podem ter regra
 de jogo. Confira essa parte rodando `npm run dev`.
 
 ## Língua
 
 O código é em inglês: variáveis, funções, tipos, arquivos, textos internos e comentários, também em
-`arquitetura/` e `scripts/`. Ficam em português a documentação, as mensagens de commit, as mensagens da
-checagem e tudo o que o jogador lê na tela. O código antigo está sendo traduzido por pacotes: num
-arquivo que ainda falta, siga a língua dele, e use os nomes que a trava exige.
+`architecture/` e `scripts/`. Ficam em português a documentação, as mensagens de commit, as mensagens da
+checagem e tudo o que o jogador lê na tela. Continuam em português os prefixos dos commits, o comando
+`checar`, os nomes dos arquivos de documentação e as chaves do que o navegador guarda. O nome de cada
+coisa do jogo no código está em `docs/glossario.md`.
 
 Comentário só fala do jogo ou do código. Nada de recado, opinião, nome de pessoa ou história de como se
 chegou ali.
@@ -63,7 +64,7 @@ a rodam em cada commit e em cada envio; o GitHub a roda de novo.
 ## Proibido
 
 - Contornar a trava: `--no-verify`, `core.hooksPath` diferente, teste apagado ou afrouxado.
-- Mudar o harness (`CLAUDE.md`, `docs/arquitetura.md`, `arquitetura/`, `scripts/`, `.githooks/`,
+- Mudar o harness (`CLAUDE.md`, `docs/arquitetura.md`, `architecture/`, `scripts/`, `.githooks/`,
   `.github/`, `.claude/`, `eslint.config.mjs`, `tsconfig.json`) sem o Roani pedir. Se a trava impedir
   algo legítimo, pare e explique a ele.
 - Instalar pacote novo sem o Roani pedir.
